@@ -2,6 +2,14 @@
 
 标定、调参的结果也记在这里：写明日期、镖架编号或版本、测量人、对应的机构状态。
 
+- 2026-11-17 V1.2（累计测试次数 + 屏 VI 配色）：
+  - 累计测试次数 `g_shot_total`：在 `Fsm_Try_Fire` 释放时 +1（和 `shots_released` 同一时刻；卸力不计；只代表发出释放指令，不代表确认出镖）；可用调试器写初值
+  - 保存：`dart_param` 布局版本 2 → 3，载荷末尾加计数；SAFE 且电机无输出、计数静置 3 s 后自动保存，失败 30 s 后重试；自动保存只更新计数，测力/力闭环部分沿用 Flash 中已有内容；上电找不到 V3 记录时载入 V2 记录的测力/力闭环部分（`load_result=9`）
+  - 新增纯逻辑 `Param_Auto_Save_Due`（`param_record.c`）
+  - 屏：总览页底部标语“7 分钟的飞驰，源于 xxx/7000 次的测试”，主控推 `main.n_total.val`；屏工程按 RobotPilots VI 改配色（另见 `Screen/README.md`）
+  - MemRW3：`MemRW3_测力与裁判.json` 新增第 10 组“累计测试次数”；四份配置按新 AXF 重新生成
+  - host_check：check_param 21 项、check_fsm 61 项通过（只表示逻辑符合预期）
+  - 状态：Keil 编译 0 Error 0 Warning；HMI 脚本自检通过；**未烧录、未实机验证；HMI 未在编辑器打开确认**
 - 2026-11-17 V1.1 补充（串口重新分配，按扩展板需求定版）：
   - 裁判 UART7 → USART1（PA9/PA10，3 针，耐 5V）；串口屏 USART1 → USART10（PE3/PE2，4 针 GH 带 5V，耐 5V）；RP_Log USART10 → UART7（只用 PE8 TX，PE7 不接）
   - 原则：外部信号进主控的 RX 全部在耐 5V 引脚；不耐 5V 的 UART7 只给只收不发的日志板

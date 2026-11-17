@@ -3,14 +3,22 @@
  * @file    dart_param.c
  * @author  RobotPilots 镖架电控
  * @brief   Flash 参数保存实现
- * @version V1.0
- * @date    2026-11-16
+ * @version V1.2
+ * @date    2026-11-17
  ******************************************************************************
  * @attention
- *  载荷结构变化时必须递增 DART_PARAM_VERSION，旧记录随即失效(用默认值)。
+ *  载荷结构变化时必须递增 DART_PARAM_VERSION，旧记录随即失效(用默认值)；
+ *  V3 例外地兼容载入 V2 记录的测力/力闭环部分。
  *  掉电发生在写一半时，该槽 CRC 不对被跳过，读到的是上一条有效记录。
+ *  s_stored 始终等于 Flash 中最新记录的载荷(无记录时为上电默认值)：
+ *  手动保存用 RAM 中的测力/力闭环参数更新它；自动保存只改其中的计数，
+ *  所以 RAM 中未保存的调参不会被自动保存带进 Flash。
  *
  * Copyright 2026 RobotPilots
+ *
+ * 修改日志：
+ *  V1.0 2026-11-16 测力标定与力闭环配置
+ *  V1.2 2026-11-17 增加累计测试次数与自动保存，布局版本 3，兼容载入 V2
  ******************************************************************************
  */
 
@@ -25,24 +33,40 @@
 
 /* Private macro -------------------------------------------------------------*/
 #define DART_PARAM_SLOT_NUM   (DRV_FLASH_PARAM_SIZE / PARAM_SLOT_SIZE)  /* 512 槽 */
+#define DART_PARAM_VERSION_V2 (2U)                                      /* 上一版布局 */
 
 /* Private types -------------------------------------------------------------*/
 /**
- * @brief  保存的载荷
+ * @brief  V2 载荷(只用于兼容载入)
  */
 typedef struct {
     loadcell_param_t lc;     /* 测力标定与反馈来源 */
     force_cfg_t      force;  /* 力闭环配置 */
+} dart_param_payload_v2_t;
+
+/**
+ * @brief  保存的载荷(V3)
+ */
+typedef struct {
+    loadcell_param_t lc;         /* 测力标定与反馈来源 */
+    force_cfg_t      force;      /* 力闭环配置 */
+    uint32_t         shot_total; /* 累计释放次数 */
 } dart_param_payload_t;
 
 /* 载荷超过槽容量时编译报错(数组长度为负) */
 typedef char dart_param_size_check[(sizeof(dart_param_payload_t) <= PARAM_PAYLOAD_MAX) ? 1 : -1];
 
 /* Exported variables --------------------------------------------------------*/
-volatile dart_param_cmd_t g_dart_param;   /* 调试器控制块 */
+volatile dart_param_cmd_t  g_dart_param;   /* 调试器控制块 */
+volatile dart_shot_total_t g_shot_total;   /* 累计测试次数 */
 
 /* Private variables ---------------------------------------------------------*/
 static uint8_t s_slot_buf[PARAM_SLOT_SIZE] __attribute__((aligned(32)));  /* 组装缓冲 */
+static dart_param_payload_t s_stored;      /* Flash 中最新载荷 */
+static uint32_t s_seen_total;              /* 上次看到的计数 */
+static uint32_t s_change_ms;               /* 计数最近变化 ms */
+static bool     s_auto_failed;             /* 上次自动保存失败 */
+static uint32_t s_fail_ms;                 /* 上次失败时刻 ms */
 
 /* Private functions ---------------------------------------------------------*/
 static const uint8_t *Dart_Param_Base(void)
@@ -52,18 +76,23 @@ static const uint8_t *Dart_Param_Base(void)
 
 /**
  * @brief  执行一次保存
+ * @param  full true：测力/力闭环取 RAM 当前值(手动保存)；
+ *              false：沿用 Flash 中已有内容，只更新计数(自动保存)
  * @retval dart_param_res_e
  */
-static uint8_t Dart_Param_Save(void)
+static uint8_t Dart_Param_Save(bool full)
 {
     dart_param_payload_t payload;
     param_scan_t scan;
     uint32_t addr;
     const uint8_t *flash_slot;
 
-    memset(&payload, 0, sizeof(payload));
-    Loadcell_Get_Param(&payload.lc);
-    Tension_Get_Force_Cfg(&payload.force);
+    memcpy(&payload, &s_stored, sizeof(payload));
+    if (full) {
+        Loadcell_Get_Param(&payload.lc);
+        Tension_Get_Force_Cfg(&payload.force);
+    }
+    payload.shot_total = g_shot_total.total;
 
     Param_Scan(Dart_Param_Base(), DART_PARAM_SLOT_NUM, (uint16_t)DART_PARAM_VERSION,
                (uint16_t)sizeof(payload), &scan);
@@ -85,11 +114,38 @@ static uint8_t Dart_Param_Save(void)
         !Param_Slot_Check(flash_slot, (uint16_t)DART_PARAM_VERSION, (uint16_t)sizeof(payload))) {
         return (uint8_t)DART_PARAM_RES_VERIFY_FAIL;
     }
+    memcpy(&s_stored, &payload, sizeof(s_stored));
+    g_shot_total.saved = payload.shot_total;
     g_dart_param.seq = scan.last_seq + 1U;
     g_dart_param.slot = scan.next_free;
     g_dart_param.bad_slots = scan.bad_slots;
     return (uint8_t)DART_PARAM_RES_OK;
 }
+
+#if DART_PARAM_STORE_ENABLE
+/**
+ * @brief  载入 V2 记录的测力/力闭环部分(V3 记录不存在时)
+ * @retval true 已载入
+ */
+static bool Dart_Param_Load_V2(void)
+{
+    param_scan_t scan;
+    dart_param_payload_v2_t old;
+
+    Param_Scan(Dart_Param_Base(), DART_PARAM_SLOT_NUM, (uint16_t)DART_PARAM_VERSION_V2,
+               (uint16_t)sizeof(old), &scan);
+    if (scan.last_valid < 0) {
+        return false;
+    }
+    memcpy(&old, Dart_Param_Base() + ((uint32_t)scan.last_valid * PARAM_SLOT_SIZE) + PARAM_HEAD_SIZE,
+           sizeof(old));
+    memcpy(&s_stored.lc, &old.lc, sizeof(s_stored.lc));
+    memcpy(&s_stored.force, &old.force, sizeof(s_stored.force));
+    Loadcell_Apply_Param(&s_stored.lc);
+    Tension_Apply_Force_Cfg(&s_stored.force);
+    return true;
+}
+#endif
 
 /* Exported functions --------------------------------------------------------*/
 /**
@@ -99,59 +155,107 @@ void Dart_Param_Init(void)
 {
 #if DART_PARAM_STORE_ENABLE
     param_scan_t scan;
-    dart_param_payload_t payload;
+#endif
 
+    /* 无记录时 Flash 内容等同上电默认值；padding 清零保证 CRC 可复现 */
+    memset(&s_stored, 0, sizeof(s_stored));
+    Loadcell_Get_Param(&s_stored.lc);
+    Tension_Get_Force_Cfg(&s_stored.force);
+    g_shot_total.total = 0U;
+    g_shot_total.saved = 0U;
     g_dart_param.slot = -1;
+#if DART_PARAM_STORE_ENABLE
     Param_Scan(Dart_Param_Base(), DART_PARAM_SLOT_NUM, (uint16_t)DART_PARAM_VERSION,
-               (uint16_t)sizeof(payload), &scan);
+               (uint16_t)sizeof(s_stored), &scan);
     g_dart_param.bad_slots = scan.bad_slots;
-    if (scan.last_valid < 0) {
+    if (scan.last_valid >= 0) {
+        memcpy(&s_stored, Dart_Param_Base() + ((uint32_t)scan.last_valid * PARAM_SLOT_SIZE) + PARAM_HEAD_SIZE,
+               sizeof(s_stored));
+        Loadcell_Apply_Param(&s_stored.lc);
+        Tension_Apply_Force_Cfg(&s_stored.force);
+        g_shot_total.total = s_stored.shot_total;
+        g_shot_total.saved = s_stored.shot_total;
+        g_dart_param.seq = scan.last_seq;
+        g_dart_param.slot = scan.last_valid;
+        g_dart_param.load_result = (uint8_t)DART_PARAM_RES_OK;
+    } else if (Dart_Param_Load_V2()) {
+        g_dart_param.load_result = (uint8_t)DART_PARAM_RES_OLD_OK;
+    } else {
         g_dart_param.load_result = (scan.next_free == 0) ? (uint8_t)DART_PARAM_RES_EMPTY :
                                                            (uint8_t)DART_PARAM_RES_NO_VALID;
-        return;
     }
-    memcpy(&payload, Dart_Param_Base() + ((uint32_t)scan.last_valid * PARAM_SLOT_SIZE) + PARAM_HEAD_SIZE,
-           sizeof(payload));
-    Loadcell_Apply_Param(&payload.lc);
-    Tension_Apply_Force_Cfg(&payload.force);
-    g_dart_param.seq = scan.last_seq;
-    g_dart_param.slot = scan.last_valid;
-    g_dart_param.load_result = (uint8_t)DART_PARAM_RES_OK;
 #else
-    g_dart_param.slot = -1;
     g_dart_param.load_result = (uint8_t)DART_PARAM_RES_DISABLED;
 #endif
+    s_seen_total = g_shot_total.total;
+    s_change_ms = HAL_GetTick();
 }
 
 /**
- * @brief  处理保存请求，CommunityTask 调用
+ * @brief  累计测试次数 +1，在释放时调用(控制任务)
+ */
+void Dart_Param_Shot_Inc(void)
+{
+    g_shot_total.total++;
+}
+
+/**
+ * @brief  处理手动保存请求与计数自动保存，CommunityTask 调用
  * @param  save_allowed SAFE 且电机无输出、未回退
  */
 void Dart_Param_Poll(bool save_allowed)
 {
+    uint32_t now = HAL_GetTick();
+    uint32_t total = g_shot_total.total;
     uint8_t res;
 
-    if (g_dart_param.save_req == 0U) {
+    /* 计数变化(释放或调试器写初值)后重新计静置时间 */
+    if (total != s_seen_total) {
+        s_seen_total = total;
+        s_change_ms = now;
+    }
+
+    if (g_dart_param.save_req != 0U) {
+        g_dart_param.save_req = 0U;
+#if DART_PARAM_STORE_ENABLE
+        if (!save_allowed) {
+            res = (uint8_t)DART_PARAM_RES_DENIED;
+        } else {
+            g_dart_param.busy = 1U;
+            res = Dart_Param_Save(true);
+            g_dart_param.busy = 0U;
+            if (res == (uint8_t)DART_PARAM_RES_OK) {
+                g_dart_param.save_cnt++;
+            }
+        }
+#else
+        res = (uint8_t)DART_PARAM_RES_DISABLED;
+#endif
+        g_dart_param.last_result = res;
+        (void)Log_Printf((res == (uint8_t)DART_PARAM_RES_OK) ? LOG_LVL_INFO : LOG_LVL_WARN,
+                         "PARAM save res=%u seq=%lu slot=%ld", res,
+                         (unsigned long)g_dart_param.seq, (long)g_dart_param.slot);
         return;
     }
-    g_dart_param.save_req = 0U;
+
 #if DART_PARAM_STORE_ENABLE
-    if (!save_allowed) {
-        res = (uint8_t)DART_PARAM_RES_DENIED;
-    } else {
-        g_dart_param.busy = 1U;
-        res = Dart_Param_Save();
-        g_dart_param.busy = 0U;
-        if (res == (uint8_t)DART_PARAM_RES_OK) {
-            g_dart_param.save_cnt++;
-        }
+    if (!Param_Auto_Save_Due(save_allowed, total, g_shot_total.saved, now, s_change_ms,
+                             SHOT_TOTAL_SAVE_DELAY_MS, s_auto_failed, s_fail_ms,
+                             SHOT_TOTAL_RETRY_MS)) {
+        return;
     }
+    g_dart_param.busy = 1U;
+    res = Dart_Param_Save(false);
+    g_dart_param.busy = 0U;
+    g_shot_total.last_result = res;
+    s_auto_failed = (res != (uint8_t)DART_PARAM_RES_OK);
+    s_fail_ms = HAL_GetTick();
+    if (!s_auto_failed) {
+        g_shot_total.auto_save_cnt++;
+    }
+    (void)Log_Printf(s_auto_failed ? LOG_LVL_WARN : LOG_LVL_INFO,
+                     "SHOT total=%lu save res=%u", (unsigned long)total, res);
 #else
     (void)save_allowed;
-    res = (uint8_t)DART_PARAM_RES_DISABLED;
 #endif
-    g_dart_param.last_result = res;
-    (void)Log_Printf((res == (uint8_t)DART_PARAM_RES_OK) ? LOG_LVL_INFO : LOG_LVL_WARN,
-                     "PARAM save res=%u seq=%lu slot=%ld", res,
-                     (unsigned long)g_dart_param.seq, (long)g_dart_param.slot);
 }

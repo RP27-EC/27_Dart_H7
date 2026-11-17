@@ -273,6 +273,11 @@ def page_main(pressed):
         text(d, (x, 151), lab, font('yh', 12), C['muted'], 'lm')
         if i:
             d.line([(x - 6, 143), (x - 6, 159)], fill=C['line'])
+    # 底部标语：中间的累计次数由主控写 n_total
+    x0, y0, w0, h0 = L.TOTAL_RECT
+    cy = y0 + h0 // 2
+    text(d, (x0 - 4, cy), '7 分钟的飞驰，源于', font('yh', 13), C['muted'], 'rm')
+    text(d, (x0 + w0 + 4, cy), '/ %d 次的测试' % L.SHOT_TOTAL_TARGET, font('yh', 13), C['muted'], 'lm')
     draw_widgets(img, 'main', pressed)
     return img
 

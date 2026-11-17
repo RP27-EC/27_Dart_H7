@@ -36,6 +36,7 @@ extern int             g_zero_req_cnt[3];      /* 上膛/变力/Yaw 找零请求
 extern int             g_tone_cnt[BUZZER_TONE_NUM]; /* 各提示音请求次数 */
 extern int             g_link_sync_cnt;        /* 2.4G 出镖同步次数 */
 extern uint8_t         g_link_sync_shot;       /* 最近同步的发序 */
+extern int             g_shot_inc_cnt;         /* 累计计数 +1 次数 */
 extern bool            g_force_failed;         /* 力闭环失败 */
 extern int             g_force_cancel_cnt;     /* 力环取消次数 */
 extern int             g_force_freeze_cnt;     /* 力环冻结次数 */

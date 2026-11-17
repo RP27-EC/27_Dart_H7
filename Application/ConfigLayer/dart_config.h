@@ -25,6 +25,8 @@
  *                  Flash 参数保存；24V 输出上电即开
  *  V1.1 2026-11-17 串口重新分配：裁判 UART7->USART1，串口屏 USART1->USART10，
  *                  RP_Log USART10->UART7；进主控的 RX 全部用耐 5V 引脚
+ *  V1.2 2026-11-17 累计测试次数：按释放计，回到 SAFE 后自动存 Flash，
+ *                  参数布局版本 2->3(兼容载入 V2 记录)
  ******************************************************************************
  */
 #ifndef __DART_CONFIG_H
@@ -59,7 +61,7 @@
 
 /* 版本 ----------------------------------------------------------------------*/
 #define DART_FW_VERSION              (0x00000200U)  /* 固件版本 0.2.0 */
-#define DART_PARAM_VERSION           (2U)           /* Flash 参数布局版本 */
+#define DART_PARAM_VERSION           (3U)           /* Flash 参数布局版本 */
 
 /* 编译开关 ------------------------------------------------------------------*/
 #define DART_FOOLPROOF_TWO_STEP      (0U)   /* 两步：储能/释放分开 */
@@ -82,6 +84,12 @@
 #define DART_LOADCELL_ENABLE         (1)    /* 双路 HX711 测力 */
 #define DART_TF_LOG_ENABLE           (1)    /* RP_Log 日志 UART7 */
 #define DART_PARAM_STORE_ENABLE      (1)    /* Flash 扇区 7 存参数 */
+
+/* 累计测试次数(屏总览页“源于 xxx/7000 次的测试”) -----------------------
+ * 每次释放 +1；SAFE 且电机无输出时自动存 Flash，只存计数，不会把 RAM 中
+ * 未保存的测力/力闭环参数一起写进去。 */
+#define SHOT_TOTAL_SAVE_DELAY_MS     (3000U)   /* 计数变化后静置再存 ms */
+#define SHOT_TOTAL_RETRY_MS          (30000U)  /* 自动保存失败后重试 ms */
 
 /* 测力 HX711 x2：A 通道增益 128，CommunityTask 10ms 查询 ----------------*/
 #define LOADCELL_TIMEOUT_MS          (200U)    /* 无新样本判离线 ms */

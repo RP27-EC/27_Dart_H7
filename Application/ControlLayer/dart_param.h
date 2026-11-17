@@ -2,7 +2,7 @@
  ******************************************************************************
  * @file    dart_param.h
  * @author  RobotPilots 镖架电控
- * @brief   Flash 参数保存：测力标定与力闭环配置
+ * @brief   Flash 参数保存：测力标定、力闭环配置、累计测试次数
  * @version V1.0
  * @date    2026-11-16
  ******************************************************************************
@@ -14,6 +14,14 @@
  *  3. 保存：调试器写 g_dart_param.save_req=1，CommunityTask 执行。
  *     只在 SAFE 且电机无输出、未在受控回退时允许，否则拒绝(结果 2)。
  *     WARNING: 扇区满时先擦除，CPU 停顿典型 1.1 s、最大 2.2 s(见 drv_flash.h)。
+ *  4. 累计测试次数 g_shot_total.total：每次释放 +1(Dart_Param_Shot_Inc)，
+ *     也可用调试器直接写初值。与 Flash 中的值不同且静置
+ *     SHOT_TOTAL_SAVE_DELAY_MS 后，在同样的安全条件下自动保存。
+ *     自动保存只更新计数，测力/力闭环部分沿用 Flash 中已有内容，
+ *     不会把 RAM 中未保存的调参结果写进去。没回到 SAFE 就断电，
+ *     这段时间的计数会丢。
+ *  5. 布局版本 3 在 2 的载荷后加了计数。上电找不到 V3 记录时载入 V2
+ *     记录的测力/力闭环部分(load_result=OLD_OK)，计数从 0 开始。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -38,6 +46,7 @@ typedef enum {
     DART_PARAM_RES_DISABLED,     /* 编译开关关闭 */
     DART_PARAM_RES_EMPTY,        /* 载入：扇区为空，用默认值 */
     DART_PARAM_RES_NO_VALID,     /* 载入：无本版本有效记录 */
+    DART_PARAM_RES_OLD_OK,       /* 载入：V2 记录，计数从 0 起 */
 } dart_param_res_e;
 
 /**
@@ -55,11 +64,23 @@ typedef struct {
     uint32_t erase_cnt;      /* 只读 本次上电擦除次数 */
 } dart_param_cmd_t;
 
+/**
+ * @brief  累计测试次数
+ */
+typedef struct {
+    uint32_t total;          /* 累计释放次数，可写初值 */
+    uint32_t saved;          /* 只读 Flash 中的值 */
+    uint8_t  last_result;    /* 只读 最近自动保存结果 */
+    uint32_t auto_save_cnt;  /* 只读 本次上电自动保存次数 */
+} dart_shot_total_t;
+
 /* Exported variables --------------------------------------------------------*/
 extern volatile dart_param_cmd_t g_dart_param;
+extern volatile dart_shot_total_t g_shot_total;
 
 /* Exported functions --------------------------------------------------------*/
 void Dart_Param_Init(void);
 void Dart_Param_Poll(bool save_allowed);
+void Dart_Param_Shot_Inc(void);
 
 #endif /* __DART_PARAM_H */

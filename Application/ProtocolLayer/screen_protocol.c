@@ -34,6 +34,7 @@
 #include "tension.h"
 #include "dart_motor.h"
 #include "rc_sensor.h"
+#include "dart_param.h"
 #if DART_JUDGE_ENABLE
 #include "judge_protocol.h"
 #endif
@@ -209,6 +210,7 @@ static void Screen_Build_Main(void)
         (void)Screen_Cmd("main.t_fault.txt=\"E%08lX\"", (unsigned long)fault);
     }
     (void)Screen_Cmd("main.n_shot.val=%u", (unsigned)fsm->shots_released);
+    (void)Screen_Cmd("main.n_total.val=%lu", (unsigned long)g_shot_total.total);
     (void)Screen_Cmd("main.x_f1.val=%ld", (long)f1);
     (void)Screen_Cmd("main.x_f2.val=%ld", (long)f2);
 #if DART_JUDGE_ENABLE

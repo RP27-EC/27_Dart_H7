@@ -139,10 +139,20 @@
         {"name": "g_log_stat.total_shot", "comment": "本次上电释放命令次数"},
         {"name": "g_dart_param.save_req", "comment": "写 1 保存；只在 SAFE（S1 下）时执行"},
         {"name": "g_dart_param.last_result", "comment": "1 成功 2 非 SAFE 拒绝 3 擦除失败 4 写失败 5 校验失败"},
-        {"name": "g_dart_param.load_result", "comment": "上电载入：1 已载入 7 空扇区用默认 8 无本版本记录"},
+        {"name": "g_dart_param.load_result", "comment": "上电载入：1 已载入 7 空扇区用默认 8 无本版本记录 9 载入旧版(V2)记录、累计次数从 0 起"},
         {"name": "g_dart_param.seq", "comment": "当前记录序号"},
         {"name": "g_dart_param.slot", "comment": "当前记录槽号，-1=无"},
         {"name": "g_uart8_stat.rx_bytes", "comment": "UART8（2.4G）收到字节"}
+      ]
+    },
+    {
+      "label": "10 累计测试次数（屏总览页 xxx/7000）",
+      "source": "g_shot_total",
+      "items": [
+        {"name": "g_shot_total.total", "comment": "累计释放次数，每释放一发 +1；可直接写入初值（如之前已测的次数）"},
+        {"name": "g_shot_total.saved", "comment": "Flash 中的值；拨回 SAFE、电机无输出、静置 3 s 后自动存，存完应等于 total"},
+        {"name": "g_shot_total.last_result", "comment": "最近自动保存：1 成功 3 擦除失败 4 写失败 5 校验失败（失败 30 s 后重试）"},
+        {"name": "g_shot_total.auto_save_cnt", "comment": "本次上电自动保存成功次数"}
       ]
     }
   ]

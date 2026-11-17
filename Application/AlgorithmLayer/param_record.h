@@ -13,6 +13,8 @@
  *  2. 扫描时全 0xFF 的槽为空槽，第一个空槽就是下次写入位置；
  *     头或 CRC 不对的槽(如掉电写了一半)跳过，取 seq 最大的有效槽。
  *  3. 没有空槽时由调用方擦除整个扇区后从第 0 槽写。
+ *  4. Param_Auto_Save_Due：值变化后静置一段时间再存、失败后退避重试的
+ *     判定，供自动保存使用。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -60,5 +62,8 @@ bool Param_Slot_Check(const uint8_t *slot, uint16_t version, uint16_t size);
 bool Param_Slot_Is_Empty(const uint8_t *slot);
 void Param_Scan(const uint8_t *base, uint32_t slot_num, uint16_t version, uint16_t size,
                 param_scan_t *res);
+bool Param_Auto_Save_Due(bool allowed, uint32_t value, uint32_t saved,
+                         uint32_t now, uint32_t change_ms, uint32_t delay_ms,
+                         bool failed, uint32_t fail_ms, uint32_t retry_ms);
 
 #endif /* __PARAM_RECORD_H */

@@ -109,13 +109,15 @@ PAGES['start'] = dict(widgets=[
 ])
 
 # main：总览与导航
+SHOT_TOTAL_TARGET = 7000                     # 标语中的目标次数，只画在背景
+TOTAL_RECT = (222, 253, 52, 18)              # 累计次数数字框，居中显示
 NAV = [('b_shot', '变力 · Yaw', 'SHOT', 'shot'), ('b_mech', '上膛参数', 'MECH', 'mech'),
        ('b_feed', '供弹 · 扳机', 'SERVO', 'feed'), ('b_force', '测力 · 力控', 'FORCE', 'force'),
        ('b_sys', '系统 · 存储', 'SYSTEM', 'sys'), ('b_ref', '刷新状态', 'REFRESH', None)]
 _nav = []
 for i, (n, lab, sub, tgt) in enumerate(NAV):
     cx, cy = i % 3, i // 3
-    _nav.append(wd('btn', n, (8 + cx * 156, 170 + cy * 50, 152, 46), label=lab, sub=sub, target=tgt,
+    _nav.append(wd('btn', n, (8 + cx * 156, 168 + cy * 44, 152, 40), label=lab, sub=sub, target=tgt,
                    icon=['shot', 'mech', 'feed', 'force', 'sys', 'ref'][i]))
 PAGES['main'] = dict(widgets=[
     wd('txt', 't_link', (378, 7, 94, 20), font=3, pco='dim', txt='NO LINK', maxl=10, xcen=2),
@@ -128,6 +130,8 @@ PAGES['main'] = dict(widgets=[
     wd('txt', 't_rc', (168, 141, 64, 20), font=3, pco='text', txt='--', maxl=6),
     wd('txt', 't_motor', (286, 141, 64, 20), font=3, pco='text', txt='--', maxl=6),
     wd('txt', 't_lc', (404, 141, 64, 20), font=3, pco='text', txt='--', maxl=6),
+    # 底部标语“7 分钟的飞驰，源于 n_total/7000 次的测试”，文字画在背景里
+    wd('shownum', 'n_total', TOTAL_RECT, font=3, pco='blue', val=0),
 ] + _nav + [
     wd('tmr', 'tm0', None, tim=500),
     wd('tmr', 'tm1', None, tim=1000),

@@ -56,6 +56,37 @@ int main(void)
     Param_Scan(s_sector, SLOTS, 2U, (uint16_t)sizeof(pl), &sc);
     CHECK(sc.last_valid == (int32_t)(SLOTS - 2U), "最新槽位翻转后回退到上一条");
 
+    printf("3. V2 记录后追加 V3 记录(布局升级兼容)\n");
+    {
+        typedef struct { float a; int32_t b; uint8_t c[20]; uint32_t total; } payload3_t;
+        payload3_t p3;
+        memset(s_sector, 0xFF, sizeof(s_sector));
+        Param_Slot_Seal(&s_sector[0], 2U, 1U, &pl, (uint16_t)sizeof(pl));
+        Param_Slot_Seal(&s_sector[PARAM_SLOT_SIZE], 2U, 2U, &pl, (uint16_t)sizeof(pl));
+        Param_Scan(s_sector, SLOTS, 3U, (uint16_t)sizeof(p3), &sc);
+        CHECK((sc.last_valid == -1) && (sc.next_free == 2) && (sc.bad_slots == 2U),
+              "只有 V2 记录时按 V3 扫：无有效记录，接在 V2 后面写");
+        Param_Scan(s_sector, SLOTS, 2U, (uint16_t)sizeof(pl), &sc);
+        CHECK(sc.last_valid == 1, "按 V2 扫能取到最新 V2 记录(兼容载入)");
+        memset(&p3, 0, sizeof(p3));
+        p3.total = 1234U;
+        Param_Slot_Seal(&s_sector[2U * PARAM_SLOT_SIZE], 3U, 1U, &p3, (uint16_t)sizeof(p3));
+        Param_Scan(s_sector, SLOTS, 3U, (uint16_t)sizeof(p3), &sc);
+        CHECK((sc.last_valid == 2) && (sc.next_free == 3), "写入 V3 后按 V3 扫取到它");
+        memcpy(&p3, &s_sector[2U * PARAM_SLOT_SIZE + PARAM_HEAD_SIZE], sizeof(p3));
+        CHECK(p3.total == 1234U, "V3 计数原样取回");
+    }
+
+    printf("4. 自动保存时机 Param_Auto_Save_Due\n");
+    CHECK(!Param_Auto_Save_Due(false, 5U, 4U, 10000U, 0U, 3000U, false, 0U, 30000U), "不允许擦写时不存");
+    CHECK(!Param_Auto_Save_Due(true, 5U, 5U, 10000U, 0U, 3000U, false, 0U, 30000U), "值与 Flash 相同不存");
+    CHECK(!Param_Auto_Save_Due(true, 5U, 4U, 2999U, 0U, 3000U, false, 0U, 30000U), "静置未满 3 s 不存");
+    CHECK(Param_Auto_Save_Due(true, 5U, 4U, 3000U, 0U, 3000U, false, 0U, 30000U), "静置满 3 s 存");
+    CHECK(!Param_Auto_Save_Due(true, 5U, 4U, 20000U, 0U, 3000U, true, 5000U, 30000U), "失败后 30 s 内不重试");
+    CHECK(Param_Auto_Save_Due(true, 5U, 4U, 35000U, 0U, 3000U, true, 5000U, 30000U), "失败满 30 s 后重试");
+    CHECK(Param_Auto_Save_Due(true, 5U, 4U, 1000U, 0xFFFFF000UL, 3000U, false, 0U, 30000U),
+          "tick 回绕后静置时间仍按差值算");
+
     printf("\n结果：通过 %d，失败 %d\n", s_pass, s_fail);
     return (s_fail == 0) ? 0 : 1;
 }

@@ -29,6 +29,7 @@
 #include "link24g_protocol.h"
 #include "buzzer.h"
 #include "dart_tune.h"
+#include "dart_param.h"
 
 /* Private variables ---------------------------------------------------------*/
 static dart_fsm_t s_fsm;
@@ -280,6 +281,7 @@ static void Fsm_Try_Fire(bool confirm_ok, uint32_t now)
     Trigger_Request_Release(now);
     s_fsm.energy = ENERGY_RELEASED;
     s_fsm.shots_released++;
+    Dart_Param_Shot_Inc();      /* 累计测试次数 */
     (void)Log_Event(LOG_EVT_SHOT_RELEASED, (int32_t)s_fsm.shot_no);
 #if DART_LINK24G_ENABLE
     /* NOTE: 只入队，不阻塞控制周期；以释放命令时刻作为出镖计时起点 */

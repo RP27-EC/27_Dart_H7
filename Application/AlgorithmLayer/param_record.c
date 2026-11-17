@@ -128,3 +128,33 @@ void Param_Scan(const uint8_t *base, uint32_t slot_num, uint16_t version, uint16
         }
     }
 }
+
+/**
+ * @brief  自动保存是否到期
+ * @param  allowed   当前允许擦写(如 SAFE 且电机无输出)
+ * @param  value     当前值
+ * @param  saved     已存入 Flash 的值
+ * @param  now       当前时刻 ms
+ * @param  change_ms 当前值最近一次变化的时刻 ms
+ * @param  delay_ms  变化后需静置的时间 ms
+ * @param  failed    上一次自动保存失败
+ * @param  fail_ms   上一次失败的时刻 ms
+ * @param  retry_ms  失败后的重试间隔 ms
+ * @retval true 现在应保存
+ * @note   时刻用无符号差值比较，tick 回绕后仍正确。
+ */
+bool Param_Auto_Save_Due(bool allowed, uint32_t value, uint32_t saved,
+                         uint32_t now, uint32_t change_ms, uint32_t delay_ms,
+                         bool failed, uint32_t fail_ms, uint32_t retry_ms)
+{
+    if (!allowed || (value == saved)) {
+        return false;
+    }
+    if ((now - change_ms) < delay_ms) {
+        return false;
+    }
+    if (failed && ((now - fail_ms) < retry_ms)) {
+        return false;
+    }
+    return true;
+}
