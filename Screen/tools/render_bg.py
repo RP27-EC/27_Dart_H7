@@ -33,21 +33,20 @@ def font(name, size):
 LOGO_MASK = Image.open(os.path.join(HERE, 'rp_logo_mask.png')).convert('L')
 
 
-def logo(img, x, y, h, color=C['cyan'], glow=False):
+def logo(img, x, y, h, color=C['blue']):
+    """队标单色平涂(VI：深色底用标准色，蓝色底用白色)。"""
     w = round(LOGO_MASK.width * h / LOGO_MASK.height)
     m = LOGO_MASK.resize((w, h), Image.LANCZOS)
-    if glow:
-        g = m.filter(ImageFilter.GaussianBlur(h / 8)).point(lambda v: v * 0.55)
-        img.paste(Image.new('RGB', (w, h), C['cyan_d']), (x, y), g)
-    # 上亮下暗的渐变填充
-    grad = Image.new('RGB', (w, h))
-    gd = ImageDraw.Draw(grad)
-    for yy in range(h):
-        t = yy / max(1, h - 1)
-        c1, c2 = (120, 240, 250), color
-        gd.line([(0, yy), (w, yy)], fill=tuple(round(c1[k] * (1 - t) + c2[k] * t) for k in range(3)))
-    img.paste(grad, (x, y), m)
+    img.paste(Image.new('RGB', (w, h), color), (x, y), m)
     return w
+
+
+def hgrad(img, box, c1, c2):
+    x0, y0, x1, y1 = box
+    d = ImageDraw.Draw(img)
+    for xx in range(x0, x1):
+        t = (xx - x0) / max(1, x1 - x0 - 1)
+        d.line([(xx, y0), (xx, y1 - 1)], fill=tuple(round(c1[k] * (1 - t) + c2[k] * t) for k in range(3)))
 
 
 def vgrad(img, box, c1, c2):
@@ -101,27 +100,29 @@ def base(page):
 
 def topbar(img, page, back=True):
     d = ImageDraw.Draw(img)
-    vgrad(img, (0, 0, L.W, 34), C['top1'], C['top2'])
-    d.line([(0, 34), (L.W, 34)], fill=C['cyan_d'], width=1)
-    d.line([(0, 35), (140, 35)], fill=C['cyan'], width=2)
+    # VI 页眉：标准色到深蓝横向渐变，下沿辅助紫点缀线
+    hgrad(img, (0, 0, L.W, 34), C['top1'], C['top2'])
+    d.line([(0, 34), (L.W, 34)], fill=C['navy'], width=1)
+    d.line([(0, 35), (140, 35)], fill=C['purple'], width=2)
     x = 8
     if back:
         # 返回箭头
-        d.line([(22, 9), (14, 17), (22, 25)], fill=C['cyan'], width=3, joint='curve')
-        d.line([(46, 7), (46, 27)], fill=C['line'], width=1)
+        d.line([(22, 9), (14, 17), (22, 25)], fill=C['text'], width=3, joint='curve')
+        d.line([(46, 7), (46, 27)], fill=C['top_sub'], width=1)
         x = 54
-    w = logo(img, x, 6, 22)
+    # 蓝底上队标用白色(VI 禁止蓝标叠蓝底)
+    w = logo(img, x, 6, 22, color=C['text'])
     en, zh = L.TITLE[page]
     text(d, (x + w + 8, 17), en, font('dinb', 17), C['text'], 'lm')
     ew = d.textlength(en, font=font('dinb', 17))
-    text(d, (x + w + 16 + ew, 17), zh, font('yh', 14), C['muted'], 'lm')
+    text(d, (x + w + 16 + ew, 17), zh, font('yh', 14), C['top_sub'], 'lm')
 
 
 def card(img, box, title=None, sub=None):
     d = ImageDraw.Draw(img)
     rrect(d, box, 8, fill=C['panel'], outline=C['line'])
     x0, y0, x1, y1 = box
-    d.line([(x0 + 10, y0), (x0 + 40, y0)], fill=C['cyan'], width=2)
+    d.line([(x0 + 10, y0), (x0 + 40, y0)], fill=C['blue'], width=2)
     if title:
         text(d, (x0 + 10, y0 + 7), title, font('yh', 12), C['muted'])
     if sub:
@@ -132,7 +133,7 @@ def fieldbox(img, rect, unit=None):
     d = ImageDraw.Draw(img)
     x, y, w, h = rect
     rrect(d, (x, y, x + w - 1, y + h - 1), 5, fill=C['field'], outline=C['line'])
-    d.line([(x + 6, y + h - 2), (x + w - 7, y + h - 2)], fill=C['cyan_d'], width=1)
+    d.line([(x + 6, y + h - 2), (x + w - 7, y + h - 2)], fill=C['navy'], width=1)
     if unit:
         text(d, (x + w - 6, y + h // 2), unit, font('din', 10), C['dim'], 'rm')
 
@@ -182,32 +183,32 @@ def button(img, wdg, pressed):
     prim = wdg.get('primary')
     if prim:
         fill = C['prim'] if not pressed else C['prim_p']
-        out = C['cyan']
+        out = C['blue']
         fg = C['text'] if not pressed else C['bg']
     else:
         fill = C['panel2'] if not pressed else C['press']
-        out = C['line'] if not pressed else C['cyan']
+        out = C['line'] if not pressed else C['blue']
         fg = C['text']
     rrect(d, box, 7, fill=fill, outline=out, width=1 if not pressed else 2)
     if not prim and not pressed:
-        d.line([(x + 8, y + 1), (x + 30, y + 1)], fill=C['cyan_d'], width=1)
+        d.line([(x + 8, y + 1), (x + 30, y + 1)], fill=C['navy'], width=1)
     lab = wdg.get('label')
     if lab is None:          # 文字由控件显示(切换按钮)
         if not pressed:
             cy = y + h // 2
-            d.polygon([(x + w - 16, cy - 5), (x + w - 10, cy), (x + w - 16, cy + 5)], fill=C['cyan_d'])
+            d.polygon([(x + w - 16, cy - 5), (x + w - 10, cy), (x + w - 16, cy + 5)], fill=C['navy'])
         return
     sub = wdg.get('sub')
     ic = wdg.get('icon')
     cx = x + w // 2
     if ic:
-        icon(d, ic, x + 26, y + h // 2, C['cyan'] if not pressed else C['text'])
+        icon(d, ic, x + 26, y + h // 2, C['blue'] if not pressed else C['text'])
         text(d, (x + 48, y + h // 2 - (7 if sub else 0)), lab, font('yhb', 15), fg, 'lm')
         if sub:
             text(d, (x + 48, y + h // 2 + 11), sub, subfont(sub, 10), C['muted'] if not pressed else C['text'], 'lm')
     elif wdg.get('small'):        # ± 微调键
         cy = y + h // 2
-        col = C['cyan'] if not pressed else C['text']
+        col = C['blue'] if not pressed else C['text']
         d.line([(cx - 6, cy), (cx + 6, cy)], fill=col, width=2)
         if lab == '+':
             d.line([(cx, cy - 6), (cx, cy + 6)], fill=col, width=2)
@@ -243,8 +244,8 @@ def page_start():
     text(d, (x, 66), 'ROBOTPILOTS', font('dinb', 34), C['text'])
     text(d, (x + 2, 108), '深圳大学 RobotPilots · 镖架电控', font('yh', 15), C['muted'])
     d.line([(x, 138), (x + 248, 138)], fill=C['line'], width=1)
-    d.line([(x, 138), (x + 60, 138)], fill=C['cyan'], width=2)
-    text(d, (x, 148), 'RP27 DART CONSOLE', font('dinb', 18), C['cyan'])
+    d.line([(x, 138), (x + 60, 138)], fill=C['purple'], width=2)
+    text(d, (x, 148), 'RP27 DART CONSOLE', font('dinb', 18), C['blue'])
     text(d, (x, 176), '2027 赛季 · 妙板 DM-MC02 · 串口屏 V1.0', font('yh', 11), C['dim'])
     text(d, (x, 228), 'LOADING', font('din', 10), C['dim'])
     # 进度条底槽
@@ -282,11 +283,11 @@ def page_shot(pressed):
     topbar(img, 'shot')
     d = ImageDraw.Draw(img)
     # 顶栏右侧实测值标签与底框
-    text(d, (232, 18), '实测', font('yh', 11), C['dim'], 'lm')
+    text(d, (232, 18), '实测', font('yh', 11), C['top_sub'], 'lm')
     rrect(d, (258, 7, 331, 28), 4, fill=C['field'], outline=C['line'])
-    text(d, (336, 18), '°', font('din', 11), C['dim'], 'lm')
+    text(d, (336, 18), '°', font('din', 11), C['top_sub'], 'lm')
     rrect(d, (368, 7, 473, 28), 4, fill=C['field'], outline=C['line'])
-    text(d, (366, 18), 'F', font('din', 11), C['dim'], 'rm')
+    text(d, (366, 18), 'F', font('din', 11), C['top_sub'], 'rm')
     # 表头
     hy = 47
     text(d, (10, hy), '发序', font('yh', 12), C['muted'], 'lm')
@@ -299,13 +300,13 @@ def page_shot(pressed):
         if i == 4:                      # ALL 行：整体偏置，琥珀色区分
             d.line([(8, y - 3), (472, y - 3)], fill=C['line'])
             rrect(d, (8, y - 1, 472, y + L.SHOT_H + 1), 6, fill=C['all_bg'])
-            text(d, (30, cy - 1), 'ALL', font('dinb', 14), C['amber'], 'mm')
-            text(d, (30, cy + 11), '偏置', font('yh', 8), C['amber'], 'mm')
+            text(d, (30, cy - 1), 'ALL', font('dinb', 14), C['purple_l'], 'mm')
+            text(d, (30, cy + 11), '偏置', font('yh', 8), C['purple_l'], 'mm')
             continue
         pts = [(26 + 12 * math.cos(math.radians(60 * k + 30)), cy + 12 * math.sin(math.radians(60 * k + 30)))
                for k in range(6)]
-        d.polygon(pts, fill=C['panel2'], outline=C['cyan_d'])
-        text(d, (26, cy), lab, font('dinb', 14), C['cyan'], 'mm')
+        d.polygon(pts, fill=C['panel2'], outline=C['navy'])
+        text(d, (26, cy), lab, font('dinb', 14), C['blue'], 'mm')
         text(d, (44, cy), '发', font('yh', 10), C['dim'], 'lm')
     draw_widgets(img, 'shot', pressed)
     return img
@@ -360,7 +361,7 @@ def page_force(pressed):
     for i, lab in enumerate(['CH1', 'CH2', '均值']):
         y = 64 + i * 36 + 14
         f = font('din', 14) if i < 2 else font('yh', 13)
-        text(d, (20, y), lab, f, C['muted'] if i < 2 else C['cyan'], 'lm')
+        text(d, (20, y), lab, f, C['muted'] if i < 2 else C['blue'], 'lm')
         rrect(d, (94, y - 15, 226, y + 15), 5, fill=C['field'], outline=C['line'])
     text(d, (20, 183), '状态', font('yh', 12), C['muted'], 'lm')
     card(img, (244, 42, 472, 178), '力控设置', 'FORCE LOOP')
@@ -378,12 +379,12 @@ def page_sys(pressed):
     for i, (lab, y) in enumerate(zip(['固件版本', '参数版本', '上电载入', '最近保存', '保存次数'], SYS_ROWS)):
         text(d, (20, y), lab, font('yh', 13), C['muted'], 'lm')
     card(img, (256, 124, 472, 214), None)
-    text(d, (268, 140), '保存说明', font('yh', 12), C['cyan'], 'lm')
+    text(d, (268, 140), '保存说明', font('yh', 12), C['blue'], 'lm')
     for i, s in enumerate(['只在 SAFE、电机无输出时执行', '扇区满需擦除，主控停顿约 1~2 s',
                            '内容：测力标定与力闭环配置']):
         text(d, (268, 160 + i * 17), '· ' + s, font('yh', 10), C['muted'], 'lm')
     # 底部 RP 署名
-    logo(img, 372, 236, 14, color=C['cyan_d'])
+    logo(img, 372, 236, 14, color=C['blue'])
     text(d, (472, 243), 'RobotPilots · SZU', font('din', 10), C['dim'], 'rm')
     draw_widgets(img, 'sys', pressed)
     return img

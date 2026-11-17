@@ -382,7 +382,7 @@ def page_frame(name):
 
 
 def link_update():
-    return ['if(lk>0)', '{', '  t_link.txt="LINK"', '  t_link.pco=%d' % C565['green'], '}else', '{',
+    return ['if(lk>0)', '{', '  t_link.txt="LINK"', '  t_link.pco=%d' % C565['teal'], '}else', '{',
             '  t_link.txt="NO LINK"', '  t_link.pco=%d' % C565['dim'], '}']
 
 
@@ -549,7 +549,7 @@ def build_start(tpl):
     bar = pb.add(T_BAR, 'j0', W('start', 'j0')['rect'])
     seta(bar, 'sta', 0)
     seta(bar, 'bco', C565['line'])
-    seta(bar, 'pco', C565['cyan'])
+    seta(bar, 'pco', C565['blue'])
     seta(bar, 'val', 0)
     # 先判断后累加：j0.val 只能 0~100，越界赋值会失败并卡在开机页
     pb.timer(W('start', 'tm0'), ['if(j0.val>=96)', '{', '  page main', '}else', '{', '  j0.val+=4', '}'])
@@ -676,21 +676,21 @@ def restyle_keyboard(d):
         t, nm = geta(ob, 'type'), _attr(ob, 'objname')[2].rstrip(b'\0').decode()
         if t == T_TXT and nm == 't0':                      # 面板
             seta(ob, 'bco', C565['panel'])
-            seta(ob, 'borderc', C565['cyan_d'])
+            seta(ob, 'borderc', C565['navy'])
         elif t == T_TXT and nm == 'show':                  # 输入回显
             seta(ob, 'bco', C565['field'])
             seta(ob, 'pco', C565['text'])
-            seta(ob, 'borderc', C565['cyan'])
+            seta(ob, 'borderc', C565['blue'])
         elif t == T_TXT and nm == 't2':                    # 分隔线
-            seta(ob, 'bco', C565['cyan'])
+            seta(ob, 'bco', C565['blue'])
         elif t == T_BTN:
             seta(ob, 'bco', C565['panel2'])
             seta(ob, 'borderc', C565['line'])
             seta(ob, 'pco', C565['text'])
-            seta(ob, 'bco2', C565['red'] if nm == 'b251' else C565['cyan_d'])
+            seta(ob, 'bco2', C565['red'] if nm == 'b251' else C565['navy'])
             seta(ob, 'pco2', C565['text'])
             if nm == 'b210':                               # OK 键
-                seta(ob, 'bco', C565['cyan_d'])
+                seta(ob, 'bco', C565['navy'])
     b = bytearray(ser_page(pg))
     assert len(b) == len(d)
     # 同长度差分校验：原页校验 ^ 改动部分的 CRC 贡献
