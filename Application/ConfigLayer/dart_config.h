@@ -23,6 +23,8 @@
  *  V1.0 2026-11-16 接扩展板重新分配引脚：2.4G 移到 UART8，裁判独占 UART7；
  *                  接入 HX711 测力、力闭环、裁判解析、RP_Log 日志、
  *                  Flash 参数保存；24V 输出上电即开
+ *  V1.1 2026-11-17 串口重新分配：裁判 UART7->USART1，串口屏 USART1->USART10，
+ *                  RP_Log USART10->UART7；进主控的 RX 全部用耐 5V 引脚
  ******************************************************************************
  */
 #ifndef __DART_CONFIG_H
@@ -37,11 +39,11 @@
  * FDCAN1 PD0/PD1   经典 CAN 1Mbps：0x201 上膛L、0x202 上膛R、0x203 变力
  * FDCAN2 PB5/PB6   经典 CAN 1Mbps：0x204 Yaw
  * UART5  PD2 RX    DBUS 遥控(PC12 被 UART5_TX 复用，不接线)
- * USART1 PA9/PA10  串口屏
- * UART7  PE8/PE7   裁判系统(PE7/PE8 为 TT 脚，不耐 5V)
+ * USART1 PA9/PA10  裁判系统(3 针口，耐 5V)
+ * UART7  PE8 TX    RP_Log TF 日志板(4 针 GH 带 5V；PE7 TT 脚不接)
  * UART8  PE1/PE0   2.4G DL20，扩展 IO 17/15 脚，仅测试
- * UART9  PD15/PD14 预留，扩展 IO 9/11 脚，不初始化
- * USART10 PE3 TX   RP_Log TF 日志板
+ * UART9  PD15/PD14 扩展板备用口，扩展 IO 9/11 脚，不初始化
+ * USART10 PE3/PE2  串口屏(4 针 GH 带 5V，耐 5V)
  * USB CDC          小电脑
  * TIM1_CH1 PE9 撒放器 / TIM1_CH3 PE13 剪叉A
  * TIM2_CH1 PA0 剪叉B  / TIM2_CH3 PA2  储弹限位
@@ -73,12 +75,12 @@
 #define DART_BUZZER_ENABLE           (1)    /* 1:板载蜂鸣器提示音 */
 
 /* 模块开关：视觉仍为桩，置 1 前必须先实现 */
-#define DART_JUDGE_ENABLE            (1)    /* 裁判解析 UART7 */
+#define DART_JUDGE_ENABLE            (1)    /* 裁判解析 USART1 */
 #define DART_VISION_ENABLE           (0)    /* 小电脑 USB CDC，桩 */
-#define DART_SCREEN_ENABLE           (1)    /* 串口屏 USART1 */
+#define DART_SCREEN_ENABLE           (1)    /* 串口屏 USART10 */
 #define DART_LINK24G_ENABLE          (1)    /* 2.4G 占 UART8，仅测试 */
 #define DART_LOADCELL_ENABLE         (1)    /* 双路 HX711 测力 */
-#define DART_TF_LOG_ENABLE           (1)    /* RP_Log 日志 USART10 */
+#define DART_TF_LOG_ENABLE           (1)    /* RP_Log 日志 UART7 */
 #define DART_PARAM_STORE_ENABLE      (1)    /* Flash 扇区 7 存参数 */
 
 /* 测力 HX711 x2：A 通道增益 128，CommunityTask 10ms 查询 ----------------*/
@@ -110,7 +112,7 @@
 #define FORCE_SAMPLE_FRESH_MS        (100U)    /* 样本新鲜度 ms */
 #define FORCE_TRIM_SPEED             (300.0f)  /* 修正限速 rpm */
 
-/* 裁判系统(2027 通信协议 V1.0.0，UART7 115200) ----------------------------*/
+/* 裁判系统(2027 通信协议 V1.0.0，USART1 115200) ---------------------------*/
 #define JUDGE_ONLINE_TIMEOUT_MS      (1000U)   /* 无有效帧判离线 ms */
 #define JUDGE_STATUS_FRESH_MS        (2500U)   /* 0x0001(1Hz)新鲜度 ms */
 #define JUDGE_DART_CMD_FRESH_MS      (1000U)   /* 0x020A(3Hz)新鲜度 ms */

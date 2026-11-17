@@ -3,11 +3,11 @@
  * @file    judge_protocol.c
  * @author  RobotPilots 镖架电控
  * @brief   裁判系统接入实现
- * @version V1.0
- * @date    2026-11-16
+ * @version V1.1
+ * @date    2026-11-17
  ******************************************************************************
  * @attention
- *  环形缓冲为单生产者(UART7 接收回调)单消费者(CommunityTask)，不加锁：
+ *  环形缓冲为单生产者(USART1 接收回调)单消费者(CommunityTask)，不加锁：
  *  head 只由中断写，tail 只由任务写。中断内不调用 FreeRTOS API。
  *  g_judge 只在 CommunityTask 写；ControlTask 读单个字段，不读整体结构。
  *

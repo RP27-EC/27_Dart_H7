@@ -2,14 +2,15 @@
  ******************************************************************************
  * @file    tf_log.h
  * @author  RobotPilots 镖架电控
- * @brief   事件日志：RP_Log 环形缓冲 + USART10 DMA 发往 RP_Log 外置 TF 小板
+ * @brief   事件日志：RP_Log 环形缓冲 + UART7 DMA 发往 RP_Log 外置 TF 小板
  * @version V1.0
  * @date    2026-11-16
  ******************************************************************************
  * @attention
- *  硬件：RP_Log 外置小板(STM32F103 + TF 卡座)，主控 USART10 PE3 TX 发送，
- *  115200 8N1，RX 不接；小板 V 脚要 5V。上游库见 RP_Log.c(MIT，许可见
- *  RP_Log_LICENSE.txt)，H7 适配与 C 板/H7 测试工程 RP_Log_H7_Test 相同。
+ *  硬件：RP_Log 外置小板(STM32F103 + TF 卡座)，主控 UART7 PE8 TX 发送，
+ *  115200 8N1，RX 不接；小板 V 脚要 5V，取自 UART7 GH 口。
+ *  上游库见 RP_Log.c(MIT，许可见 RP_Log_LICENSE.txt)，H7 适配与 C 板/H7
+ *  测试工程 RP_Log_H7_Test 相同。
  *  1. Log_Event / Log_Write 只格式化并入队(关中断拷贝约 256 B)，不等待串口；
  *     队列 16 条，满时丢弃并计 drop。不得在中断中调用。
  *  2. Log_Poll 在 CommunityTask 调用，串口空闲时 DMA 发送一条。

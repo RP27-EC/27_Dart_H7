@@ -7,7 +7,7 @@
  * @date    2026-11-17
  ******************************************************************************
  * @attention
- *  1. Screen_Rx 在 USART1 空闲中断中被调用，只把字节放进环形缓冲。
+ *  1. Screen_Rx 在 USART10 空闲中断中被调用，只把字节放进环形缓冲。
  *  2. Screen_Poll 在 CommunityTask(10ms)中调用：解析请求、执行调参、
  *     每次最多发起一组 DMA 发送(不阻塞)。上一组未发完时本周期不发。
  *  3. 发送内容为 TJC 文本指令，GB2312 编码，每条以 FF FF FF 结尾；
@@ -58,7 +58,7 @@ volatile screen_stat_t g_screen_stat;
 #define PUSH_STATUS  (1U << 2)   /* 周期状态 */
 
 /* Private variables ---------------------------------------------------------*/
-extern UART_HandleTypeDef huart1;
+extern UART_HandleTypeDef huart10;   /* 串口屏 USART10 */
 
 static uint8_t           s_ring[SCREEN_RING_SIZE];
 static volatile uint16_t s_ring_head;     /* 中断写 */
@@ -365,7 +365,7 @@ static void Screen_Tx(uint32_t now)
         s_last_status_ms = now;
         s_pending |= PUSH_STATUS;
     }
-    if ((s_pending == 0U) || (huart1.gState != HAL_UART_STATE_READY)) {
+    if ((s_pending == 0U) || (huart10.gState != HAL_UART_STATE_READY)) {
         return;
     }
     s_tx_len = 0U;
@@ -385,7 +385,7 @@ static void Screen_Tx(uint32_t now)
     if (s_tx_len == 0U) {
         return;
     }
-    if (HAL_UART_Transmit_DMA(&huart1, s_tx_buf, s_tx_len) == HAL_OK) {
+    if (HAL_UART_Transmit_DMA(&huart10, s_tx_buf, s_tx_len) == HAL_OK) {
         g_screen_stat.tx_frames++;
     } else {
         g_screen_stat.tx_err++;

@@ -111,7 +111,7 @@
       ]
     },
     {
-      "label": "08 裁判系统 UART7",
+      "label": "08 裁判系统 USART1",
       "source": "g_judge",
       "items": [
         {"name": "g_judge.online", "comment": "1=1s 内有校验通过的帧"},
@@ -126,7 +126,7 @@
         {"name": "g_judge.frames_ok", "comment": "校验通过帧数，接上后持续增长"},
         {"name": "g_judge.crc8_err", "comment": "帧头错误，应为 0 或极少"},
         {"name": "g_judge.crc16_err", "comment": "整包错误，应为 0 或极少"},
-        {"name": "g_uart7_stat.rx_bytes", "comment": "UART7 收到字节；不涨=线没接或接反"}
+        {"name": "g_usart1_stat.rx_bytes", "comment": "USART1 收到字节；不涨=线没接或接反"}
       ]
     },
     {
@@ -135,7 +135,7 @@
       "items": [
         {"name": "g_log_stat.queued", "comment": "已入队日志条数"},
         {"name": "g_log_stat.dropped", "comment": "队满丢弃条数，涨得快说明日志太密"},
-        {"name": "g_log_stat.pending", "comment": "待发送条数，长期不降=USART10 不通"},
+        {"name": "g_log_stat.pending", "comment": "待发送条数，长期不降=UART7 不通"},
         {"name": "g_log_stat.total_shot", "comment": "本次上电释放命令次数"},
         {"name": "g_dart_param.save_req", "comment": "写 1 保存；只在 SAFE（S1 下）时执行"},
         {"name": "g_dart_param.last_result", "comment": "1 成功 2 非 SAFE 拒绝 3 擦除失败 4 写失败 5 校验失败"},

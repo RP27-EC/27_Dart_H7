@@ -5,8 +5,9 @@
  * @attention
  *  上游 RP_Log_Work 把栈上缓冲区的地址交给 RP_Log_Transmit。
  *  DMA 发送时函数已返回，这块栈内存会被覆盖，所以这里先拷贝到静态缓冲区。
- *  妙板用 USART10(PE3 TX，4 针 GH 口，RX 不接)，日志模块固定 115200 8N1。
- *  依赖 CubeMX 已配置 USART10 TX DMA(DMA1_Stream6)，并开启 DMA 流中断和 USART10 中断。
+ *  妙板用 UART7(PE8 TX，4 针 GH 口，带 5V；PE7 不接)，日志模块固定 115200 8N1。
+ *  依赖 CubeMX 已配置 UART7 TX DMA(DMA2_Stream0)，并开启 DMA 流中断和 UART7 中断。
+ *  2026-11-17 由 USART10 改到 UART7：PE7/PE8 不耐 5V，日志板只收不发，无输入风险。
  *  s_tx_buf 随全部 RW/ZI 放在 AXI SRAM(见 DM-MC02.sct)，DMA 可访问；D-Cache 关闭。
  ******************************************************************************
  */
@@ -15,7 +16,7 @@
 #include "usart.h"
 #include <string.h>
 
-#define RP_LOG_UART (&huart10) /* 日志串口 */
+#define RP_LOG_UART (&huart7)  /* 日志串口 UART7 */
 
 static uint8_t s_tx_buf[RP_LOG_ENTRY_MAX_SIZE]; /* DMA 发送缓冲 */
 

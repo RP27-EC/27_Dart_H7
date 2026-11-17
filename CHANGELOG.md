@@ -2,6 +2,12 @@
 
 标定、调参的结果也记在这里：写明日期、镖架编号或版本、测量人、对应的机构状态。
 
+- 2026-11-17 V1.1 补充（串口重新分配，按扩展板需求定版）：
+  - 裁判 UART7 → USART1（PA9/PA10，3 针，耐 5V）；串口屏 USART1 → USART10（PE3/PE2，4 针 GH 带 5V，耐 5V）；RP_Log USART10 → UART7（只用 PE8 TX，PE7 不接）
+  - 原则：外部信号进主控的 RX 全部在耐 5V 引脚；不耐 5V 的 UART7 只给只收不发的日志板
+  - 改动：`drv_uart.c/.h`（USART10 启动接收，UART7 不再接收；统计 `g_uart7_stat` 换成 `g_usart10_stat`）、`config_uart.c`、`screen_protocol.c`、`rp_log_port.c`、`dart_config.h` 与各头文件注释；CubeMX 生成代码未改（三路 DMA/中断原已配置）
+  - MemRW3：`memrw3_spec_测力裁判.json` 中 `g_uart7_stat` 改为 `g_usart1_stat`；四份配置按新 AXF 重新生成地址
+  - 状态：Keil 全量编译 0 Error 0 Warning；**未烧录、未实机验证**
 - 2026-11-17 V1.1（串口屏：变力/Yaw 调参）：
   - 屏工程 `Screen/RP27_Dart_Screen.HMI` 由 `Screen/tools/build_hmi.py` 生成；主界面为导航页，“变力 · Yaw”页为主力调参页：第 1–4 发 + ALL 偏置、± 微调（步长细/粗）、顶栏实测回显
   - 新增纯头文件 `screen_frame.h`（A6 帧、CRC16-Modbus、字节流解析）；`screen_protocol.c` 由桩改为实现：中断入环形缓冲，CommunityTask 解析，DMA 发送 TJC 指令，统计 `g_screen_stat`

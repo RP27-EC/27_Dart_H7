@@ -1,7 +1,7 @@
 /**
  ******************************************************************************
  * @file    rp_log_port.h
- * @brief   RP_Log 的妙板串口后端(USART10 TX DMA)
+ * @brief   RP_Log 的妙板串口后端(UART7 TX DMA)
  * @attention
  *  日志线程调用 RP_Log_Port_Work()，不要直接调用 g_rp_log.work()。
  *  这样串口忙时日志留在队头，顺序不会被打乱。

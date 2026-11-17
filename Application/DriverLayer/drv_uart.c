@@ -3,8 +3,8 @@
  * @file    drv_uart.c
  * @author  RobotPilots 镖架电控
  * @brief   妙板 UART 驱动实现(ReceiveToIdle DMA)
- * @version V0.8
- * @date    2026-11-11
+ * @version V1.1
+ * @date    2026-11-17
  ******************************************************************************
  * @attention
  *  1. HAL 在空闲中断(UART 中断)或缓冲满(DMA 中断)时调用
@@ -12,8 +12,10 @@
  *  2. 发生 ORE/FE/NE/PE 等错误时 HAL 会中止 DMA 接收并调用
  *     HAL_UART_ErrorCallback，这里同样重启，丢弃当前不完整帧。
  *  3. 回调只做分发和统计，具体协议在 config_uart.c 中实现。
- *  4. USART10 只做 RP_Log 发送(rp_log_port.c，TX DMA)，不启动接收。
- *  5. UART8(扩展 IO)给 2.4G DL20，接收方式与其他串口相同。
+ *  4. UART7 只做 RP_Log 发送(rp_log_port.c，TX DMA)，不启动接收；
+ *     PE7 为 TT 脚且不接线，不在本文件查表。
+ *  5. USART10 给串口屏，USART1 给裁判，UART8(扩展 IO)给 2.4G DL20，
+ *     接收方式相同。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -25,15 +27,15 @@
 /* Private variables ---------------------------------------------------------*/
 /* 32 字节对齐：以后开 D-Cache 时便于按 Cache 行维护 */
 static uint8_t s_uart5_rxbuf[UART5_RX_BUF_LEN]   __attribute__((aligned(32)));
-static uint8_t s_usart1_rxbuf[USART1_RX_BUF_LEN] __attribute__((aligned(32)));
-static uint8_t s_uart7_rxbuf[UART7_RX_BUF_LEN]   __attribute__((aligned(32)));
-static uint8_t s_uart8_rxbuf[UART8_RX_BUF_LEN]   __attribute__((aligned(32)));
+static uint8_t s_usart1_rxbuf[USART1_RX_BUF_LEN]   __attribute__((aligned(32)));
+static uint8_t s_uart8_rxbuf[UART8_RX_BUF_LEN]     __attribute__((aligned(32)));
+static uint8_t s_usart10_rxbuf[USART10_RX_BUF_LEN] __attribute__((aligned(32)));
 
 /* Exported variables --------------------------------------------------------*/
 volatile drv_uart_stat_t g_uart5_stat;    /* UART5 DBUS 统计 */
-volatile drv_uart_stat_t g_usart1_stat;   /* USART1 串口屏统计 */
-volatile drv_uart_stat_t g_uart7_stat;    /* UART7 裁判统计 */
+volatile drv_uart_stat_t g_usart1_stat;   /* USART1 裁判统计 */
 volatile drv_uart_stat_t g_uart8_stat;    /* UART8 2.4G 统计 */
+volatile drv_uart_stat_t g_usart10_stat;  /* USART10 串口屏统计 */
 
 /* Private functions ---------------------------------------------------------*/
 /**
@@ -56,15 +58,15 @@ static volatile drv_uart_stat_t *Drv_Uart_Lookup(const UART_HandleTypeDef *huart
         *len = (uint16_t)USART1_RX_BUF_LEN;
         return &g_usart1_stat;
     }
-    if (huart == &huart7) {
-        *buf = s_uart7_rxbuf;
-        *len = (uint16_t)UART7_RX_BUF_LEN;
-        return &g_uart7_stat;
-    }
     if (huart == &huart8) {
         *buf = s_uart8_rxbuf;
         *len = (uint16_t)UART8_RX_BUF_LEN;
         return &g_uart8_stat;
+    }
+    if (huart == &huart10) {
+        *buf = s_usart10_rxbuf;
+        *len = (uint16_t)USART10_RX_BUF_LEN;
+        return &g_usart10_stat;
     }
     return NULL;
 }
@@ -93,7 +95,7 @@ static void Drv_Uart_Rx_Start(UART_HandleTypeDef *huart)
 
 /* Exported functions --------------------------------------------------------*/
 /**
- * @brief  启动 UART5/USART1/UART7/UART8 的 DMA 空闲接收
+ * @brief  启动 UART5/USART1/UART8/USART10 的 DMA 空闲接收
  * @param  无
  * @retval 无
  * @note   在 MX_xxx_UART_Init 之后、调度器启动之前调用一次
@@ -102,8 +104,8 @@ void DRV_UART_Init(void)
 {
     Drv_Uart_Rx_Start(&huart5);
     Drv_Uart_Rx_Start(&huart1);
-    Drv_Uart_Rx_Start(&huart7);
     Drv_Uart_Rx_Start(&huart8);
+    Drv_Uart_Rx_Start(&huart10);
 }
 
 /* HAL callbacks -------------------------------------------------------------*/
@@ -132,10 +134,10 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
         UART5_rxDataHandler(buf, Size);
     } else if (huart == &huart1) {
         USART1_rxDataHandler(buf, Size);
-    } else if (huart == &huart7) {
-        UART7_rxDataHandler(buf, Size);
-    } else {
+    } else if (huart == &huart8) {
         UART8_rxDataHandler(buf, Size);
+    } else {
+        USART10_rxDataHandler(buf, Size);
     }
     Drv_Uart_Rx_Start(huart);
 }
@@ -181,18 +183,18 @@ __weak void USART1_rxDataHandler(uint8_t *rxBuf, uint16_t len)
 }
 
 /**
- * @brief  [__WEAK] UART7 接收处理，由 config_uart.c 实现
+ * @brief  [__WEAK] UART8 接收处理，由 config_uart.c 实现
  */
-__weak void UART7_rxDataHandler(uint8_t *rxBuf, uint16_t len)
+__weak void UART8_rxDataHandler(uint8_t *rxBuf, uint16_t len)
 {
     (void)rxBuf;
     (void)len;
 }
 
 /**
- * @brief  [__WEAK] UART8 接收处理，由 config_uart.c 实现
+ * @brief  [__WEAK] USART10 接收处理，由 config_uart.c 实现
  */
-__weak void UART8_rxDataHandler(uint8_t *rxBuf, uint16_t len)
+__weak void USART10_rxDataHandler(uint8_t *rxBuf, uint16_t len)
 {
     (void)rxBuf;
     (void)len;

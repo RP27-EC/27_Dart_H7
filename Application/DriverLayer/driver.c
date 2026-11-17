@@ -25,7 +25,7 @@
  */
 void DRIVER_Init(void)
 {
-	DRV_UART_Init();	/* UART5/USART1/UART7 DMA 空闲接收 */
+	DRV_UART_Init();	/* UART5/USART1/UART8/USART10 空闲接收 */
 	PWM_Servo_Init();	/* TIM1/TIM2 四路舵机 */
 	BUZZER_TIM_Init();	/* TIM12_CH2 蜂鸣器 */
 	CAN_Filter_Init();	/* FDCAN1/FDCAN2 */
