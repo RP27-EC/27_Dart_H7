@@ -56,8 +56,9 @@ static const mech_axis_cfg_t s_tension_cfg = {
     .spd_imax            = TENSION_SPD_IMAX,
 };
 
-/* 每发目标位置 count，下标 0~3 对应第 1~4 发 */
-static const int32_t s_tension_shot_pos[DART_SHOT_MAX] = TENSION_SHOT_POS_TABLE;
+/* 每发基准位置 count，下标 0~3 对应第 1~4 发；上电取配置表，串口屏可改(仅 RAM) */
+static int32_t s_tension_shot_pos[DART_SHOT_MAX] = TENSION_SHOT_POS_TABLE;
+static int32_t s_tension_all_pos;   /* 四发整体偏置 count */
 
 static mech_axis_t s_tension_axis;
 
@@ -193,7 +194,7 @@ bool Tension_Request_Shot(uint8_t shot_no, uint32_t now)
     }
     /* 每发从基准位重新开始，旧修正不继承 */
     Force_Ctrl_Cancel(&g_force_ctrl);
-    base = s_tension_shot_pos[shot_no - 1U];
+    base = s_tension_shot_pos[shot_no - 1U] + s_tension_all_pos;
     if (!Mech_Axis_Request_Move(&s_tension_axis, base, 0.0f, now)) {
         s_force_used = false;
         return false;
@@ -322,6 +323,62 @@ void Tension_Force_Freeze(uint32_t now)
 void Tension_Get_Force_Cfg(force_cfg_t *cfg)
 {
     *cfg = g_force_cfg;
+}
+
+/**
+ * @brief  读每发基准位置与整体偏置
+ * @param  pos     输出：第 1~4 发基准位置 count
+ * @param  all_pos 输出：整体偏置 count
+ */
+void Tension_Get_Shot_Table(int32_t pos[DART_SHOT_MAX], int32_t *all_pos)
+{
+    uint8_t i;
+
+    for (i = 0U; i < DART_SHOT_MAX; i++) {
+        pos[i] = s_tension_shot_pos[i];
+    }
+    *all_pos = s_tension_all_pos;
+}
+
+/**
+ * @brief  检查一组基准位置与整体偏置是否都在当前软限位内(不写入)
+ * @param  pos     第 1~4 发基准位置 count
+ * @param  all_pos 整体偏置 count
+ * @retval false 任一发 基准+偏置 越限
+ */
+bool Tension_Check_Shot_Table(const int32_t pos[DART_SHOT_MAX], int32_t all_pos)
+{
+    uint8_t i;
+    int64_t sum;
+
+    for (i = 0U; i < DART_SHOT_MAX; i++) {
+        sum = (int64_t)pos[i] + (int64_t)all_pos;
+        if ((sum < (int64_t)s_tension_axis.pos_min) || (sum > (int64_t)s_tension_axis.pos_max)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/**
+ * @brief  改写每发基准位置与整体偏置(仅 RAM，掉电恢复配置表)
+ * @param  pos     第 1~4 发基准位置 count
+ * @param  all_pos 整体偏置 count
+ * @retval false 任一发 基准+偏置 超出当前软限位，整组不改
+ * @note   只改下一次 Tension_Request_Shot 的目标，不会让轴立即运动
+ */
+bool Tension_Set_Shot_Table(const int32_t pos[DART_SHOT_MAX], int32_t all_pos)
+{
+    uint8_t i;
+
+    if (!Tension_Check_Shot_Table(pos, all_pos)) {
+        return false;
+    }
+    for (i = 0U; i < DART_SHOT_MAX; i++) {
+        s_tension_shot_pos[i] = pos[i];
+    }
+    s_tension_all_pos = all_pos;
+    return true;
 }
 
 /**

@@ -50,8 +50,8 @@ PID = {n: i for i, n in enumerate(PAGE_ORDER)}
 
 TITLE = {
     'main':  ('RP27 DART', '镖架控制台'),
-    'shot':  ('SHOT', '发射参数'),
-    'mech':  ('MECH', '上膛 · 变力'),
+    'shot':  ('SHOT', '变力 · Yaw'),
+    'mech':  ('MECH', '上膛 · 零位'),
     'feed':  ('SERVO', '供弹 · 扳机'),
     'force': ('FORCE', '测力 · 力控'),
     'sys':   ('SYSTEM', '系统 · 存储'),
@@ -87,7 +87,7 @@ PAGES['start'] = dict(widgets=[
 ])
 
 # main：总览与导航
-NAV = [('b_shot', '发射参数', 'SHOT', 'shot'), ('b_mech', '上膛 · 变力', 'MECH', 'mech'),
+NAV = [('b_shot', '变力 · Yaw', 'SHOT', 'shot'), ('b_mech', '上膛参数', 'MECH', 'mech'),
        ('b_feed', '供弹 · 扳机', 'SERVO', 'feed'), ('b_force', '测力 · 力控', 'FORCE', 'force'),
        ('b_sys', '系统 · 存储', 'SYSTEM', 'sys'), ('b_ref', '刷新状态', 'REFRESH', None)]
 _nav = []
@@ -97,28 +97,56 @@ for i, (n, lab, sub, tgt) in enumerate(NAV):
                    icon=['shot', 'mech', 'feed', 'force', 'sys', 'ref'][i]))
 PAGES['main'] = dict(widgets=[
     wd('txt', 't_link', (378, 7, 94, 20), font=3, pco='dim', txt='NO LINK', maxl=10, xcen=2),
-    wd('txt', 't_state', (16, 66, 176, 30), font=0, pco='text', txt='--', maxl=16),
+    wd('txt', 't_state', (16, 66, 176, 30), font=0, pco='text', txt='--', maxl=24),
     wd('txt', 't_fault', (60, 104, 132, 22), font=3, pco='muted', txt='--', maxl=12),
     wd('shownum', 'n_shot', (212, 68, 40, 34), font=1, pco='cyan', val=0),
     wd('showxf', 'x_f1', (356, 64, 108, 26), font=1, pco='text', vvs1=1),
     wd('showxf', 'x_f2', (356, 96, 108, 26), font=1, pco='text', vvs1=1),
-    wd('txt', 't_judge', (50, 141, 64, 20), font=3, pco='dim', txt='--', maxl=6),
-    wd('txt', 't_rc', (168, 141, 64, 20), font=3, pco='dim', txt='--', maxl=6),
-    wd('txt', 't_motor', (286, 141, 64, 20), font=3, pco='dim', txt='--', maxl=6),
-    wd('txt', 't_lc', (404, 141, 64, 20), font=3, pco='dim', txt='--', maxl=6),
+    wd('txt', 't_judge', (50, 141, 64, 20), font=3, pco='text', txt='--', maxl=6),
+    wd('txt', 't_rc', (168, 141, 64, 20), font=3, pco='text', txt='--', maxl=6),
+    wd('txt', 't_motor', (286, 141, 64, 20), font=3, pco='text', txt='--', maxl=6),
+    wd('txt', 't_lc', (404, 141, 64, 20), font=3, pco='text', txt='--', maxl=6),
 ] + _nav + [
     wd('tmr', 'tm0', None, tim=500),
     wd('tmr', 'tm1', None, tim=1000),
 ])
 
-# shot：四发参数表
+# shot：变力 / Yaw 调参(主力页)。第 1~4 发 + ALL 整体偏置，最终值 = 单发 + ALL
+SHOT_ROWS = ['1', '2', '3', '4', 'ALL']
+SHOT_Y0, SHOT_DY, SHOT_H = 58, 33, 29        # 行起点、行距、行高
+# 微调步长：Yaw 单位 0.01°，变力单位 count。NOTE: 初值，按实测手感改
+YAW_STEP_FINE, YAW_STEP_COARSE = 5, 50       # 0.05° / 0.50°
+TEN_STEP_FINE, TEN_STEP_COARSE = 1000, 10000  # count
+
+
+def shot_names(i):
+    """第 i 行(0~4)的控件名：Yaw 输入、变力输入、四个微调按钮。"""
+    k = 'a' if i == 4 else str(i + 1)
+    return dict(y='x_y' + k, t='n_t' + k, ym='b_ym' + k, yp='b_yp' + k, tm='b_tm' + k, tp='b_tp' + k)
+
+
 _shot = [BACK]
-for i in range(4):
-    y = 68 + i * 38
-    _shot += [field('xf', 'x_y%d' % (i + 1), 76, y, 112, vvs1=2),
-              field('num', 'n_p%d' % (i + 1), 198, y, 148),
-              field('xf', 'x_f%d' % (i + 1), 356, y, 116, vvs1=1)]
-PAGES['shot'] = dict(widgets=_shot + [MSG, B_READ, B_APPLY])
+for i in range(5):
+    y = SHOT_Y0 + i * SHOT_DY
+    n = shot_names(i)
+    _shot += [
+        wd('btn', n['ym'], (56, y, 32, SHOT_H), label='−', small=True),
+        wd('xf', n['y'], (90, y, 132, SHOT_H), font=1, vvs1=2),
+        wd('btn', n['yp'], (224, y, 32, SHOT_H), label='+', small=True),
+        wd('btn', n['tm'], (264, y, 32, SHOT_H), label='−', small=True),
+        wd('num', n['t'], (298, y, 140, SHOT_H), font=1),
+        wd('btn', n['tp'], (440, y, 32, SHOT_H), label='+', small=True),
+    ]
+PAGES['shot'] = dict(widgets=_shot + [
+    # 顶栏右侧实测值(主控推送)
+    wd('showxf', 'x_yr', (262, 8, 66, 20), font=3, pco='cyan', vvs1=2, xcen=2),
+    wd('shownum', 'n_tr', (372, 8, 100, 20), font=3, pco='cyan', xcen=2),
+    wd('txt', 't_msg', (8, 232, 150, 30), font=0, pco='muted', txt='', maxl=24),
+    wd('btn', 'b_step', (162, 228, 96, 38), label=None, font=0, txt='步长 细'),
+    wd('var', 'va_ys', None, val=YAW_STEP_FINE),
+    wd('var', 'va_ts', None, val=TEN_STEP_FINE),
+    B_READ, B_APPLY,
+])
 
 # mech：上膛位置与速度、变力零位
 MECH_FIELDS = [('n_lup', '回升位', 'count'), ('n_lmid', '快段终点', 'count'), ('n_ldn', '下拉锁止位', 'count'),

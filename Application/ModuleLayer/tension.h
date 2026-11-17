@@ -7,7 +7,8 @@
  * @date    2026-11-16
  ******************************************************************************
  * @attention
- *  1. 每发先运动到基准位 TENSION_SHOT_POS_TABLE[发序]。
+ *  1. 每发先运动到基准位 = 每发基准[发序] + 整体偏置；两者上电取
+ *     TENSION_SHOT_POS_TABLE 与 0，可由串口屏在 RAM 中改写(掉电恢复)。
  *  2. g_force_cfg.mode=1 时，到位后由 force_ctrl 按测力反馈有界修正预紧
  *     位置，力就绪后才算变力就绪；mode 在每发开始时冻结，中途改写不影响本发。
  *  3. 位置相同不代表拉力/储能/初速相同；力闭环只在锁止后微调预紧
@@ -79,5 +80,8 @@ void Tension_Force_Freeze(uint32_t now);
 void Tension_Force_Note_Small(void);
 void Tension_Get_Force_Cfg(force_cfg_t *cfg);
 void Tension_Apply_Force_Cfg(const force_cfg_t *cfg);
+void Tension_Get_Shot_Table(int32_t pos[DART_SHOT_MAX], int32_t *all_pos);
+bool Tension_Check_Shot_Table(const int32_t pos[DART_SHOT_MAX], int32_t all_pos);
+bool Tension_Set_Shot_Table(const int32_t pos[DART_SHOT_MAX], int32_t all_pos);
 
 #endif /* __TENSION_H */

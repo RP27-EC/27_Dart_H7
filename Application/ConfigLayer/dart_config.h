@@ -72,10 +72,10 @@
 #define DART_AUTO_ZERO_ENABLE        (1)    /* 1:首次离开安全位自动找零 */
 #define DART_BUZZER_ENABLE           (1)    /* 1:板载蜂鸣器提示音 */
 
-/* 模块开关：视觉、串口屏仍为桩，置 1 前必须先实现 */
+/* 模块开关：视觉仍为桩，置 1 前必须先实现 */
 #define DART_JUDGE_ENABLE            (1)    /* 裁判解析 UART7 */
 #define DART_VISION_ENABLE           (0)    /* 小电脑 USB CDC，桩 */
-#define DART_SCREEN_ENABLE           (0)    /* 串口屏 USART1，桩 */
+#define DART_SCREEN_ENABLE           (1)    /* 串口屏 USART1 */
 #define DART_LINK24G_ENABLE          (1)    /* 2.4G 占 UART8，仅测试 */
 #define DART_LOADCELL_ENABLE         (1)    /* 双路 HX711 测力 */
 #define DART_TF_LOG_ENABLE           (1)    /* RP_Log 日志 USART10 */

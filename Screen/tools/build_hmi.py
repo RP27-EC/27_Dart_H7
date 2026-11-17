@@ -586,6 +586,41 @@ def build_param_page(tpl, page, cmd, order):
     return pb.build()
 
 
+def shot_apply_order():
+    """0x10 载荷顺序：Yaw1~4、变力1~4、Yaw ALL、变力 ALL。"""
+    rows = [L.shot_names(i) for i in range(5)]
+    return ([r['y'] + '.val' for r in rows[:4]] + [r['t'] + '.val' for r in rows[:4]]
+            + [rows[4]['y'] + '.val', rows[4]['t'] + '.val'])
+
+
+def build_shot(tpl):
+    pb = PageBuilder(tpl, 'shot')
+    pb.button(L.BACK, ['page main'])
+    dirty = 't_msg.txt="改动未应用"'
+    for i in range(5):
+        n = L.shot_names(i)
+        pb.button(W('shot', n['ym']), ['%s.val-=va_ys.val' % n['y'], dirty])
+        pb.number(W('shot', n['y']), editable=True)
+        pb.button(W('shot', n['yp']), ['%s.val+=va_ys.val' % n['y'], dirty])
+        pb.button(W('shot', n['tm']), ['%s.val-=va_ts.val' % n['t'], dirty])
+        pb.number(W('shot', n['t']), editable=True)
+        pb.button(W('shot', n['tp']), ['%s.val+=va_ts.val' % n['t'], dirty])
+    pb.number(W('shot', 'x_yr'), editable=False)
+    pb.number(W('shot', 'n_tr'), editable=False)
+    pb.text(W('shot', 't_msg'))
+    pb.button(W('shot', 'b_step'), [
+        'if(va_ys.val==%d)' % L.YAW_STEP_FINE, '{',
+        '  va_ys.val=%d' % L.YAW_STEP_COARSE, '  va_ts.val=%d' % L.TEN_STEP_COARSE, '  b_step.txt="步长 粗"',
+        '}else', '{',
+        '  va_ys.val=%d' % L.YAW_STEP_FINE, '  va_ts.val=%d' % L.TEN_STEP_FINE, '  b_step.txt="步长 细"',
+        '}'], vscope=1)
+    pb.var(W('shot', 'va_ys'), vscope=1)
+    pb.var(W('shot', 'va_ts'), vscope=1)
+    pb.button(L.B_READ, page_frame('shot') + ['t_msg.txt="已请求回读"'])
+    pb.button(L.B_APPLY, frame_vals(CMD_SHOT, shot_apply_order()) + ['t_msg.txt="已发送"'])
+    return pb.build()
+
+
 def force_btn_text():
     """按 va_mode/va_fb 刷新两个选择按钮的文字。"""
     return ['if(va_mode.val==0)', '{', '  b_mode.txt="位置"', '}else', '{', '  b_mode.txt="力闭环"', '}',
@@ -716,9 +751,7 @@ def main():
     pages = [None] * len(L.PAGE_ORDER)
     pages[PID['start']] = build_start(tpl)
     pages[PID['main']] = build_main(tpl)
-    pages[PID['shot']] = build_param_page(tpl, 'shot', CMD_SHOT,
-                                          ['x_y%d' % i for i in range(1, 5)] + ['n_p%d' % i for i in range(1, 5)]
-                                          + ['x_f%d' % i for i in range(1, 5)])
+    pages[PID['shot']] = build_shot(tpl)
     pages[PID['mech']] = build_param_page(tpl, 'mech', CMD_MECH, [n for n, _, _ in L.MECH_FIELDS])
     pages[PID['feed']] = build_param_page(tpl, 'feed', CMD_FEED,
                                           sum([['n_s%da' % i, 'n_s%db' % i] for i in range(1, 5)], []))

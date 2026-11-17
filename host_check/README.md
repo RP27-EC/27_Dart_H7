@@ -57,6 +57,12 @@ gcc -std=c99 -Wall -I host_check/stubs -I Application/ProtocolLayer -I Applicati
 gcc -std=c99 -Wall -I Application/AlgorithmLayer host_check/check_param.c Application/AlgorithmLayer/param_record.c -o host_check/check_param.exe
 ```
 
+V1.1 新增串口屏帧检查（`screen_frame.h`，纯头文件）：
+
+```powershell
+gcc -std=c99 -Wall -I Application/ProtocolLayer host_check/check_screen.c -o host_check/check_screen.exe
+```
+
 逐个运行生成的 exe。退出码为 0 表示全部通过。生成的 exe 是临时文件，用完后删除。
 
 | 检查 | 项数（2026-11-16） | 覆盖 |
@@ -69,6 +75,7 @@ gcc -std=c99 -Wall -I Application/AlgorithmLayer host_check/check_param.c Applic
 | check_loadcell | 22 | 换算与方向、未标定/未去皮、饱和、卡低、超时、双路一致性、平均与标定 |
 | check_judge | 16 | 粘包半包、CRC 错误重同步、0x0001/0x020A/0x0105/0x0201 解码、许可判定 |
 | check_param | 10 | CRC32、槽封装、版本/长度校验、半写槽跳过、写满、位翻转回退 |
+| check_screen | 20（2026-11-17） | CRC16-Modbus 标准值、与屏端字节一致、0x10 往返（含负数）、CRC/长度错误、粘包与垃圾字节、半截帧重同步 |
 
 ## 维护
 

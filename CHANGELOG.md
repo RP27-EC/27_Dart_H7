@@ -2,6 +2,13 @@
 
 标定、调参的结果也记在这里：写明日期、镖架编号或版本、测量人、对应的机构状态。
 
+- 2026-11-17 V1.1（串口屏：变力/Yaw 调参）：
+  - 屏工程 `Screen/RP27_Dart_Screen.HMI` 由 `Screen/tools/build_hmi.py` 生成；主界面为导航页，“变力 · Yaw”页为主力调参页：第 1–4 发 + ALL 偏置、± 微调（步长细/粗）、顶栏实测回显
+  - 新增纯头文件 `screen_frame.h`（A6 帧、CRC16-Modbus、字节流解析）；`screen_protocol.c` 由桩改为实现：中断入环形缓冲，CommunityTask 解析，DMA 发送 TJC 指令，统计 `g_screen_stat`
+  - `yaw.c`、`tension.c`：每发目标表改为 RAM，可由屏改写；新增整体偏置，第 n 发目标 = 单发 + ALL（同 26）；新增 Get/Check/Set 接口，越软限位整组拒绝；只在 SHOT_IDLE 接受，不会让机构立即运动；掉电恢复配置表
+  - `DART_SCREEN_ENABLE` 置 1；上膛/舵机/力控/保存/去皮帧回“暂不支持”
+  - host_check：新增 check_screen 20 项
+  - 状态：Keil 全量编译 0 Error 0 Warning；host_check 全部通过（只表示逻辑符合预期）；**未烧录，没有和屏实机联调**
 - 2026-11-16 V1.0（扩展板：测力、力闭环、裁判、TF 日志、Flash 参数）：
   - 引脚：HX711 第 1 路 SCK PC10 / DOUT PC11，第 2 路 SCK PE14 / DOUT PB9（扩展 IO）；2.4G 从 UART7 移到 UART8（PE1 TX / PE0 RX），UART7 归裁判；去掉 2.4G 与裁判的编译期互斥
   - 电源：`DART_BOARD_OUT24V_ENABLE=1`，OUT1/OUT2 上电即开；看门狗仍不启用

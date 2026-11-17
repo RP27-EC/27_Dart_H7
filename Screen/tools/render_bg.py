@@ -205,6 +205,12 @@ def button(img, wdg, pressed):
         text(d, (x + 48, y + h // 2 - (7 if sub else 0)), lab, font('yhb', 15), fg, 'lm')
         if sub:
             text(d, (x + 48, y + h // 2 + 11), sub, subfont(sub, 10), C['muted'] if not pressed else C['text'], 'lm')
+    elif wdg.get('small'):        # ± 微调键
+        cy = y + h // 2
+        col = C['cyan'] if not pressed else C['text']
+        d.line([(cx - 6, cy), (cx + 6, cy)], fill=col, width=2)
+        if lab == '+':
+            d.line([(cx, cy - 6), (cx, cy + 6)], fill=col, width=2)
     else:
         if sub and h >= 34:
             text(d, (cx, y + h // 2 - 7), lab, font('yhb', 15), fg, 'mm')
@@ -271,24 +277,36 @@ def page_main(pressed):
 
 
 def page_shot(pressed):
+    import math
     img = base('shot')
     topbar(img, 'shot')
     d = ImageDraw.Draw(img)
-    hy = 50
-    for x, s, sub in [(76, 'Yaw 角', '°'), (198, '变力位置', 'count'), (356, '目标力', 'N')]:
-        text(d, (x + 2, hy), s, font('yh', 12), C['muted'], 'lm')
-        text(d, (x + 2 + d.textlength(s, font=font('yh', 12)) + 5, hy + 1), sub, font('din', 10), C['dim'], 'lm')
-    d.line([(8, 60), (472, 60)], fill=C['line'])
-    for i in range(4):
-        y = 68 + i * 38
-        cy = y + L.FH // 2
-        # 六边形序号徽标
-        import math
-        pts = [(36 + 13 * math.cos(math.radians(60 * k + 30)), cy + 13 * math.sin(math.radians(60 * k + 30))) for k in range(6)]
+    # 顶栏右侧实测值标签与底框
+    text(d, (232, 18), '实测', font('yh', 11), C['dim'], 'lm')
+    rrect(d, (258, 7, 331, 28), 4, fill=C['field'], outline=C['line'])
+    text(d, (336, 18), '°', font('din', 11), C['dim'], 'lm')
+    rrect(d, (368, 7, 473, 28), 4, fill=C['field'], outline=C['line'])
+    text(d, (366, 18), 'F', font('din', 11), C['dim'], 'rm')
+    # 表头
+    hy = 47
+    text(d, (10, hy), '发序', font('yh', 12), C['muted'], 'lm')
+    text(d, (156, hy), 'Yaw 角  °', font('yh', 12), C['muted'], 'mm')
+    text(d, (368, hy), '变力位置  count', font('yh', 12), C['muted'], 'mm')
+    d.line([(8, 55), (472, 55)], fill=C['line'])
+    for i, lab in enumerate(L.SHOT_ROWS):
+        y = L.SHOT_Y0 + i * L.SHOT_DY
+        cy = y + L.SHOT_H // 2
+        if i == 4:                      # ALL 行：整体偏置，琥珀色区分
+            d.line([(8, y - 3), (472, y - 3)], fill=C['line'])
+            rrect(d, (8, y - 1, 472, y + L.SHOT_H + 1), 6, fill=(34, 30, 20))
+            text(d, (30, cy - 1), 'ALL', font('dinb', 14), C['amber'], 'mm')
+            text(d, (30, cy + 11), '偏置', font('yh', 8), C['amber'], 'mm')
+            continue
+        pts = [(26 + 12 * math.cos(math.radians(60 * k + 30)), cy + 12 * math.sin(math.radians(60 * k + 30)))
+               for k in range(6)]
         d.polygon(pts, fill=C['panel2'], outline=C['cyan_d'])
-        text(d, (36, cy), str(i + 1), font('dinb', 15), C['cyan'], 'mm')
-        text(d, (54, cy), '发', font('yh', 11), C['dim'], 'lm')
-    footer_note(d, 'Yaw 2 位小数；目标力为 0 表示该发不做力闭环；仅 SAFE 状态由主控校验后生效')
+        text(d, (26, cy), lab, font('dinb', 14), C['cyan'], 'mm')
+        text(d, (44, cy), '发', font('yh', 10), C['dim'], 'lm')
     draw_widgets(img, 'shot', pressed)
     return img
 

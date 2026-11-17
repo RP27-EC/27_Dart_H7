@@ -58,8 +58,9 @@ static const mech_axis_cfg_t s_yaw_cfg = {
     .spd_imax            = YAW_SPD_IMAX,
 };
 
-/* 每发目标角 deg，下标 0~3 对应第 1~4 发 */
-static const float s_yaw_shot_deg[DART_SHOT_MAX] = YAW_SHOT_DEG_TABLE;
+/* 每发目标角 deg，下标 0~3 对应第 1~4 发；上电取配置表，串口屏可改(仅 RAM) */
+static float s_yaw_shot_deg[DART_SHOT_MAX] = YAW_SHOT_DEG_TABLE;
+static float s_yaw_all_deg;     /* 四发整体偏置 deg */
 
 static mech_axis_t s_yaw_axis;
 static float s_jog_remainder;   /* 点动未满 1count 的余量 */
@@ -111,7 +112,64 @@ bool Yaw_Request_Shot(uint8_t shot_no, uint32_t now)
     if ((shot_no == 0U) || (shot_no > DART_SHOT_MAX)) {
         return false;
     }
-    return Yaw_Request_Deg(s_yaw_shot_deg[shot_no - 1U] + Yaw_Vision_Trim_Deg(), now);
+    return Yaw_Request_Deg(s_yaw_shot_deg[shot_no - 1U] + s_yaw_all_deg + Yaw_Vision_Trim_Deg(), now);
+}
+
+/**
+ * @brief  读每发预设角与整体偏置
+ * @param  deg     输出：第 1~4 发预设角 deg
+ * @param  all_deg 输出：整体偏置 deg
+ */
+void Yaw_Get_Shot_Table(float deg[DART_SHOT_MAX], float *all_deg)
+{
+    uint8_t i;
+
+    for (i = 0U; i < DART_SHOT_MAX; i++) {
+        deg[i] = s_yaw_shot_deg[i];
+    }
+    *all_deg = s_yaw_all_deg;
+}
+
+/**
+ * @brief  检查一组预设角与整体偏置是否都在当前软限位内(不写入)
+ * @param  deg     第 1~4 发预设角 deg
+ * @param  all_deg 整体偏置 deg
+ * @retval false 任一发 预设+偏置 越限
+ */
+bool Yaw_Check_Shot_Table(const float deg[DART_SHOT_MAX], float all_deg)
+{
+    uint8_t i;
+    int32_t cnt;
+
+    for (i = 0U; i < DART_SHOT_MAX; i++) {
+        cnt = YAW_DEG_TO_COUNT(deg[i] + all_deg);
+        if ((cnt < s_yaw_axis.pos_min) || (cnt > s_yaw_axis.pos_max)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/**
+ * @brief  改写每发预设角与整体偏置(仅 RAM，掉电恢复配置表)
+ * @param  deg     第 1~4 发预设角 deg
+ * @param  all_deg 整体偏置 deg
+ * @retval false 任一发 预设+偏置 超出当前软限位，整组不改
+ * @note   只改下一次 Yaw_Request_Shot 的目标，不会让轴立即运动；
+ *         视觉修正在请求时再叠加，由轴对象做最终越限判断。
+ */
+bool Yaw_Set_Shot_Table(const float deg[DART_SHOT_MAX], float all_deg)
+{
+    uint8_t i;
+
+    if (!Yaw_Check_Shot_Table(deg, all_deg)) {
+        return false;
+    }
+    for (i = 0U; i < DART_SHOT_MAX; i++) {
+        s_yaw_shot_deg[i] = deg[i];
+    }
+    s_yaw_all_deg = all_deg;
+    return true;
 }
 
 /**
