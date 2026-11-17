@@ -551,7 +551,8 @@ def build_start(tpl):
     seta(bar, 'bco', C565['line'])
     seta(bar, 'pco', C565['cyan'])
     seta(bar, 'val', 0)
-    pb.timer(W('start', 'tm0'), ['j0.val+=3', 'if(j0.val>=100)', '{', '  page main', '}'])
+    # 先判断后累加：j0.val 只能 0~100，越界赋值会失败并卡在开机页
+    pb.timer(W('start', 'tm0'), ['if(j0.val>=96)', '{', '  page main', '}else', '{', '  j0.val+=4', '}'])
     return pb.build()
 
 

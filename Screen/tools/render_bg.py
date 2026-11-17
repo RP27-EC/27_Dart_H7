@@ -58,7 +58,7 @@ def vgrad(img, box, c1, c2):
         d.line([(x0, yy), (x1 - 1, yy)], fill=tuple(round(c1[k] * (1 - t) + c2[k] * t) for k in range(3)))
 
 
-def hex_pattern(img, box, r=14, color=(20, 38, 58), width=1):
+def hex_pattern(img, box, r=14, color=C['hex'], width=1):
     """背景六边形网格(呼应 RP 队标外形)。"""
     import math
     d = ImageDraw.Draw(img)
@@ -95,13 +95,13 @@ def text(d, xy, s, f, fill, anchor='la'):
 def base(page):
     img = Image.new('RGB', (L.W, L.H), C['bg'])
     vgrad(img, (0, 0, L.W, L.H), C['bg2'], C['bg'])
-    hex_pattern(img, (0, 34, L.W, L.H), r=16, color=(15, 30, 47))
+    hex_pattern(img, (0, 34, L.W, L.H), r=16, color=C['hex'])
     return img
 
 
 def topbar(img, page, back=True):
     d = ImageDraw.Draw(img)
-    vgrad(img, (0, 0, L.W, 34), (18, 38, 60), (12, 26, 42))
+    vgrad(img, (0, 0, L.W, 34), C['top1'], C['top2'])
     d.line([(0, 34), (L.W, 34)], fill=C['cyan_d'], width=1)
     d.line([(0, 35), (140, 35)], fill=C['cyan'], width=2)
     x = 8
@@ -176,16 +176,16 @@ def button(img, wdg, pressed):
     box = (x, y, x + w - 1, y + h - 1)
     if wdg.get('back'):
         if pressed:
-            d.rectangle((0, 0, 45, 33), fill=(30, 70, 96))
+            d.rectangle((0, 0, 45, 33), fill=C['press'])
             d.line([(22, 9), (14, 17), (22, 25)], fill=C['text'], width=3, joint='curve')
         return
     prim = wdg.get('primary')
     if prim:
-        fill = (16, 150, 168) if not pressed else (40, 225, 240)
+        fill = C['prim'] if not pressed else C['prim_p']
         out = C['cyan']
         fg = C['text'] if not pressed else C['bg']
     else:
-        fill = C['panel2'] if not pressed else (30, 74, 104)
+        fill = C['panel2'] if not pressed else C['press']
         out = C['line'] if not pressed else C['cyan']
         fg = C['text']
     rrect(d, box, 7, fill=fill, outline=out, width=1 if not pressed else 2)
@@ -234,8 +234,8 @@ def footer_note(d, s):
 # ---------------------------------------------------------------- 各页静态内容
 def page_start():
     img = Image.new('RGB', (L.W, L.H), C['bg'])
-    vgrad(img, (0, 0, L.W, L.H), (12, 30, 48), (6, 12, 22))
-    hex_pattern(img, (0, 0, L.W, L.H), r=18, color=(16, 34, 52))
+    vgrad(img, (0, 0, L.W, L.H), C['start1'], C['start2'])
+    hex_pattern(img, (0, 0, L.W, L.H), r=18, color=C['hex_start'])
     d = ImageDraw.Draw(img)
     # 左侧大队标
     logo(img, 34, 70, 120)
@@ -248,8 +248,8 @@ def page_start():
     text(d, (x, 176), '2027 赛季 · 妙板 DM-MC02 · 串口屏 V1.0', font('yh', 11), C['dim'])
     text(d, (x, 228), 'LOADING', font('din', 10), C['dim'])
     # 进度条底槽
-    rrect(d, (203, 213, 452, 220), 3, fill=(20, 40, 60))
-    text(d, (L.W - 10, L.H - 8), 'SZU · RP', font('din', 9), (40, 64, 88), 'rs')
+    rrect(d, (203, 213, 452, 220), 3, fill=C['groove'])
+    text(d, (L.W - 10, L.H - 8), 'SZU · RP', font('din', 9), C['sig'], 'rs')
     return img
 
 
@@ -298,7 +298,7 @@ def page_shot(pressed):
         cy = y + L.SHOT_H // 2
         if i == 4:                      # ALL 行：整体偏置，琥珀色区分
             d.line([(8, y - 3), (472, y - 3)], fill=C['line'])
-            rrect(d, (8, y - 1, 472, y + L.SHOT_H + 1), 6, fill=(34, 30, 20))
+            rrect(d, (8, y - 1, 472, y + L.SHOT_H + 1), 6, fill=C['all_bg'])
             text(d, (30, cy - 1), 'ALL', font('dinb', 14), C['amber'], 'mm')
             text(d, (30, cy + 11), '偏置', font('yh', 8), C['amber'], 'mm')
             continue
