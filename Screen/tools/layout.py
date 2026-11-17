@@ -1,0 +1,173 @@
+# -*- coding: utf-8 -*-
+"""RP27 镖架串口屏版面定义：背景渲染(render_bg.py)和页面生成(build_hmi.py)共用。
+
+坐标单位像素，屏幕 480x272(TJC4827T143_011)。
+控件 kind：
+  btn   按钮(切图，背景图里画好样式，按下用 *_p 图)
+  num   数字(整数，绑定系统键盘)
+  xf    虚拟浮点数(vvs1 小数位，.val=显示值*10^vvs1，绑定系统键盘)
+  txt   文本(主控写入或页面脚本写入)
+  shownum / showxf  只显示的数字/浮点(不绑定键盘)
+  var   变量控件
+  tmr   定时器
+  bar   进度条
+字库 ID(沿用 26 工程字库)：0=24px 黑体 GB2312 全字库，1=24px ASCII，
+  2=16px 子集(勿用)，3=16px ASCII，4=12px ASCII。
+"""
+
+W, H = 480, 272
+
+# ---- 配色(RGB) -------------------------------------------------------------
+C = {
+    'bg':      (9, 18, 30),
+    'bg2':     (13, 27, 44),
+    'panel':   (17, 33, 52),
+    'panel2':  (22, 42, 66),
+    'line':    (34, 62, 92),
+    'field':   (8, 16, 27),
+    'cyan':    (24, 210, 230),
+    'cyan_d':  (12, 120, 138),
+    'amber':   (255, 178, 36),
+    'green':   (43, 212, 125),
+    'red':     (255, 77, 94),
+    'text':    (232, 241, 248),
+    'muted':   (127, 150, 171),
+    'dim':     (78, 99, 122),
+}
+
+
+def rgb565(c):
+    r, g, b = c
+    return ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3)
+
+
+C565 = {k: rgb565(v) for k, v in C.items()}
+
+# ---- 页面 -------------------------------------------------------------------
+# 页面 ID 顺序即文件顺序；keybdB 沿用 26 工程系统键盘页
+PAGE_ORDER = ['start', 'main', 'shot', 'mech', 'feed', 'force', 'keybdB', 'sys']
+PID = {n: i for i, n in enumerate(PAGE_ORDER)}
+
+TITLE = {
+    'main':  ('RP27 DART', '镖架控制台'),
+    'shot':  ('SHOT', '发射参数'),
+    'mech':  ('MECH', '上膛 · 变力'),
+    'feed':  ('SERVO', '供弹 · 扳机'),
+    'force': ('FORCE', '测力 · 力控'),
+    'sys':   ('SYSTEM', '系统 · 存储'),
+}
+
+# 输入框统一高度
+FH = 28
+
+
+def field(kind, name, x, y, w, **kw):
+    d = dict(kind=kind, name=name, rect=(x, y, w, FH), font=1)
+    d.update(kw)
+    return d
+
+
+def wd(kind, name, rect, **kw):
+    d = dict(kind=kind, name=name, rect=rect)
+    d.update(kw)
+    return d
+
+
+BACK = wd('btn', 'b_back', (0, 0, 46, 34), label='', back=True)
+MSG = wd('txt', 't_msg', (8, 232, 250, 30), font=0, pco='muted', txt='', maxl=40)
+B_READ = wd('btn', 'b_read', (266, 228, 96, 38), label='读取', sub='READ')
+B_APPLY = wd('btn', 'b_apply', (370, 228, 102, 38), label='应用', sub='APPLY', primary=True)
+
+PAGES = {}
+
+# start：开机页
+PAGES['start'] = dict(widgets=[
+    wd('bar', 'j0', (204, 214, 248, 6)),
+    wd('tmr', 'tm0', None, tim=50),   # TJC 定时器最小 50 ms
+])
+
+# main：总览与导航
+NAV = [('b_shot', '发射参数', 'SHOT', 'shot'), ('b_mech', '上膛 · 变力', 'MECH', 'mech'),
+       ('b_feed', '供弹 · 扳机', 'SERVO', 'feed'), ('b_force', '测力 · 力控', 'FORCE', 'force'),
+       ('b_sys', '系统 · 存储', 'SYSTEM', 'sys'), ('b_ref', '刷新状态', 'REFRESH', None)]
+_nav = []
+for i, (n, lab, sub, tgt) in enumerate(NAV):
+    cx, cy = i % 3, i // 3
+    _nav.append(wd('btn', n, (8 + cx * 156, 170 + cy * 50, 152, 46), label=lab, sub=sub, target=tgt,
+                   icon=['shot', 'mech', 'feed', 'force', 'sys', 'ref'][i]))
+PAGES['main'] = dict(widgets=[
+    wd('txt', 't_link', (378, 7, 94, 20), font=3, pco='dim', txt='NO LINK', maxl=10, xcen=2),
+    wd('txt', 't_state', (16, 66, 176, 30), font=0, pco='text', txt='--', maxl=16),
+    wd('txt', 't_fault', (60, 104, 132, 22), font=3, pco='muted', txt='--', maxl=12),
+    wd('shownum', 'n_shot', (212, 68, 40, 34), font=1, pco='cyan', val=0),
+    wd('showxf', 'x_f1', (356, 64, 108, 26), font=1, pco='text', vvs1=1),
+    wd('showxf', 'x_f2', (356, 96, 108, 26), font=1, pco='text', vvs1=1),
+    wd('txt', 't_judge', (50, 141, 64, 20), font=3, pco='dim', txt='--', maxl=6),
+    wd('txt', 't_rc', (168, 141, 64, 20), font=3, pco='dim', txt='--', maxl=6),
+    wd('txt', 't_motor', (286, 141, 64, 20), font=3, pco='dim', txt='--', maxl=6),
+    wd('txt', 't_lc', (404, 141, 64, 20), font=3, pco='dim', txt='--', maxl=6),
+] + _nav + [
+    wd('tmr', 'tm0', None, tim=500),
+    wd('tmr', 'tm1', None, tim=1000),
+])
+
+# shot：四发参数表
+_shot = [BACK]
+for i in range(4):
+    y = 68 + i * 38
+    _shot += [field('xf', 'x_y%d' % (i + 1), 76, y, 112, vvs1=2),
+              field('num', 'n_p%d' % (i + 1), 198, y, 148),
+              field('xf', 'x_f%d' % (i + 1), 356, y, 116, vvs1=1)]
+PAGES['shot'] = dict(widgets=_shot + [MSG, B_READ, B_APPLY])
+
+# mech：上膛位置与速度、变力零位
+MECH_FIELDS = [('n_lup', '回升位', 'count'), ('n_lmid', '快段终点', 'count'), ('n_ldn', '下拉锁止位', 'count'),
+               ('n_thome', '变力零位', 'count'), ('n_lfast', '上膛快速', 'rpm'), ('n_lslow', '上膛慢速', 'rpm')]
+_mech = [BACK]
+for i, (n, lab, unit) in enumerate(MECH_FIELDS):
+    col, row = i // 3, i % 3
+    x0 = 8 + col * 236
+    _mech.append(field('num', n, x0 + 96, 72 + row * 40, 112))
+PAGES['mech'] = dict(widgets=_mech + [MSG, B_READ, B_APPLY])
+
+# feed：四个舵机各两档脉宽
+SERVO_ROWS = [('扳机', '锁止', '释放'), ('剪叉 A', '接镖', '放镖'), ('剪叉 B', '接镖', '放镖'), ('储弹限位', '挡住', '放行')]
+_feed = [BACK]
+for i in range(4):
+    y = 70 + i * 38
+    _feed += [field('num', 'n_s%da' % (i + 1), 160, y, 104), field('num', 'n_s%db' % (i + 1), 330, y, 104)]
+PAGES['feed'] = dict(widgets=_feed + [MSG, B_READ, B_APPLY])
+
+# force：实时测力与力控设置
+PAGES['force'] = dict(widgets=[
+    BACK,
+    wd('txt', 't_link', (378, 7, 94, 20), font=3, pco='dim', txt='NO LINK', maxl=10, xcen=2),
+    wd('showxf', 'x_c1', (96, 64, 128, 28), font=1, pco='text', vvs1=1),
+    wd('showxf', 'x_c2', (96, 100, 128, 28), font=1, pco='text', vvs1=1),
+    wd('showxf', 'x_avg', (96, 136, 128, 28), font=1, pco='cyan', vvs1=1),
+    wd('txt', 't_lcs', (96, 172, 128, 22), font=3, pco='dim', txt='--', maxl=10),
+    wd('btn', 'b_mode', (352, 62, 120, 32), label=None, font=0, txt='位置', glob=True),
+    wd('btn', 'b_fb', (352, 102, 120, 32), label=None, font=0, txt='均值', glob=True),
+    field('xf', 'x_tol', (352), 144, 120, vvs1=1),
+    wd('var', 'va_mode', None, val=0),
+    wd('var', 'va_fb', None, val=0),
+    wd('btn', 'b_tare', (244, 184, 228, 34), label='去皮清零', sub='TARE'),
+    MSG, B_READ, B_APPLY,
+    wd('tmr', 'tm0', None, tim=500),
+    wd('tmr', 'tm1', None, tim=1000),
+])
+
+# sys：版本、参数保存
+SYS_ROWS = [80, 107, 134, 162, 190]   # 各行中心 y
+PAGES['sys'] = dict(widgets=[
+    BACK,
+    wd('txt', 't_fw', (100, SYS_ROWS[0] - 11, 140, 22), font=3, pco='text', txt='--', maxl=16),
+    wd('shownum', 'n_pv', (100, SYS_ROWS[1] - 11, 80, 22), font=3, pco='text', val=0),
+    wd('txt', 't_load', (100, SYS_ROWS[2] - 13, 140, 26), font=0, pco='text', txt='--', maxl=12),
+    wd('txt', 't_save', (100, SYS_ROWS[3] - 13, 140, 26), font=0, pco='text', txt='--', maxl=12),
+    wd('shownum', 'n_sc', (100, SYS_ROWS[4] - 11, 80, 22), font=3, pco='text', val=0),
+    wd('btn', 'b_save', (256, 60, 216, 56), label='保存到 Flash', sub='SAVE · 需二次确认', primary=True),
+    wd('var', 'va_cf', None, val=0),
+    MSG, B_READ,
+    wd('tmr', 'tm0', None, tim=3000, en=0),
+])

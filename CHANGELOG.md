@@ -1,0 +1,89 @@
+# 修改记录
+
+标定、调参的结果也记在这里：写明日期、镖架编号或版本、测量人、对应的机构状态。
+
+- 2026-11-16 V1.0（扩展板：测力、力闭环、裁判、TF 日志、Flash 参数）：
+  - 引脚：HX711 第 1 路 SCK PC10 / DOUT PC11，第 2 路 SCK PE14 / DOUT PB9（扩展 IO）；2.4G 从 UART7 移到 UART8（PE1 TX / PE0 RX），UART7 归裁判；去掉 2.4G 与裁判的编译期互斥
+  - 电源：`DART_BOARD_OUT24V_ENABLE=1`，OUT1/OUT2 上电即开；看门狗仍不启用
+  - 测力：`drv_hx711`（来自 HX711_Test_H7）+ 纯逻辑 `loadcell_logic`（换算、断线/卡低/饱和、双路一致性、去皮与标定）；命令接口 `g_loadcell_cmd`，储能或单发中拒绝去皮；删除 `Loadcell_Force_Ready`
+  - 力闭环：纯逻辑 `force_ctrl`（只用新样本、单向逼近、超调限次回退、稳定计时、漂移重调限次、失败锁存不降级）；`tension` 在 AIM_TENSION 中运行，每发冻结目标与参数；`dart_fsm` 增加取消、释放前冻结、F小记录、失败报 `FAULT_FORCE_LOOP`；默认 `FORCE_MODE_DEFAULT=0`，目标力全 0
+  - 裁判：纯逻辑 `judge_frame`（拼帧重同步、CRC8/16、0x0001/0x0105/0x020A/0x0201 解码、许可判定位）+ `judge_protocol`（中断入环形缓冲、CommunityTask 解析）；测试模式旁路许可但照常解析
+  - TF 日志：`tf_log` 接 RP_Log（USART10），`Log_Printf` 带等级、文件、行号；事件、故障、逐发 FORCE 记录、裁判上下线、参数保存写日志
+  - Flash 参数：`drv_flash`（扇区 7 擦写）+ 纯逻辑 `param_record`（256 字节槽、CRC32、追加写）+ `dart_param`（上电载入、SAFE 下保存）；保存测力标定与力闭环参数；`DM-MC02.sct` 程序区限到 896 KB
+  - MemRW3：新增 `MemRW3_测力与裁判.json`（91 变量、9 曲线）与 spec；另三份配置按新 AXF 重新定位
+  - 文档：新增 `docs/首次上机调试教程.md`；README 资源表、CubeMX 差异、待办同步
+  - host_check：新增 check_force_ctrl 24、check_loadcell 22、check_judge 16、check_param 10；check_fsm 增至 60
+  - 状态：Keil 全量编译 0 Error（2 条告警为沿用的 RM_motor），Code=78736 RO=3116 RW=5204 ZI=35420；host_check 全部通过（只表示逻辑符合预期）；**未烧录，没有实机验证**
+- 2026-11-12 V0.9（妙板状态灯）：
+  - 新增 `drv_ws2812`（SPI6 MOSI PA7，HSE 24 MHz / 4 = 6 MHz，0 码 0x60、1 码 0x78，阻塞发送约 33 µs）
+  - `led.c/h` 由空操作改为单颗 WS2812；新增纯函数 `led_rule.c/h`，`dart_app.c` 指示灯部分改为调用它
+  - 灯语按优先级只显示一种：储能/待发红快闪 > 故障红常亮 > 中止红慢闪 > 找零绿快闪 > 储能未确认黄慢闪 > 全在线绿常亮 > 仅遥控蓝常亮 > 遥控离线蓝慢闪。与 C 板不同：储能优先于故障，新增"储能未确认"
+  - `spi.c`：SPI6 内核时钟改 HSE、开 `MasterKeepIOState`；`main.c` 恢复调用 `MX_SPI6_Init`
+  - `dart_config.h` 新增 `DART_RGB_BRIGHTNESS`（64）
+  - host_check 新增 `check_led_rule.c`（14 项）
+  - 状态：Keil 全量编译 0 Error（2 条告警为沿用的 RM_motor）；host_check 通过；**未烧录，WS2812 时序未实测**
+- 2026-11-11 V0.8（主控移植妙板 DM-MC02 / STM32H723VGT6）：
+  - 新工程 `code\damiao_board\RP27_Dart_H7`，以妙板模板 `RP27-Train_Template-DM-MC02` 为底座；C 板工程 `code\C_BORAD\RP27_Dart` 保留作对照，基地移动靶仍用 C 板
+  - CAN：bxCAN 改为 FDCAN 经典帧 1 Mbps；FDCAN1 接上膛 L/R、变力，FDCAN2 接 Yaw，CAN ID 不变；新增发送/接收/Bus-Off 统计 `g_can1_stat`、`g_can2_stat`
+  - 串口：DBUS 改到 UART5，串口屏 USART1，2.4G 改到 UART7（裁判串口，裁判接入前临时占用，编译期与裁判互斥），RP_Log 预留 UART10 TX；接收改为 `HAL_UARTEx_ReceiveToIdle_DMA`
+  - 舵机：TIM1_CH1 PE9 撒放器、TIM1_CH3 PE13 剪叉 A、TIM2_CH1 PA0 剪叉 B、TIM2_CH3 PA2 储弹限位；PSC 按实际定时器时钟运行时重算
+  - 蜂鸣器改 TIM12_CH2 PB15（4 kHz）；HAL 时基 TIM2 改 TIM6；USB CDC 改 OTG_HS 内置 FS PHY，时钟 HSI48 + CRS
+  - 自定义分散加载 `DM-MC02.sct`：全部 RW/ZI 放 AXI SRAM（DMA 访问不了 DTCM）
+  - 妙板无分立三色 LED，`led.h` 改为空操作：**指示灯提示全部失效**，只剩蜂鸣器
+  - 移除：drv_flash、drv_spi、drv_gpio（位带）、CMSIS-DSP 依赖（`RM_motor.c` 只用到 `PI`）
+  - 测试工程同步移植：`DL20_LinkTest_H7`、`RP_Log_H7_Test`、`screen_code_H7`
+  - 状态：四个工程 Keil 全量编译 0 Error；host_check 53 + 13 项及 link24g 帧检查通过；**未烧录，没有实机验证**
+- 2026-11-05 V0.7（2.4G 测试基地）：
+  - `link24g_protocol` 由桩改为实现：DL20 / USART1，命令队列、序号去重、重发、空闲心跳和基地状态镜像；新增与基地共用的 `link24g_frame.h`
+  - `DART_LINK24G_ENABLE` 置 1；新增编译期互斥检查：不能与串口屏同时启用，`DART_TEST_MODE=0` 时禁止启用
+  - `config_uart.c`：USART1 按开关路由到 2.4G 或串口屏
+  - `dart_fsm.c`：释放时改为调用 `Link24g_Notify_Shot()`，只入队
+  - 新建基地工程 `code\RP27_DartBase`（单 3508 + DL20，四种靶型）
+  - host_check：新增 `check_link24g.c`（13 项），`check_fsm` 增加出镖同步检查（53 项）
+  - 状态：纯编译通过，host_check 通过；**未实机联调**
+- 2026-11-04 文档整理（代码无改动）：
+  - 文档移入 `docs/`。`Readme.md` 只保留入口内容，修改记录移到本文件。
+  - 合并：《零点与中位调整说明》+《行程测量方案》→ `docs/标定与测量.md`；《调试工具配置》+《MemRW3调参配置说明》→ `docs/调试与调参.md`。
+  - 新增 `docs/状态机说明.md`，内容为原 README 中的储能规则、单发与卸力状态表、安全行为。遥控映射只保留在 `docs/遥控器手册.md`。
+  - 两份评估清单补上处理状态后，归档到 `docs/archive/`。
+  - 订正 README 中已过时的内容：待标定表里的宏名 `YAW_DEG_HOME` 改为 `YAW_DEG_CENTER`；2026 基线路径改为 `code\Dart_2026-main`。
+- 2026-11-03 V0.6（按《问题简表》修复）：
+  - 运动超时改为按距离计算，修正 SAFE 回退和卸力的时间预算
+  - 卸力接住改为两段（快速到 MID，再慢速到 `LOADER_POS_CATCH`）；轴运动步骤由轴自己的超时负责
+  - 保持状态加卡死判定，点动目标加超前限制
+  - 离线故障可以覆盖其他故障；上膛单侧离线按策略 A 处理（单侧保持、低速回退）
+  - 蜂鸣器请求加临界区
+  - 软限位改为可在线修改的 RAM 字段 `pos_min/pos_max`
+  - 新增行程测量方案
+  - host_check 增加到 52 + 13 项（新增 `check_axis.c`）
+- 2026-11-03 V0.5：
+  - 找零后的回转量改为可在线调整：轴对象新增 RAM 字段 `home_pos`，新增 `Mech_Axis_Request_Home()`
+  - 新增 `TENSION_ZERO_BACKOFF`；`YAW_DEG_HOME` 改为 `YAW_DEG_CENTER`，即找零后回到的中位（待确认）
+  - 新增 PID 调参接口 `dart_tune.c/.h`（`g_dart_tune`，只在测试模式和手动模式下生效），以及轴的调参速度模式 `MECH_AXIS_TUNE_SPEED`
+  - host_check 增加到 42 项
+  - 新增零点、PID、调试工具三份文档，重写遥控器手册
+- 2026-11-03 V0.4：
+  - 释放许可中的 Yaw、变力、上膛三项改用保持带
+  - 板载蜂鸣器改到 PD14，新增提示音模块 `buzzer.c`（找零完成、待发、被拒、故障）
+  - 首次离开安全位时自动找零
+  - host_check 增加到 37 项
+  - 参数示教与 Flash 保存记入待办，与串口屏一起实现
+- 2026-11-03 V0.3：
+  - 遥控映射向 2026 看齐：S1 上手动、中半自动、下安全；手动 S2 中位的拨轮上下对调；手动 S2 下位改为"供弹舵机回初始位 / 转到预设位置"
+  - 新增 SAFE 受控回退和人工卸力流程；可能储能时不再允许直接打开撒放器
+  - 新增 `Feeder_Request_Home`
+  - 新增 `host_check/` 上位机纯逻辑检查（32 项）
+  - 重写遥控器手册
+- 2026-11-02 V0.2（按《优化与修改清单》修改）：
+  - P0-01 储能状态保守失效；P1-03 供弹中止后不重做
+  - P0-03 每轴找零方式和堵转参数分开（三轴仍为堵转，参数仿照 26）；找零可取消；Yaw 方向符号改为 -1，使物理找零方向与 26 一致
+  - P0-04 测试旁路编译保护，加供弹标定开关
+  - P1-01 编码器跨圈改为 8192，并加显式首帧标志（`RM_motor.c/h`）
+  - P1-04 USART1/6 传入实际长度，USART6 重装 DMA 计数
+  - P1-06 日志计数加临界区
+  - 删除双丝杆供弹的全部预留
+- 2026-11-02 V0.1：首版框架和单发流程。相对模板的改动：
+  - TIM1 增开 CH2～CH4，USART1/6 改为 115200
+  - PID 补上 D 项
+  - 移出 HT/DM/KT/imu_xrobot 等未用文件，删除 `DeviceLayer/motor.c/h`
+  - 重写 `can_protocol.c`、`config_uart.c`（改为 UTF-8 编码）、`device.c/h` 和四个任务

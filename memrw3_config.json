@@ -1,0 +1,3049 @@
+{
+  "elf_path": "G:\\STM32_ALL\\RM\\code\\damiao_board\\RP27_Dart_H7\\MDK-ARM\\DM-MC02\\DM-MC02.axf",
+  "probe_chip": "STM32H723VGTx",
+  "probe_protocol": "SWD",
+  "probe_speed_khz": 1000,
+  "variables": [
+    {
+      "name": "g_dart_tune.enable",
+      "address": 603980228,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_dart_tune.axis",
+      "address": 603980229,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_dart_tune.mode",
+      "address": 603980230,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_dart_tune.speed_rpm",
+      "address": 603980232,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.pos_target",
+      "address": 603980236,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.pos_speed_limit",
+      "address": 603980240,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.seq",
+      "address": 603980244,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.active",
+      "address": 603980248,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_dart_tune.deny",
+      "address": 603980252,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "s_fsm.mode",
+      "address": 604014440,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_fsm.step",
+      "address": 604014441,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_fsm.energy",
+      "address": 604014450,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_fsm.shot_no",
+      "address": 604014448,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_fsm.output_enabled",
+      "address": 604014452,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_fsm.retreat_active",
+      "address": 604014469,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_fsm.unload_step",
+      "address": 604014476,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_fsm.last_fire_deny",
+      "address": 604014456,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "s_fsm.last_start_deny",
+      "address": 604014460,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "s_fsm.last_unload_deny",
+      "address": 604014484,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "s_fault_mask",
+      "address": 603980256,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "s_trigger_state",
+      "address": 603984916,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_yaw_axis.status",
+      "address": 604017544,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_yaw_axis.err",
+      "address": 604017545,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_yaw_axis.zeroed",
+      "address": 604017546,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_yaw_axis.pos",
+      "address": 604017552,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.speed",
+      "address": 604017556,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.output",
+      "address": 604017588,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.target",
+      "address": 604017560,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.tune_speed",
+      "address": 604017580,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.speed_limit",
+      "address": 604017584,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.move_timeout",
+      "address": 604017576,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.home_pos",
+      "address": 604017564,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.pos_min",
+      "address": 604017568,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.pos_max",
+      "address": 604017572,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.spd_pid.kp",
+      "address": 604017440,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.spd_pid.ki",
+      "address": 604017444,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.spd_pid.kd",
+      "address": 604017448,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.spd_pid.integral_max",
+      "address": 604017476,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.spd_pid.out_max",
+      "address": 604017480,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.spd_pid.target",
+      "address": 604017424,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.spd_pid.measure",
+      "address": 604017428,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.spd_pid.err",
+      "address": 604017432,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.pos_pid.kp",
+      "address": 604017380,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.pos_pid.ki",
+      "address": 604017384,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.pos_pid.kd",
+      "address": 604017388,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.pos_pid.integral_max",
+      "address": 604017416,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.pos_pid.out_max",
+      "address": 604017420,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.pos_pid.target",
+      "address": 604017364,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.pos_pid.measure",
+      "address": 604017368,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.pos_pid.err",
+      "address": 604017372,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.zero_pid.kp",
+      "address": 604017500,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.zero_pid.ki",
+      "address": 604017504,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.zero_pid.kd",
+      "address": 604017508,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.zero_pid.integral_max",
+      "address": 604017536,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.zero_pid.out_max",
+      "address": 604017540,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.zero_pid.target",
+      "address": 604017484,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.zero_pid.measure",
+      "address": 604017488,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_yaw_axis.zero_pid.err",
+      "address": 604017492,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.status",
+      "address": 604017076,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_tension_axis.err",
+      "address": 604017077,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_tension_axis.zeroed",
+      "address": 604017078,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_tension_axis.pos",
+      "address": 604017084,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.speed",
+      "address": 604017088,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.output",
+      "address": 604017120,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.target",
+      "address": 604017092,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.tune_speed",
+      "address": 604017112,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.speed_limit",
+      "address": 604017116,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.move_timeout",
+      "address": 604017108,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.home_pos",
+      "address": 604017096,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.pos_min",
+      "address": 604017100,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.pos_max",
+      "address": 604017104,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.spd_pid.kp",
+      "address": 604016972,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.spd_pid.ki",
+      "address": 604016976,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.spd_pid.kd",
+      "address": 604016980,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.spd_pid.integral_max",
+      "address": 604017008,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.spd_pid.out_max",
+      "address": 604017012,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.spd_pid.target",
+      "address": 604016956,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.spd_pid.measure",
+      "address": 604016960,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.spd_pid.err",
+      "address": 604016964,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.pos_pid.kp",
+      "address": 604016912,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.pos_pid.ki",
+      "address": 604016916,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.pos_pid.kd",
+      "address": 604016920,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.pos_pid.integral_max",
+      "address": 604016948,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.pos_pid.out_max",
+      "address": 604016952,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.pos_pid.target",
+      "address": 604016896,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.pos_pid.measure",
+      "address": 604016900,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.pos_pid.err",
+      "address": 604016904,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.zero_pid.kp",
+      "address": 604017032,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.zero_pid.ki",
+      "address": 604017036,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.zero_pid.kd",
+      "address": 604017040,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.zero_pid.integral_max",
+      "address": 604017068,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.zero_pid.out_max",
+      "address": 604017072,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.zero_pid.target",
+      "address": 604017016,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.zero_pid.measure",
+      "address": 604017020,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.zero_pid.err",
+      "address": 604017024,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.status",
+      "address": 604016824,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_loader_axis.err",
+      "address": 604016825,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_loader_axis.zeroed",
+      "address": 604016826,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_loader_axis.pos",
+      "address": 604016832,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.speed",
+      "address": 604016836,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.output",
+      "address": 604016868,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.target",
+      "address": 604016840,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.tune_speed",
+      "address": 604016860,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.speed_limit",
+      "address": 604016864,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.move_timeout",
+      "address": 604016856,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.home_pos",
+      "address": 604016844,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.pos_min",
+      "address": 604016848,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.pos_max",
+      "address": 604016852,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.spd_pid.kp",
+      "address": 604016720,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.spd_pid.ki",
+      "address": 604016724,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.spd_pid.kd",
+      "address": 604016728,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.spd_pid.integral_max",
+      "address": 604016756,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.spd_pid.out_max",
+      "address": 604016760,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.spd_pid.target",
+      "address": 604016704,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.spd_pid.measure",
+      "address": 604016708,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.spd_pid.err",
+      "address": 604016712,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.pos_pid.kp",
+      "address": 604016660,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.pos_pid.ki",
+      "address": 604016664,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.pos_pid.kd",
+      "address": 604016668,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.pos_pid.integral_max",
+      "address": 604016696,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.pos_pid.out_max",
+      "address": 604016700,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.pos_pid.target",
+      "address": 604016644,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.pos_pid.measure",
+      "address": 604016648,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.pos_pid.err",
+      "address": 604016652,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.zero_pid.kp",
+      "address": 604016780,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.zero_pid.ki",
+      "address": 604016784,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.zero_pid.kd",
+      "address": 604016788,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.zero_pid.integral_max",
+      "address": 604016816,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.zero_pid.out_max",
+      "address": 604016820,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.zero_pid.target",
+      "address": 604016764,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.zero_pid.measure",
+      "address": 604016768,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.zero_pid.err",
+      "address": 604016772,
+      "ext_type": "Float",
+      "size": 4
+    }
+  ],
+  "plugins": [
+    {
+      "plugin_id": "chart",
+      "payload": {
+        "legends": [
+          {
+            "variable_name": "s_yaw_axis.spd_pid.target",
+            "variable_address": 604017424,
+            "variable_type": "Float",
+            "variable_size": 4,
+            "curve_name": "Yaw 速度目标 rpm",
+            "color": [
+              255,
+              100,
+              120,
+              255
+            ],
+            "visible": true,
+            "buffer_size": 0,
+            "retain_all": true
+          },
+          {
+            "variable_name": "s_yaw_axis.speed",
+            "variable_address": 604017556,
+            "variable_type": "Float",
+            "variable_size": 4,
+            "curve_name": "Yaw 实际速度 rpm",
+            "color": [
+              80,
+              190,
+              255,
+              255
+            ],
+            "visible": true,
+            "buffer_size": 0,
+            "retain_all": true
+          },
+          {
+            "variable_name": "s_yaw_axis.output",
+            "variable_address": 604017588,
+            "variable_type": "Float",
+            "variable_size": 4,
+            "curve_name": "Yaw 电流指令 raw（与转速量纲不同）",
+            "color": [
+              255,
+              190,
+              60,
+              255
+            ],
+            "visible": false,
+            "buffer_size": 0,
+            "retain_all": true
+          },
+          {
+            "variable_name": "s_yaw_axis.target",
+            "variable_address": 604017560,
+            "variable_type": "I32",
+            "variable_size": 4,
+            "curve_name": "Yaw 位置目标 count",
+            "color": [
+              180,
+              110,
+              255,
+              255
+            ],
+            "visible": false,
+            "buffer_size": 0,
+            "retain_all": true
+          },
+          {
+            "variable_name": "s_yaw_axis.pos",
+            "variable_address": 604017552,
+            "variable_type": "I32",
+            "variable_size": 4,
+            "curve_name": "Yaw 实际位置 count",
+            "color": [
+              70,
+              210,
+              150,
+              255
+            ],
+            "visible": false,
+            "buffer_size": 0,
+            "retain_all": true
+          }
+        ],
+        "show_sparse_points": false,
+        "sparse_point_threshold": 32
+      }
+    },
+    {
+      "plugin_id": "table",
+      "payload": {
+        "roots": [
+          {
+            "label": "01 调参控制 g_dart_tune（只在手动模式生效）",
+            "source_name": "g_dart_tune",
+            "source_address": 603980228,
+            "expanded": true,
+            "variable": null,
+            "children": [
+              {
+                "label": "enable ｜ 可写：0退出，1启用；最后再启用",
+                "source_name": "g_dart_tune.enable",
+                "source_address": 603980228,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_dart_tune.enable",
+                  "variable_address": 603980228,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "axis ｜ 可写：0上膛，1变力，2Yaw",
+                "source_name": "g_dart_tune.axis",
+                "source_address": 603980229,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_dart_tune.axis",
+                  "variable_address": 603980229,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "mode ｜ 可写：0关闭，1速度内环，2位置阶跃",
+                "source_name": "g_dart_tune.mode",
+                "source_address": 603980230,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_dart_tune.mode",
+                  "variable_address": 603980230,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "speed_rpm ｜ 可写：速度阶跃目标 rpm，逻辑方向",
+                "source_name": "g_dart_tune.speed_rpm",
+                "source_address": 603980232,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_dart_tune.speed_rpm",
+                  "variable_address": 603980232,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "pos_target ｜ 可写：位置阶跃目标 count，相对零点",
+                "source_name": "g_dart_tune.pos_target",
+                "source_address": 603980236,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_dart_tune.pos_target",
+                  "variable_address": 603980236,
+                  "variable_type": "I32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "pos_speed_limit ｜ 可写：位置运动限速 rpm；≤0用默认",
+                "source_name": "g_dart_tune.pos_speed_limit",
+                "source_address": 603980240,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_dart_tune.pos_speed_limit",
+                  "variable_address": 603980240,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "seq ｜ 可写：位置模式启用后改变此值才发起运动",
+                "source_name": "g_dart_tune.seq",
+                "source_address": 603980244,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_dart_tune.seq",
+                  "variable_address": 603980244,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "active ｜ 只读：1已接管，0未接管",
+                "source_name": "g_dart_tune.active",
+                "source_address": 603980248,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_dart_tune.active",
+                  "variable_address": 603980248,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "deny ｜ 只读拒绝位：1非手动/2轴错/4未找零/8储能/16拒绝",
+                "source_name": "g_dart_tune.deny",
+                "source_address": 603980252,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_dart_tune.deny",
+                  "variable_address": 603980252,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "label": "02 整机状态 s_fsm（只观察，勿写入）",
+            "source_name": "s_fsm",
+            "source_address": 604014440,
+            "expanded": true,
+            "variable": null,
+            "children": [
+              {
+                "label": "mode ｜ 只读：0安全/1手动/2半自动/3自动预留",
+                "source_name": "s_fsm.mode",
+                "source_address": 604014440,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_fsm.mode",
+                  "variable_address": 604014440,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "step ｜ 只读：0空闲/9待发/10释放/12中止，完整表见说明",
+                "source_name": "s_fsm.step",
+                "source_address": 604014441,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_fsm.step",
+                  "variable_address": 604014441,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "energy ｜ 只读：0未知/1已释放/2已储能，软件推定",
+                "source_name": "s_fsm.energy",
+                "source_address": 604014450,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_fsm.energy",
+                  "variable_address": 604014450,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "shot_no ｜ 只读：下一发1~4；5表示空",
+                "source_name": "s_fsm.shot_no",
+                "source_address": 604014448,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_fsm.shot_no",
+                  "variable_address": 604014448,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "output_enabled ｜ 只读：1允许电机输出",
+                "source_name": "s_fsm.output_enabled",
+                "source_address": 604014452,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_fsm.output_enabled",
+                  "variable_address": 604014452,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "retreat_active ｜ 只读：1受控回退中",
+                "source_name": "s_fsm.retreat_active",
+                "source_address": 604014469,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_fsm.retreat_active",
+                  "variable_address": 604014469,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "unload_step ｜ 只读：0空闲/1降力/2快接近/3慢接住/4开锁/5送回",
+                "source_name": "s_fsm.unload_step",
+                "source_address": 604014476,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_fsm.unload_step",
+                  "variable_address": 604014476,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "last_fire_deny ｜ 只读：最近释放拒绝原因位图",
+                "source_name": "s_fsm.last_fire_deny",
+                "source_address": 604014456,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_fsm.last_fire_deny",
+                  "variable_address": 604014456,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "last_start_deny ｜ 只读：最近启动拒绝原因位图",
+                "source_name": "s_fsm.last_start_deny",
+                "source_address": 604014460,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_fsm.last_start_deny",
+                  "variable_address": 604014460,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "last_unload_deny ｜ 只读：最近卸力拒绝原因位图",
+                "source_name": "s_fsm.last_unload_deny",
+                "source_address": 604014484,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_fsm.last_unload_deny",
+                  "variable_address": 604014484,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "s_fault_mask ｜ 只读：故障位图，完整位定义见使用说明",
+                "source_name": "s_fault_mask",
+                "source_address": 603980256,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_fault_mask",
+                  "variable_address": 603980256,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "s_trigger_state ｜ 只读：0锁止中/1锁止/2释放中/3释放",
+                "source_name": "s_trigger_state",
+                "source_address": 603984916,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_trigger_state",
+                  "variable_address": 603984916,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "label": "03 Yaw轴 s_yaw_axis（当前曲线对象）",
+            "source_name": "s_yaw_axis",
+            "source_address": 604017360,
+            "expanded": true,
+            "variable": null,
+            "children": [
+              {
+                "label": "status ｜ 只读：0失能/1找零/2保持/3运动/4到位/5调速/6故障",
+                "source_name": "s_yaw_axis.status",
+                "source_address": 604017544,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_yaw_axis.status",
+                  "variable_address": 604017544,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "err ｜ 只读：0无/1找零超时/2运动超时/3堵转/4离线",
+                "source_name": "s_yaw_axis.err",
+                "source_address": 604017545,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_yaw_axis.err",
+                  "variable_address": 604017545,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "zeroed ｜ 只读：1零点有效，0需重新找零",
+                "source_name": "s_yaw_axis.zeroed",
+                "source_address": 604017546,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_yaw_axis.zeroed",
+                  "variable_address": 604017546,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "pos ｜ 只读：逻辑当前位置 count",
+                "source_name": "s_yaw_axis.pos",
+                "source_address": 604017552,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_yaw_axis.pos",
+                  "variable_address": 604017552,
+                  "variable_type": "I32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "speed ｜ 只读：实际转速 rpm，逻辑方向",
+                "source_name": "s_yaw_axis.speed",
+                "source_address": 604017556,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_yaw_axis.speed",
+                  "variable_address": 604017556,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "output ｜ 只读：电流指令 raw，不是安培",
+                "source_name": "s_yaw_axis.output",
+                "source_address": 604017588,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_yaw_axis.output",
+                  "variable_address": 604017588,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "target ｜ 只读：固件当前目标 count；阶跃用上方pos_target",
+                "source_name": "s_yaw_axis.target",
+                "source_address": 604017560,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_yaw_axis.target",
+                  "variable_address": 604017560,
+                  "variable_type": "I32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "tune_speed ｜ 只读：速度调参模式目标 rpm",
+                "source_name": "s_yaw_axis.tune_speed",
+                "source_address": 604017580,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_yaw_axis.tune_speed",
+                  "variable_address": 604017580,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "speed_limit ｜ 只读：本次位置运动限速 rpm",
+                "source_name": "s_yaw_axis.speed_limit",
+                "source_address": 604017584,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_yaw_axis.speed_limit",
+                  "variable_address": 604017584,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "move_timeout ｜ 只读：本次自动计算运动超时 ms",
+                "source_name": "s_yaw_axis.move_timeout",
+                "source_address": 604017576,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_yaw_axis.move_timeout",
+                  "variable_address": 604017576,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "Yaw 回转位与软限位（RAM）",
+                "source_name": "s_yaw_axis",
+                "source_address": 604017360,
+                "expanded": false,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "home_pos ｜ 可写RAM：找零后回转位 count；非逐发预设",
+                    "source_name": "s_yaw_axis.home_pos",
+                    "source_address": 604017564,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.home_pos",
+                      "variable_address": 604017564,
+                      "variable_type": "I32",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "pos_min ｜ 可写RAM：软限位下限 count",
+                    "source_name": "s_yaw_axis.pos_min",
+                    "source_address": 604017568,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.pos_min",
+                      "variable_address": 604017568,
+                      "variable_type": "I32",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "pos_max ｜ 可写RAM：软限位上限 count",
+                    "source_name": "s_yaw_axis.pos_max",
+                    "source_address": 604017572,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.pos_max",
+                      "variable_address": 604017572,
+                      "variable_type": "I32",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "label": "Yaw 速度内环 spd_pid",
+                "source_name": "s_yaw_axis.spd_pid",
+                "source_address": 604017424,
+                "expanded": true,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "kp ｜ 可写RAM：比例系数",
+                    "source_name": "s_yaw_axis.spd_pid.kp",
+                    "source_address": 604017440,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.spd_pid.kp",
+                      "variable_address": 604017440,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "ki ｜ 可写RAM：积分系数，按每次调用累加",
+                    "source_name": "s_yaw_axis.spd_pid.ki",
+                    "source_address": 604017444,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.spd_pid.ki",
+                      "variable_address": 604017444,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "kd ｜ 可写RAM：微分系数，按每次调用差分",
+                    "source_name": "s_yaw_axis.spd_pid.kd",
+                    "source_address": 604017448,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.spd_pid.kd",
+                      "variable_address": 604017448,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "integral_max ｜ 可写RAM：积分累加限幅，非输出限幅",
+                    "source_name": "s_yaw_axis.spd_pid.integral_max",
+                    "source_address": 604017476,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.spd_pid.integral_max",
+                      "variable_address": 604017476,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "out_max ｜ 只读：运行时由固件重写；改它不会持久生效",
+                    "source_name": "s_yaw_axis.spd_pid.out_max",
+                    "source_address": 604017480,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.spd_pid.out_max",
+                      "variable_address": 604017480,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "target ｜ 只读：本环目标，速度环rpm/位置环count",
+                    "source_name": "s_yaw_axis.spd_pid.target",
+                    "source_address": 604017424,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.spd_pid.target",
+                      "variable_address": 604017424,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "measure ｜ 只读：本环反馈，速度环rpm/位置环count",
+                    "source_name": "s_yaw_axis.spd_pid.measure",
+                    "source_address": 604017428,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.spd_pid.measure",
+                      "variable_address": 604017428,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "err ｜ 只读：本环误差",
+                    "source_name": "s_yaw_axis.spd_pid.err",
+                    "source_address": 604017432,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.spd_pid.err",
+                      "variable_address": 604017432,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "label": "Yaw 位置外环 pos_pid",
+                "source_name": "s_yaw_axis.pos_pid",
+                "source_address": 604017364,
+                "expanded": false,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "kp ｜ 可写RAM：比例系数",
+                    "source_name": "s_yaw_axis.pos_pid.kp",
+                    "source_address": 604017380,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.pos_pid.kp",
+                      "variable_address": 604017380,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "ki ｜ 可写RAM：积分系数，按每次调用累加",
+                    "source_name": "s_yaw_axis.pos_pid.ki",
+                    "source_address": 604017384,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.pos_pid.ki",
+                      "variable_address": 604017384,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "kd ｜ 可写RAM：微分系数，按每次调用差分",
+                    "source_name": "s_yaw_axis.pos_pid.kd",
+                    "source_address": 604017388,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.pos_pid.kd",
+                      "variable_address": 604017388,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "integral_max ｜ 可写RAM：积分累加限幅，非输出限幅",
+                    "source_name": "s_yaw_axis.pos_pid.integral_max",
+                    "source_address": 604017416,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.pos_pid.integral_max",
+                      "variable_address": 604017416,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "out_max ｜ 只读：运行时由固件重写；改它不会持久生效",
+                    "source_name": "s_yaw_axis.pos_pid.out_max",
+                    "source_address": 604017420,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.pos_pid.out_max",
+                      "variable_address": 604017420,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "target ｜ 只读：本环目标，速度环rpm/位置环count",
+                    "source_name": "s_yaw_axis.pos_pid.target",
+                    "source_address": 604017364,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.pos_pid.target",
+                      "variable_address": 604017364,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "measure ｜ 只读：本环反馈，速度环rpm/位置环count",
+                    "source_name": "s_yaw_axis.pos_pid.measure",
+                    "source_address": 604017368,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.pos_pid.measure",
+                      "variable_address": 604017368,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "err ｜ 只读：本环误差",
+                    "source_name": "s_yaw_axis.pos_pid.err",
+                    "source_address": 604017372,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.pos_pid.err",
+                      "variable_address": 604017372,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "label": "Yaw 找零专用速度环 zero_pid",
+                "source_name": "s_yaw_axis.zero_pid",
+                "source_address": 604017484,
+                "expanded": false,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "kp ｜ 可写RAM：比例系数",
+                    "source_name": "s_yaw_axis.zero_pid.kp",
+                    "source_address": 604017500,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.zero_pid.kp",
+                      "variable_address": 604017500,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "ki ｜ 可写RAM：积分系数，按每次调用累加",
+                    "source_name": "s_yaw_axis.zero_pid.ki",
+                    "source_address": 604017504,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.zero_pid.ki",
+                      "variable_address": 604017504,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "kd ｜ 可写RAM：微分系数，按每次调用差分",
+                    "source_name": "s_yaw_axis.zero_pid.kd",
+                    "source_address": 604017508,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.zero_pid.kd",
+                      "variable_address": 604017508,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "integral_max ｜ 可写RAM：积分累加限幅，非输出限幅",
+                    "source_name": "s_yaw_axis.zero_pid.integral_max",
+                    "source_address": 604017536,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.zero_pid.integral_max",
+                      "variable_address": 604017536,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "out_max ｜ 只读：运行时由固件重写；改它不会持久生效",
+                    "source_name": "s_yaw_axis.zero_pid.out_max",
+                    "source_address": 604017540,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.zero_pid.out_max",
+                      "variable_address": 604017540,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "target ｜ 只读：本环目标，速度环rpm/位置环count",
+                    "source_name": "s_yaw_axis.zero_pid.target",
+                    "source_address": 604017484,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.zero_pid.target",
+                      "variable_address": 604017484,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "measure ｜ 只读：本环反馈，速度环rpm/位置环count",
+                    "source_name": "s_yaw_axis.zero_pid.measure",
+                    "source_address": 604017488,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.zero_pid.measure",
+                      "variable_address": 604017488,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "err ｜ 只读：本环误差",
+                    "source_name": "s_yaw_axis.zero_pid.err",
+                    "source_address": 604017492,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_yaw_axis.zero_pid.err",
+                      "variable_address": 604017492,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "label": "04 变力轴 s_tension_axis（按需勾选采集）",
+            "source_name": "s_tension_axis",
+            "source_address": 604016892,
+            "expanded": false,
+            "variable": null,
+            "children": [
+              {
+                "label": "status ｜ 只读：0失能/1找零/2保持/3运动/4到位/5调速/6故障",
+                "source_name": "s_tension_axis.status",
+                "source_address": 604017076,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_tension_axis.status",
+                  "variable_address": 604017076,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "err ｜ 只读：0无/1找零超时/2运动超时/3堵转/4离线",
+                "source_name": "s_tension_axis.err",
+                "source_address": 604017077,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_tension_axis.err",
+                  "variable_address": 604017077,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "zeroed ｜ 只读：1零点有效，0需重新找零",
+                "source_name": "s_tension_axis.zeroed",
+                "source_address": 604017078,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_tension_axis.zeroed",
+                  "variable_address": 604017078,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "pos ｜ 只读：逻辑当前位置 count",
+                "source_name": "s_tension_axis.pos",
+                "source_address": 604017084,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_tension_axis.pos",
+                  "variable_address": 604017084,
+                  "variable_type": "I32",
+                  "variable_size": 4,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "speed ｜ 只读：实际转速 rpm，逻辑方向",
+                "source_name": "s_tension_axis.speed",
+                "source_address": 604017088,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_tension_axis.speed",
+                  "variable_address": 604017088,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "output ｜ 只读：电流指令 raw，不是安培",
+                "source_name": "s_tension_axis.output",
+                "source_address": 604017120,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_tension_axis.output",
+                  "variable_address": 604017120,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "target ｜ 只读：固件当前目标 count；阶跃用上方pos_target",
+                "source_name": "s_tension_axis.target",
+                "source_address": 604017092,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_tension_axis.target",
+                  "variable_address": 604017092,
+                  "variable_type": "I32",
+                  "variable_size": 4,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "tune_speed ｜ 只读：速度调参模式目标 rpm",
+                "source_name": "s_tension_axis.tune_speed",
+                "source_address": 604017112,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_tension_axis.tune_speed",
+                  "variable_address": 604017112,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "speed_limit ｜ 只读：本次位置运动限速 rpm",
+                "source_name": "s_tension_axis.speed_limit",
+                "source_address": 604017116,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_tension_axis.speed_limit",
+                  "variable_address": 604017116,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "move_timeout ｜ 只读：本次自动计算运动超时 ms",
+                "source_name": "s_tension_axis.move_timeout",
+                "source_address": 604017108,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_tension_axis.move_timeout",
+                  "variable_address": 604017108,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "变力 回转位与软限位（RAM）",
+                "source_name": "s_tension_axis",
+                "source_address": 604016892,
+                "expanded": false,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "home_pos ｜ 可写RAM：找零后回转位 count；非逐发预设",
+                    "source_name": "s_tension_axis.home_pos",
+                    "source_address": 604017096,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.home_pos",
+                      "variable_address": 604017096,
+                      "variable_type": "I32",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "pos_min ｜ 可写RAM：软限位下限 count",
+                    "source_name": "s_tension_axis.pos_min",
+                    "source_address": 604017100,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.pos_min",
+                      "variable_address": 604017100,
+                      "variable_type": "I32",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "pos_max ｜ 可写RAM：软限位上限 count",
+                    "source_name": "s_tension_axis.pos_max",
+                    "source_address": 604017104,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.pos_max",
+                      "variable_address": 604017104,
+                      "variable_type": "I32",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "label": "变力 速度内环 spd_pid",
+                "source_name": "s_tension_axis.spd_pid",
+                "source_address": 604016956,
+                "expanded": true,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "kp ｜ 可写RAM：比例系数",
+                    "source_name": "s_tension_axis.spd_pid.kp",
+                    "source_address": 604016972,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.spd_pid.kp",
+                      "variable_address": 604016972,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "ki ｜ 可写RAM：积分系数，按每次调用累加",
+                    "source_name": "s_tension_axis.spd_pid.ki",
+                    "source_address": 604016976,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.spd_pid.ki",
+                      "variable_address": 604016976,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "kd ｜ 可写RAM：微分系数，按每次调用差分",
+                    "source_name": "s_tension_axis.spd_pid.kd",
+                    "source_address": 604016980,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.spd_pid.kd",
+                      "variable_address": 604016980,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "integral_max ｜ 可写RAM：积分累加限幅，非输出限幅",
+                    "source_name": "s_tension_axis.spd_pid.integral_max",
+                    "source_address": 604017008,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.spd_pid.integral_max",
+                      "variable_address": 604017008,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "out_max ｜ 只读：运行时由固件重写；改它不会持久生效",
+                    "source_name": "s_tension_axis.spd_pid.out_max",
+                    "source_address": 604017012,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.spd_pid.out_max",
+                      "variable_address": 604017012,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "target ｜ 只读：本环目标，速度环rpm/位置环count",
+                    "source_name": "s_tension_axis.spd_pid.target",
+                    "source_address": 604016956,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.spd_pid.target",
+                      "variable_address": 604016956,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "measure ｜ 只读：本环反馈，速度环rpm/位置环count",
+                    "source_name": "s_tension_axis.spd_pid.measure",
+                    "source_address": 604016960,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.spd_pid.measure",
+                      "variable_address": 604016960,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "err ｜ 只读：本环误差",
+                    "source_name": "s_tension_axis.spd_pid.err",
+                    "source_address": 604016964,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.spd_pid.err",
+                      "variable_address": 604016964,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "label": "变力 位置外环 pos_pid",
+                "source_name": "s_tension_axis.pos_pid",
+                "source_address": 604016896,
+                "expanded": false,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "kp ｜ 可写RAM：比例系数",
+                    "source_name": "s_tension_axis.pos_pid.kp",
+                    "source_address": 604016912,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.pos_pid.kp",
+                      "variable_address": 604016912,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "ki ｜ 可写RAM：积分系数，按每次调用累加",
+                    "source_name": "s_tension_axis.pos_pid.ki",
+                    "source_address": 604016916,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.pos_pid.ki",
+                      "variable_address": 604016916,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "kd ｜ 可写RAM：微分系数，按每次调用差分",
+                    "source_name": "s_tension_axis.pos_pid.kd",
+                    "source_address": 604016920,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.pos_pid.kd",
+                      "variable_address": 604016920,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "integral_max ｜ 可写RAM：积分累加限幅，非输出限幅",
+                    "source_name": "s_tension_axis.pos_pid.integral_max",
+                    "source_address": 604016948,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.pos_pid.integral_max",
+                      "variable_address": 604016948,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "out_max ｜ 只读：运行时由固件重写；改它不会持久生效",
+                    "source_name": "s_tension_axis.pos_pid.out_max",
+                    "source_address": 604016952,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.pos_pid.out_max",
+                      "variable_address": 604016952,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "target ｜ 只读：本环目标，速度环rpm/位置环count",
+                    "source_name": "s_tension_axis.pos_pid.target",
+                    "source_address": 604016896,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.pos_pid.target",
+                      "variable_address": 604016896,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "measure ｜ 只读：本环反馈，速度环rpm/位置环count",
+                    "source_name": "s_tension_axis.pos_pid.measure",
+                    "source_address": 604016900,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.pos_pid.measure",
+                      "variable_address": 604016900,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "err ｜ 只读：本环误差",
+                    "source_name": "s_tension_axis.pos_pid.err",
+                    "source_address": 604016904,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.pos_pid.err",
+                      "variable_address": 604016904,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "label": "变力 找零专用速度环 zero_pid",
+                "source_name": "s_tension_axis.zero_pid",
+                "source_address": 604017016,
+                "expanded": false,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "kp ｜ 可写RAM：比例系数",
+                    "source_name": "s_tension_axis.zero_pid.kp",
+                    "source_address": 604017032,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.zero_pid.kp",
+                      "variable_address": 604017032,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "ki ｜ 可写RAM：积分系数，按每次调用累加",
+                    "source_name": "s_tension_axis.zero_pid.ki",
+                    "source_address": 604017036,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.zero_pid.ki",
+                      "variable_address": 604017036,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "kd ｜ 可写RAM：微分系数，按每次调用差分",
+                    "source_name": "s_tension_axis.zero_pid.kd",
+                    "source_address": 604017040,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.zero_pid.kd",
+                      "variable_address": 604017040,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "integral_max ｜ 可写RAM：积分累加限幅，非输出限幅",
+                    "source_name": "s_tension_axis.zero_pid.integral_max",
+                    "source_address": 604017068,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.zero_pid.integral_max",
+                      "variable_address": 604017068,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "out_max ｜ 只读：运行时由固件重写；改它不会持久生效",
+                    "source_name": "s_tension_axis.zero_pid.out_max",
+                    "source_address": 604017072,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.zero_pid.out_max",
+                      "variable_address": 604017072,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "target ｜ 只读：本环目标，速度环rpm/位置环count",
+                    "source_name": "s_tension_axis.zero_pid.target",
+                    "source_address": 604017016,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.zero_pid.target",
+                      "variable_address": 604017016,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "measure ｜ 只读：本环反馈，速度环rpm/位置环count",
+                    "source_name": "s_tension_axis.zero_pid.measure",
+                    "source_address": 604017020,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.zero_pid.measure",
+                      "variable_address": 604017020,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "err ｜ 只读：本环误差",
+                    "source_name": "s_tension_axis.zero_pid.err",
+                    "source_address": 604017024,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.zero_pid.err",
+                      "variable_address": 604017024,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "label": "05 上膛轴 s_loader_axis（按需勾选采集）",
+            "source_name": "s_loader_axis",
+            "source_address": 604016640,
+            "expanded": false,
+            "variable": null,
+            "children": [
+              {
+                "label": "status ｜ 只读：0失能/1找零/2保持/3运动/4到位/5调速/6故障",
+                "source_name": "s_loader_axis.status",
+                "source_address": 604016824,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_loader_axis.status",
+                  "variable_address": 604016824,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "err ｜ 只读：0无/1找零超时/2运动超时/3堵转/4离线",
+                "source_name": "s_loader_axis.err",
+                "source_address": 604016825,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_loader_axis.err",
+                  "variable_address": 604016825,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "zeroed ｜ 只读：1零点有效，0需重新找零",
+                "source_name": "s_loader_axis.zeroed",
+                "source_address": 604016826,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_loader_axis.zeroed",
+                  "variable_address": 604016826,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "pos ｜ 只读：逻辑当前位置 count",
+                "source_name": "s_loader_axis.pos",
+                "source_address": 604016832,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_loader_axis.pos",
+                  "variable_address": 604016832,
+                  "variable_type": "I32",
+                  "variable_size": 4,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "speed ｜ 只读：实际转速 rpm，逻辑方向",
+                "source_name": "s_loader_axis.speed",
+                "source_address": 604016836,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_loader_axis.speed",
+                  "variable_address": 604016836,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "output ｜ 只读：电流指令 raw，不是安培",
+                "source_name": "s_loader_axis.output",
+                "source_address": 604016868,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_loader_axis.output",
+                  "variable_address": 604016868,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "target ｜ 只读：固件当前目标 count；阶跃用上方pos_target",
+                "source_name": "s_loader_axis.target",
+                "source_address": 604016840,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_loader_axis.target",
+                  "variable_address": 604016840,
+                  "variable_type": "I32",
+                  "variable_size": 4,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "tune_speed ｜ 只读：速度调参模式目标 rpm",
+                "source_name": "s_loader_axis.tune_speed",
+                "source_address": 604016860,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_loader_axis.tune_speed",
+                  "variable_address": 604016860,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "speed_limit ｜ 只读：本次位置运动限速 rpm",
+                "source_name": "s_loader_axis.speed_limit",
+                "source_address": 604016864,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_loader_axis.speed_limit",
+                  "variable_address": 604016864,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "move_timeout ｜ 只读：本次自动计算运动超时 ms",
+                "source_name": "s_loader_axis.move_timeout",
+                "source_address": 604016856,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_loader_axis.move_timeout",
+                  "variable_address": 604016856,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": false,
+                  "refresh_hz": 10
+                },
+                "children": []
+              },
+              {
+                "label": "上膛 回转位与软限位（RAM）",
+                "source_name": "s_loader_axis",
+                "source_address": 604016640,
+                "expanded": false,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "home_pos ｜ 可写RAM：找零后回转位 count；非逐发预设",
+                    "source_name": "s_loader_axis.home_pos",
+                    "source_address": 604016844,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.home_pos",
+                      "variable_address": 604016844,
+                      "variable_type": "I32",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "pos_min ｜ 可写RAM：软限位下限 count",
+                    "source_name": "s_loader_axis.pos_min",
+                    "source_address": 604016848,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.pos_min",
+                      "variable_address": 604016848,
+                      "variable_type": "I32",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "pos_max ｜ 可写RAM：软限位上限 count",
+                    "source_name": "s_loader_axis.pos_max",
+                    "source_address": 604016852,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.pos_max",
+                      "variable_address": 604016852,
+                      "variable_type": "I32",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "label": "上膛 速度内环 spd_pid",
+                "source_name": "s_loader_axis.spd_pid",
+                "source_address": 604016704,
+                "expanded": true,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "kp ｜ 可写RAM：比例系数",
+                    "source_name": "s_loader_axis.spd_pid.kp",
+                    "source_address": 604016720,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.spd_pid.kp",
+                      "variable_address": 604016720,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "ki ｜ 可写RAM：积分系数，按每次调用累加",
+                    "source_name": "s_loader_axis.spd_pid.ki",
+                    "source_address": 604016724,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.spd_pid.ki",
+                      "variable_address": 604016724,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "kd ｜ 可写RAM：微分系数，按每次调用差分",
+                    "source_name": "s_loader_axis.spd_pid.kd",
+                    "source_address": 604016728,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.spd_pid.kd",
+                      "variable_address": 604016728,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "integral_max ｜ 可写RAM：积分累加限幅，非输出限幅",
+                    "source_name": "s_loader_axis.spd_pid.integral_max",
+                    "source_address": 604016756,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.spd_pid.integral_max",
+                      "variable_address": 604016756,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "out_max ｜ 只读：运行时由固件重写；改它不会持久生效",
+                    "source_name": "s_loader_axis.spd_pid.out_max",
+                    "source_address": 604016760,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.spd_pid.out_max",
+                      "variable_address": 604016760,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "target ｜ 只读：本环目标，速度环rpm/位置环count",
+                    "source_name": "s_loader_axis.spd_pid.target",
+                    "source_address": 604016704,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.spd_pid.target",
+                      "variable_address": 604016704,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "measure ｜ 只读：本环反馈，速度环rpm/位置环count",
+                    "source_name": "s_loader_axis.spd_pid.measure",
+                    "source_address": 604016708,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.spd_pid.measure",
+                      "variable_address": 604016708,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "err ｜ 只读：本环误差",
+                    "source_name": "s_loader_axis.spd_pid.err",
+                    "source_address": 604016712,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.spd_pid.err",
+                      "variable_address": 604016712,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "label": "上膛 位置外环 pos_pid",
+                "source_name": "s_loader_axis.pos_pid",
+                "source_address": 604016644,
+                "expanded": false,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "kp ｜ 可写RAM：比例系数",
+                    "source_name": "s_loader_axis.pos_pid.kp",
+                    "source_address": 604016660,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.pos_pid.kp",
+                      "variable_address": 604016660,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "ki ｜ 可写RAM：积分系数，按每次调用累加",
+                    "source_name": "s_loader_axis.pos_pid.ki",
+                    "source_address": 604016664,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.pos_pid.ki",
+                      "variable_address": 604016664,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "kd ｜ 可写RAM：微分系数，按每次调用差分",
+                    "source_name": "s_loader_axis.pos_pid.kd",
+                    "source_address": 604016668,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.pos_pid.kd",
+                      "variable_address": 604016668,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "integral_max ｜ 可写RAM：积分累加限幅，非输出限幅",
+                    "source_name": "s_loader_axis.pos_pid.integral_max",
+                    "source_address": 604016696,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.pos_pid.integral_max",
+                      "variable_address": 604016696,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "out_max ｜ 只读：运行时由固件重写；改它不会持久生效",
+                    "source_name": "s_loader_axis.pos_pid.out_max",
+                    "source_address": 604016700,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.pos_pid.out_max",
+                      "variable_address": 604016700,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "target ｜ 只读：本环目标，速度环rpm/位置环count",
+                    "source_name": "s_loader_axis.pos_pid.target",
+                    "source_address": 604016644,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.pos_pid.target",
+                      "variable_address": 604016644,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "measure ｜ 只读：本环反馈，速度环rpm/位置环count",
+                    "source_name": "s_loader_axis.pos_pid.measure",
+                    "source_address": 604016648,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.pos_pid.measure",
+                      "variable_address": 604016648,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "err ｜ 只读：本环误差",
+                    "source_name": "s_loader_axis.pos_pid.err",
+                    "source_address": 604016652,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.pos_pid.err",
+                      "variable_address": 604016652,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "label": "上膛 找零专用速度环 zero_pid",
+                "source_name": "s_loader_axis.zero_pid",
+                "source_address": 604016764,
+                "expanded": false,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "kp ｜ 可写RAM：比例系数",
+                    "source_name": "s_loader_axis.zero_pid.kp",
+                    "source_address": 604016780,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.zero_pid.kp",
+                      "variable_address": 604016780,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "ki ｜ 可写RAM：积分系数，按每次调用累加",
+                    "source_name": "s_loader_axis.zero_pid.ki",
+                    "source_address": 604016784,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.zero_pid.ki",
+                      "variable_address": 604016784,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "kd ｜ 可写RAM：微分系数，按每次调用差分",
+                    "source_name": "s_loader_axis.zero_pid.kd",
+                    "source_address": 604016788,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.zero_pid.kd",
+                      "variable_address": 604016788,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "integral_max ｜ 可写RAM：积分累加限幅，非输出限幅",
+                    "source_name": "s_loader_axis.zero_pid.integral_max",
+                    "source_address": 604016816,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.zero_pid.integral_max",
+                      "variable_address": 604016816,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "out_max ｜ 只读：运行时由固件重写；改它不会持久生效",
+                    "source_name": "s_loader_axis.zero_pid.out_max",
+                    "source_address": 604016820,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.zero_pid.out_max",
+                      "variable_address": 604016820,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "target ｜ 只读：本环目标，速度环rpm/位置环count",
+                    "source_name": "s_loader_axis.zero_pid.target",
+                    "source_address": 604016764,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.zero_pid.target",
+                      "variable_address": 604016764,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "measure ｜ 只读：本环反馈，速度环rpm/位置环count",
+                    "source_name": "s_loader_axis.zero_pid.measure",
+                    "source_address": 604016768,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.zero_pid.measure",
+                      "variable_address": 604016768,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "err ｜ 只读：本环误差",
+                    "source_name": "s_loader_axis.zero_pid.err",
+                    "source_address": 604016772,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.zero_pid.err",
+                      "variable_address": 604016772,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": false,
+                      "refresh_hz": 5
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "show_svd": false,
+        "svd_path": null,
+        "svd_registers": []
+      }
+    },
+    {
+      "plugin_id": "debug",
+      "payload": {
+        "breakpoints": [],
+        "source_root_override": "G:\\STM32_ALL\\RM\\code\\damiao_board\\RP27_Dart_H7",
+        "start_mode": "Attach",
+        "workspace_layout": {
+          "bottom_split_ratio": 0.550000011920929,
+          "call_stack_height": 140.0,
+          "code_split_ratio": 0.5,
+          "inspector_width": 280.0,
+          "navigator_width": 230.0
+        }
+      }
+    }
+  ]
+}

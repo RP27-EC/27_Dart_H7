@@ -1,0 +1,79 @@
+# host_check：上位机纯逻辑检查
+
+- 用途：在 PC 上检查 `Application/ControlLayer/dart_fsm.c` 的状态机判定。覆盖内容包括模式映射、SAFE 受控回退、人工卸力、自动找零、提示音和 PID 调参接口。
+- 边界：
+  - 机构、设备、协议都由 `fakes.c` 中的假实现替代；
+  - 固件源码不为检查做任何改动，本目录也不加入 `.uvprojx`；
+  - 结果只说明"逻辑符合预期"，**不代表功能已验证或实机通过**。
+- 依赖：本机已有的 gcc（`C:\ClionToolchains\mingw64\bin\gcc.exe`），不需要安装任何东西。
+
+## 运行
+
+在 `code\damiao_board\RP27_Dart_H7` 目录下执行（gcc 不在 PATH 时先把 `C:\ClionToolchains\mingw64\bin` 加进 PATH）：
+
+```powershell
+gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application/ControlLayer -I Application/ModuleLayer -I Application/DeviceLayer -I Application/ProtocolLayer host_check/check_fsm.c host_check/fakes.c Application/ControlLayer/dart_fsm.c Application/ControlLayer/dart_tune.c -o host_check/check_fsm.exe
+```
+
+```powershell
+.\host_check\check_fsm.exe
+```
+
+通用轴（mech_axis.c）的检查：超时按距离计算、RAM 软限位、点动超前、保持卡死、离线覆盖故障。
+
+```powershell
+gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application/ModuleLayer host_check/check_axis.c Application/ModuleLayer/mech_axis.c -o host_check/check_axis.exe
+```
+
+```powershell
+.\host_check\check_axis.exe
+```
+
+2.4G 帧协议（`link24g_frame.h`）的检查：CRC、往返编解码、拆包粘包、重同步、错误帧丢弃。
+
+```powershell
+gcc -std=c99 -Wall -I Application/ProtocolLayer host_check/check_link24g.c -o host_check/check_link24g.exe
+```
+
+```powershell
+.\host_check\check_link24g.exe
+```
+
+V1.0 新增四项（测力、力闭环、裁判帧、Flash 参数记录），都只编译纯逻辑文件，不需要 fakes：
+
+```powershell
+gcc -std=c99 -Wall -I Application/ModuleLayer host_check/check_force_ctrl.c Application/ModuleLayer/force_ctrl.c -o host_check/check_force_ctrl.exe
+```
+
+```powershell
+gcc -std=c99 -Wall -I Application/DeviceLayer host_check/check_loadcell.c Application/DeviceLayer/loadcell_logic.c -o host_check/check_loadcell.exe
+```
+
+```powershell
+gcc -std=c99 -Wall -I host_check/stubs -I Application/ProtocolLayer -I Application/AlgorithmLayer host_check/check_judge.c Application/ProtocolLayer/judge_frame.c Application/AlgorithmLayer/crc.c -o host_check/check_judge.exe
+```
+
+```powershell
+gcc -std=c99 -Wall -I Application/AlgorithmLayer host_check/check_param.c Application/AlgorithmLayer/param_record.c -o host_check/check_param.exe
+```
+
+逐个运行生成的 exe。退出码为 0 表示全部通过。生成的 exe 是临时文件，用完后删除。
+
+| 检查 | 项数（2026-11-16） | 覆盖 |
+|---|---|---|
+| check_fsm | 60 | 状态机；V1.0 增加力闭环钩子（取消、冻结、F小记录、失败转故障） |
+| check_axis | 13 | 通用轴 |
+| check_link24g | 全部通过 | 2.4G 帧 |
+| check_led_rule | 14 | 单灯灯语 |
+| check_force_ctrl | 24 | 单向逼近、超调回退、稳定计时、漂移重调、各类失败、参数拒绝、NaN |
+| check_loadcell | 22 | 换算与方向、未标定/未去皮、饱和、卡低、超时、双路一致性、平均与标定 |
+| check_judge | 16 | 粘包半包、CRC 错误重同步、0x0001/0x020A/0x0105/0x0201 解码、许可判定 |
+| check_param | 10 | CRC32、槽封装、版本/长度校验、半写槽跳过、写满、位翻转回退 |
+
+## 维护
+
+- `dart_fsm.c` 新增了对其他模块的调用时，要在 `fakes.c` 中补上对应的假实现。
+- `stubs/` 中的头文件只用于隔离 HAL 和 CAN 依赖；字段要和固件中的同名结构保持一致。
+- 单灯灯语（V0.9）：在 `code\damiao_board\RP27_Dart_H7` 下执行
+  `gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application/ControlLayer -I Application/DeviceLayer host_check/check_led_rule.c Application/ControlLayer/led_rule.c -o host_check/check_led_rule.exe`，再运行 `.\host_check\check_led_rule.exe`（14 项）。
+- 妙板移植（2026-11-11）：HAL 桩改名为 `stubs/stm32h7xx_hal.h`，检查用例和被测源码都没有改动。当天结果：check_fsm 53 项、check_axis 13 项、check_link24g 全部通过。
