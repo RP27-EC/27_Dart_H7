@@ -30,8 +30,10 @@ IMG_DIR = os.path.join(ROOT, 'images')
 OUT = os.path.join(ROOT, 'RP27_Dart_Screen.HMI')
 SRC26 = r'G:\STM32_ALL\RM\code\26_code\uart_cotrol.HMI'
 
+# 与 render_bg.PIC_ORDER 一致；封面相关图片追加在末尾
 PIC_ORDER = ['start', 'main', 'main_p', 'shot', 'shot_p', 'mech', 'mech_p',
-             'feed', 'feed_p', 'force', 'force_p', 'sys', 'sys_p']
+             'feed', 'feed_p', 'force', 'force_p', 'sys', 'sys_p',
+             'cover', 'cover_p'] + ['cd%d' % i for i in range(10)] + ['cdz']
 PIC = {n: i for i, n in enumerate(PIC_ORDER)}
 PID = L.PID
 C565 = L.C565
@@ -552,7 +554,7 @@ def build_start(tpl):
     seta(bar, 'pco', C565['blue'])
     seta(bar, 'val', 0)
     # 先判断后累加：j0.val 只能 0~100，越界赋值会失败并卡在开机页
-    pb.timer(W('start', 'tm0'), ['if(j0.val>=96)', '{', '  page main', '}else', '{', '  j0.val+=4', '}'])
+    pb.timer(W('start', 'tm0'), ['if(j0.val>=96)', '{', '  page cover', '}else', '{', '  j0.val+=4', '}'])
     return pb.build()
 
 
@@ -569,12 +571,76 @@ def build_main(tpl):
         elif k in ('shownum', 'showxf'):
             pb.number(w, editable=False)
         elif k == 'btn':
-            if w['target']:
+            if w.get('back'):
+                pb.button(w, ['page cover'])     # 封面加载时自己发页面帧
+            elif w['target']:
                 pb.button(w, page_frame(w['target']) + ['page %s' % w['target']])
             else:
                 pb.button(w, page_frame('main'))
     pb.timer(W('main', 'tm0'), link_update())
     pb.timer(W('main', 'tm1'), heartbeat('main'))
+    return pb.build()
+
+
+def cover_digits_code():
+    """tm2：v_tot 变化时拆位，改各位切图 picc；同时更新进度条。
+    每条语句只用一个运算符；前导 0 用暗色图 cdz，个位始终用亮色。"""
+    n = L.COVER_DIGITS
+    vmax = 10 ** n - 1
+    z, d0 = PIC['cdz'], PIC['cd0']
+    code = ['if(v_tot.val!=v_last.val)', '{',
+            '  v_last.val=v_tot.val',
+            '  v_r.val=v_tot.val',
+            '  if(v_r.val<0)', '  {', '    v_r.val=0', '  }',
+            '  if(v_r.val>%d)' % vmax, '  {', '    v_r.val=%d' % vmax, '  }',
+            '  v_t.val=v_r.val*100',
+            '  v_t.val=v_t.val/%d' % L.SHOT_TOTAL_TARGET,
+            '  if(v_t.val>100)', '  {', '    v_t.val=100', '  }',
+            '  j0.val=v_t.val',
+            '  v_l.val=1']
+    for i in range(n - 1):
+        div = 10 ** (n - 1 - i)
+        code += ['  v_d.val=v_r.val/%d' % div,
+                 '  v_t.val=v_d.val*%d' % div,
+                 '  v_r.val=v_r.val-v_t.val',
+                 '  if(v_d.val==0)', '  {',
+                 '    if(v_l.val==1)', '    {', '      t_d%d.picc=%d' % (i, z), '    }else', '    {',
+                 '      t_d%d.picc=%d' % (i, d0), '    }',
+                 '  }else', '  {',
+                 '    v_l.val=0',
+                 '    t_d%d.picc=v_d.val+%d' % (i, d0),
+                 '  }']
+    code += ['  t_d%d.picc=v_r.val+%d' % (n - 1, d0), '}']
+    return code
+
+
+def build_cover(tpl):
+    pb = PageBuilder(tpl, 'cover')
+    setcode(pb.objs[0], 'codesload', page_frame('cover') + link_update())
+    n = L.COVER_DIGITS
+    for w in L.PAGES['cover']['widgets']:
+        k = w['kind']
+        if k == 'txt':
+            pb.text(dict(w, xcen=2))
+        elif k == 'dig':
+            ob = pb.text(dict(w, txt='', maxl=1), vscope=0)
+            last = (w['name'] == 't_d%d' % (n - 1))
+            seta(ob, 'picc', PIC['cd0'] if last else PIC['cdz'])
+        elif k == 'bar':
+            bar = pb.add(T_BAR, w['name'], w['rect'])
+            seta(bar, 'sta', 0)
+            seta(bar, 'bco', C565['groove'])
+            seta(bar, 'pco', C565['blue'])
+            seta(bar, 'val', 0)
+        elif k == 'btn':
+            pb.button(w, page_frame('main') + ['page main'])
+        elif k == 'var':
+            # v_tot 全局，主控写 cover.v_tot.val；v_last 初值取不可能的次数，进页必刷新
+            val = 10000000 if w['name'] == 'v_last' else w.get('val', 0)
+            pb.var(dict(w, val=val), vscope=1 if w['name'] == 'v_tot' else 0)
+    pb.timer(W('cover', 'tm0'), link_update())
+    pb.timer(W('cover', 'tm1'), heartbeat('cover'))
+    pb.timer(W('cover', 'tm2'), cover_digits_code())
     return pb.build()
 
 
@@ -759,6 +825,7 @@ def main():
     pages[PID['force']] = build_force(tpl)
     pages[PID['keybdB']] = restyle_keyboard(fs['6.pa'])
     pages[PID['sys']] = build_sys(tpl)
+    pages[PID['cover']] = build_cover(tpl)
 
     main_hmi = build_main_hmi(m26, len(PIC_ORDER), fonts, pages)
     files.append(('main.HMI', main_hmi))

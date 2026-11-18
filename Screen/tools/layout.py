@@ -67,7 +67,7 @@ C565 = {k: rgb565(v) for k, v in C.items()}
 
 # ---- 页面 -------------------------------------------------------------------
 # 页面 ID 顺序即文件顺序；keybdB 沿用 26 工程系统键盘页
-PAGE_ORDER = ['start', 'main', 'shot', 'mech', 'feed', 'force', 'keybdB', 'sys']
+PAGE_ORDER = ['start', 'main', 'shot', 'mech', 'feed', 'force', 'keybdB', 'sys', 'cover']
 PID = {n: i for i, n in enumerate(PAGE_ORDER)}
 
 TITLE = {
@@ -108,18 +108,42 @@ PAGES['start'] = dict(widgets=[
     wd('tmr', 'tm0', None, tim=50),   # TJC 定时器最小 50 ms
 ])
 
-# main：总览与导航
+# cover：封面(开机页之后进入)。标语“7 分钟的飞驰，源于 xxxx / 7000 次的测试”
+# 屏字库最大 24px，大号次数用切图：每位一个文本控件(sta=切图)，
+# 页面脚本按 v_tot 拆位后改各位的 picc，指向 cd0~cd9(亮)/cdz(前导 0，暗)。
 SHOT_TOTAL_TARGET = 7000                     # 标语中的目标次数，只画在背景
-TOTAL_RECT = (222, 253, 52, 18)              # 累计次数数字框，居中显示
-NAV = [('b_shot', '变力 · Yaw', 'SHOT', 'shot'), ('b_mech', '上膛参数', 'MECH', 'mech'),
+COVER_DIGITS = 4                             # 显示位数，超过 9999 显示 9999
+COVER_DIG_W, COVER_DIG_H = 40, 60            # 每位切图框
+COVER_DIG_X, COVER_DIG_Y = 96, 100           # 第 1 位左上角
+COVER_DIG_RECTS = [(COVER_DIG_X + i * COVER_DIG_W, COVER_DIG_Y, COVER_DIG_W, COVER_DIG_H)
+                   for i in range(COVER_DIGITS)]
+PAGES['cover'] = dict(widgets=[
+    wd('txt', 't_link', (378, 7, 94, 20), font=3, pco='dim', txt='NO LINK', maxl=10, xcen=2),
+] + [wd('dig', 't_d%d' % i, r) for i, r in enumerate(COVER_DIG_RECTS)] + [
+    wd('bar', 'j0', (50, 178, 380, 6)),      # 进度 = 次数 / 7000
+    wd('btn', 'b_enter', (140, 210, 200, 44), label='进入控制台', sub='ENTER CONSOLE', primary=True),
+    wd('var', 'v_tot', None, val=0),         # 主控写入的累计次数(全局)
+    wd('var', 'v_last', None, val=0),        # 上次已显示的值
+    wd('var', 'v_r', None, val=0),           # 拆位余数
+    wd('var', 'v_d', None, val=0),           # 当前位
+    wd('var', 'v_t', None, val=0),           # 中间量
+    wd('var', 'v_l', None, val=0),           # 1 = 仍在前导 0
+    wd('tmr', 'tm0', None, tim=500),         # LINK 显示
+    wd('tmr', 'tm1', None, tim=1000),        # 心跳
+    wd('tmr', 'tm2', None, tim=200),         # 次数刷新
+])
+
+# main：总览与导航
+NAV =[('b_shot', '变力 · Yaw', 'SHOT', 'shot'), ('b_mech', '上膛参数', 'MECH', 'mech'),
        ('b_feed', '供弹 · 扳机', 'SERVO', 'feed'), ('b_force', '测力 · 力控', 'FORCE', 'force'),
        ('b_sys', '系统 · 存储', 'SYSTEM', 'sys'), ('b_ref', '刷新状态', 'REFRESH', None)]
 _nav = []
 for i, (n, lab, sub, tgt) in enumerate(NAV):
     cx, cy = i % 3, i // 3
-    _nav.append(wd('btn', n, (8 + cx * 156, 168 + cy * 44, 152, 40), label=lab, sub=sub, target=tgt,
+    _nav.append(wd('btn', n, (8 + cx * 156, 170 + cy * 50, 152, 46), label=lab, sub=sub, target=tgt,
                    icon=['shot', 'mech', 'feed', 'force', 'sys', 'ref'][i]))
 PAGES['main'] = dict(widgets=[
+    BACK,                                    # 返回封面
     wd('txt', 't_link', (378, 7, 94, 20), font=3, pco='dim', txt='NO LINK', maxl=10, xcen=2),
     wd('txt', 't_state', (16, 66, 176, 30), font=0, pco='text', txt='--', maxl=24),
     wd('txt', 't_fault', (60, 104, 132, 22), font=3, pco='muted', txt='--', maxl=12),
@@ -130,8 +154,6 @@ PAGES['main'] = dict(widgets=[
     wd('txt', 't_rc', (168, 141, 64, 20), font=3, pco='text', txt='--', maxl=6),
     wd('txt', 't_motor', (286, 141, 64, 20), font=3, pco='text', txt='--', maxl=6),
     wd('txt', 't_lc', (404, 141, 64, 20), font=3, pco='text', txt='--', maxl=6),
-    # 底部标语“7 分钟的飞驰，源于 n_total/7000 次的测试”，文字画在背景里
-    wd('shownum', 'n_total', TOTAL_RECT, font=3, pco='blue', val=0),
 ] + _nav + [
     wd('tmr', 'tm0', None, tim=500),
     wd('tmr', 'tm1', None, tim=1000),

@@ -3,8 +3,8 @@
  * @file    screen_frame.h
  * @author  RobotPilots 镖架电控
  * @brief   串口屏 -> 主控 帧格式与解析(纯头文件，无 HAL 依赖)
- * @version V1.0
- * @date    2026-11-17
+ * @version V1.1
+ * @date    2026-11-18
  ******************************************************************************
  * @attention
  *  1. 与屏工程 Screen/RP27_Dart_Screen.HMI(由 Screen/tools/build_hmi.py 生成)
@@ -15,7 +15,7 @@
  *     (屏端 crcrest 1,0xffff；与 26 国赛屏协议相同)。
  *  3. 按字节流解析，不依赖空闲中断分帧；CRC 或长度错误时丢弃并从下一字节重新找帧头。
  *  4. 页面 ID 与屏工程页面顺序一致：0 start、1 main、2 shot、3 mech、4 feed、
- *     5 force、6 keybdB、7 sys。
+ *     5 force、6 keybdB、7 sys、8 cover(封面，V2 新增，开机页之后进入)。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -28,7 +28,7 @@
 #include <stdint.h>
 
 /* Exported constants --------------------------------------------------------*/
-#define SCREEN_PROTO_VERSION     (1U)     /* 协议版本 */
+#define SCREEN_PROTO_VERSION     (2U)     /* 协议版本，V2 加封面页 */
 #define SCREEN_SOF               (0xA6U)  /* 帧头 */
 #define SCREEN_HEAD_LEN          (3U)     /* 帧头+CMD+LEN B */
 #define SCREEN_PAYLOAD_MAX       (48U)    /* 载荷上限 B */
@@ -62,6 +62,7 @@ typedef enum {
     SCREEN_PAGE_FORCE,          /* 测力 / 力控 */
     SCREEN_PAGE_KEYBD,          /* 系统键盘 */
     SCREEN_PAGE_SYS,            /* 系统 / 存储 */
+    SCREEN_PAGE_COVER,          /* 封面：累计测试次数 */
     SCREEN_PAGE_NUM,            /* 页面总数 */
 } screen_page_e;
 

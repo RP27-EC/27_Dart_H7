@@ -3,8 +3,8 @@
  * @file    screen_protocol.c
  * @author  RobotPilots 镖架电控
  * @brief   串口屏接口实现
- * @version V1.0
- * @date    2026-11-17
+ * @version V1.1
+ * @date    2026-11-18
  ******************************************************************************
  * @attention
  *  1. Screen_Rx 在 USART10 空闲中断中被调用，只把字节放进环形缓冲。
@@ -110,7 +110,7 @@ static const char *const s_step_name[SHOT_STEP_NUM] = {
 
 /* 屏页面名，用于拼控件全名 */
 static const char *const s_page_name[SCREEN_PAGE_NUM] = {
-    "start", "main", "shot", "mech", "feed", "force", "keybdB", "sys",
+    "start", "main", "shot", "mech", "feed", "force", "keybdB", "sys", "cover",
 };
 
 /* Private functions ---------------------------------------------------------*/
@@ -210,7 +210,6 @@ static void Screen_Build_Main(void)
         (void)Screen_Cmd("main.t_fault.txt=\"E%08lX\"", (unsigned long)fault);
     }
     (void)Screen_Cmd("main.n_shot.val=%u", (unsigned)fsm->shots_released);
-    (void)Screen_Cmd("main.n_total.val=%lu", (unsigned long)g_shot_total.total);
     (void)Screen_Cmd("main.x_f1.val=%ld", (long)f1);
     (void)Screen_Cmd("main.x_f2.val=%ld", (long)f2);
 #if DART_JUDGE_ENABLE
@@ -234,6 +233,9 @@ static void Screen_Build_Status(void)
         (void)Screen_Cmd("shot.n_tr.val=%ld", (long)Tension_Axis()->pos);
     } else if (s_page == (uint8_t)SCREEN_PAGE_MAIN) {
         Screen_Build_Main();
+    } else if (s_page == (uint8_t)SCREEN_PAGE_COVER) {
+        /* 屏端按 v_tot 拆位显示，见 build_hmi.py */
+        (void)Screen_Cmd("cover.v_tot.val=%lu", (unsigned long)g_shot_total.total);
     }
 }
 

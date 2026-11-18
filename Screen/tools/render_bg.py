@@ -18,8 +18,10 @@ FONT_DIR = r'C:\Windows\Fonts'
 C = L.C
 
 # 图片 ID 顺序(导入编辑器时必须按此顺序)
+# 封面相关图片追加在末尾，前面已有的图片 ID 不变
 PIC_ORDER = ['start', 'main', 'main_p', 'shot', 'shot_p', 'mech', 'mech_p',
-             'feed', 'feed_p', 'force', 'force_p', 'sys', 'sys_p']
+             'feed', 'feed_p', 'force', 'force_p', 'sys', 'sys_p',
+             'cover', 'cover_p'] + ['cd%d' % i for i in range(10)] + ['cdz']
 PIC = {n: i for i, n in enumerate(PIC_ORDER)}
 SYS_ROWS = L.SYS_ROWS
 
@@ -256,7 +258,7 @@ def page_start():
 
 def page_main(pressed):
     img = base('main')
-    topbar(img, 'main', back=False)
+    topbar(img, 'main')
     d = ImageDraw.Draw(img)
     card(img, (8, 42, 198, 132), '机构状态', 'STATE')
     text(d, (16, 115), '故障', font('yh', 12), C['muted'], 'lm')
@@ -273,13 +275,72 @@ def page_main(pressed):
         text(d, (x, 151), lab, font('yh', 12), C['muted'], 'lm')
         if i:
             d.line([(x - 6, 143), (x - 6, 159)], fill=C['line'])
-    # 底部标语：中间的累计次数由主控写 n_total
-    x0, y0, w0, h0 = L.TOTAL_RECT
-    cy = y0 + h0 // 2
-    text(d, (x0 - 4, cy), '7 分钟的飞驰，源于', font('yh', 13), C['muted'], 'rm')
-    text(d, (x0 + w0 + 4, cy), '/ %d 次的测试' % L.SHOT_TOTAL_TARGET, font('yh', 13), C['muted'], 'lm')
     draw_widgets(img, 'main', pressed)
     return img
+
+
+def page_cover(pressed):
+    """封面：标语 + 大号累计次数 + 进入控制台。次数各位由切图控件显示。"""
+    img = Image.new('RGB', (L.W, L.H), C['bg'])
+    vgrad(img, (0, 0, L.W, L.H), C['start1'], C['start2'])
+    hex_pattern(img, (0, 0, L.W, L.H), r=18, color=C['hex_start'])
+    d = ImageDraw.Draw(img)
+    # 左上队标与队名
+    w = logo(img, 16, 9, 20)
+    text(d, (16 + w + 8, 19), 'ROBOTPILOTS', font('dinb', 15), C['text'], 'lm')
+    tw = d.textlength('ROBOTPILOTS', font=font('dinb', 15))
+    text(d, (16 + w + 16 + tw, 19), 'RP27 DART', font('din', 12), C['dim'], 'lm')
+    # 第一行：7 分钟的飞驰，
+    x = 50
+    text(d, (x, 66), '7', font('dinb', 46), C['blue'], 'ls')
+    x += d.textlength('7', font=font('dinb', 46)) + 8
+    text(d, (x, 64), '分钟的飞驰，', font('yhb', 30), C['text'], 'ls')
+    d.line([(50, 78), (110, 78)], fill=C['purple'], width=2)
+    # 第二行：源于 [xxxx] / 7000 次的测试
+    x0, y0, w0, h0 = L.COVER_DIG_RECTS[0]
+    x1 = L.COVER_DIG_RECTS[-1][0] + L.COVER_DIG_RECTS[-1][2]
+    cy = y0 + h0 // 2
+    rrect(d, (x0 - 4, y0, x1 + 3, y0 + h0 - 1), 8, fill=C['field'], outline=C['line'])
+    for r in L.COVER_DIG_RECTS[1:]:
+        d.line([(r[0], y0 + 10), (r[0], y0 + h0 - 11)], fill=C['panel2'], width=1)
+    d.line([(x0 + 6, y0 + h0 - 2), (x1 - 7, y0 + h0 - 2)], fill=C['navy'], width=1)
+    text(d, (x0 - 12, cy + 4), '源于', font('yh', 20), C['muted'], 'rm')
+    tx = x1 + 10
+    text(d, (tx, cy + 4), '/ %d' % L.SHOT_TOTAL_TARGET, font('din', 28), C['muted'], 'lm')
+    tx += d.textlength('/ %d' % L.SHOT_TOTAL_TARGET, font=font('din', 28)) + 8
+    text(d, (tx, cy + 4), '次的测试', font('yh', 20), C['muted'], 'lm')
+    # 进度条下方说明
+    bx, by, bw, bh = W_('cover', 'j0')['rect']
+    rrect(d, (bx - 1, by - 1, bx + bw, by + bh), 3, fill=C['groove'])
+    text(d, (bx, by + bh + 10), 'TEST COUNT', font('din', 10), C['dim'], 'lm')
+    text(d, (bx + bw, by + bh + 10), 'GOAL %d' % L.SHOT_TOTAL_TARGET, font('din', 10), C['dim'], 'rm')
+    text(d, (L.W - 10, L.H - 8), 'SZU · RP', font('din', 9), C['sig'], 'rs')
+    draw_widgets(img, 'cover', pressed)
+    return img
+
+
+def W_(page, name):
+    return next(w for w in L.PAGES[page]['widgets'] if w['name'] == name)
+
+
+def cover_digit(cover, ch, col):
+    """切图源：封面底图上每个数字位都画同一个字符。位框外在量化后填黑(见 flat_outside)。"""
+    img = cover.copy()
+    d = ImageDraw.Draw(img)
+    for x, y, w, h in L.COVER_DIG_RECTS:
+        text(d, (x + w // 2, y + h // 2 + 2), ch, font('dinb', 56), col, 'mm')
+    return img
+
+
+def flat_outside(img):
+    """位框外不会被切图用到，填纯黑使 RLE 压缩生效(抖动后的底色压不下来)。"""
+    mask = Image.new('L', img.size, 0)
+    md = ImageDraw.Draw(mask)
+    for x, y, w, h in L.COVER_DIG_RECTS:
+        md.rectangle((x, y, x + w - 1, y + h - 1), fill=255)
+    out = Image.new('RGB', img.size, (0, 0, 0))
+    out.paste(img, (0, 0), mask)
+    return out
 
 
 def page_shot(pressed):
@@ -411,13 +472,19 @@ def to565(img):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    imgs = {'start': page_start()}
+    imgs = {'start': page_start(), 'cover': page_cover(False), 'cover_p': page_cover(True)}
+    for i in range(10):
+        imgs['cd%d' % i] = cover_digit(imgs['cover'], str(i), C['blue'])
+    imgs['cdz'] = cover_digit(imgs['cover'], '0', C['line'])
     for p, fn in [('main', page_main), ('shot', page_shot), ('mech', page_mech),
                   ('feed', page_feed), ('force', page_force), ('sys', page_sys)]:
         imgs[p] = fn(False)
         imgs[p + '_p'] = fn(True)
     for i, n in enumerate(PIC_ORDER):
-        to565(imgs[n]).save(os.path.join(OUT, '%02d_%s.png' % (i, n)))
+        q = to565(imgs[n])
+        if n.startswith('cd'):
+            q = flat_outside(q)
+        q.save(os.path.join(OUT, '%02d_%s.png' % (i, n)))
     print('rendered', len(PIC_ORDER), 'images ->', os.path.abspath(OUT))
 
 
