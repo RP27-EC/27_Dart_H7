@@ -103,6 +103,7 @@ static void Tension_Force_Cfg_Default(void)
     g_force_cfg.p.adjust_timeout_ms = FORCE_ADJUST_TIMEOUT_MS;
     g_force_cfg.p.hold_max_ms       = FORCE_HOLD_MAX_MS;
     g_force_cfg.p.fresh_ms          = FORCE_SAMPLE_FRESH_MS;
+    g_force_cfg.p.avg_num           = FORCE_AVG_NUM;
 }
 
 /**

@@ -34,6 +34,39 @@ static bool Fc_Elapsed(uint32_t now, uint32_t start, uint32_t span)
 }
 
 /**
+ * @brief  一组样本的测量值：n>=3 时去掉最大、最小后取平均，否则直接平均
+ */
+static float Fc_Trimmed_Mean(const float *v, uint8_t n)
+{
+    float sum = 0.0f;
+    float vmin = v[0];
+    float vmax = v[0];
+    uint8_t i;
+
+    for (i = 0U; i < n; i++) {
+        sum += v[i];
+        if (v[i] < vmin) {
+            vmin = v[i];
+        }
+        if (v[i] > vmax) {
+            vmax = v[i];
+        }
+    }
+    if (n >= 3U) {
+        return (sum - vmin - vmax) / (float)(n - 2U);
+    }
+    return sum / (float)n;
+}
+
+/**
+ * @brief  丢弃未凑满的一组样本(修正或状态切换后重新收集)
+ */
+static void Fc_Win_Clear(force_ctrl_t *fc)
+{
+    fc->win_cnt = 0U;
+}
+
+/**
  * @brief  失败锁存
  */
 static void Fc_Fail(force_ctrl_t *fc, force_err_e err)
@@ -86,6 +119,8 @@ static bool Fc_Correct(force_ctrl_t *fc, float err_n, uint32_t now, int32_t *tri
     }
     fc->trim = new_trim;
     fc->moves++;
+    fc->out_cnt = 0U;
+    Fc_Win_Clear(fc);
     fc->state = FORCE_ST_WAIT_MOVE;
     fc->phase_ms = now;
     *trim_out = new_trim;
@@ -106,6 +141,7 @@ bool Force_Param_Valid(const force_param_t *p, float target_n)
            (p->trim_max_cnt > 0) &&
            (p->backoff_cnt >= 0) &&
            ((p->dir_sign == 1) || (p->dir_sign == -1)) &&
+           (p->avg_num <= FORCE_AVG_MAX) &&
            (p->settle_ms > 0U) &&
            (p->adjust_timeout_ms > 0U) &&
            (p->hold_max_ms > 0U) &&
@@ -133,6 +169,7 @@ bool Force_Ctrl_Start(force_ctrl_t *fc, const force_param_t *p, float target_n, 
         Fc_Fail(fc, FORCE_ERR_PARAM);
         return false;
     }
+    fc->avg_num = (p->avg_num == 0U) ? (uint8_t)FORCE_AVG_DEFAULT : p->avg_num;
     fc->state = FORCE_ST_WAIT_MOVE;
     fc->start_ms = now;
     fc->phase_ms = now;
@@ -150,6 +187,8 @@ bool Force_Ctrl_Step(force_ctrl_t *fc, const force_fb_t *fb, bool axis_ready,
                      uint32_t now, int32_t *trim_out)
 {
     float err_n;
+    float meas_n;
+    bool  hold_over;
 
     if ((fc->state != FORCE_ST_WAIT_MOVE) && (fc->state != FORCE_ST_ADJUST) &&
         (fc->state != FORCE_ST_SETTLE) && (fc->state != FORCE_ST_READY)) {
@@ -178,6 +217,7 @@ bool Force_Ctrl_Step(force_ctrl_t *fc, const force_fb_t *fb, bool axis_ready,
         fc->state = FORCE_ST_ADJUST;
         fc->min_stamp_ms = now;
         fc->last_seq = fb->seq;
+        Fc_Win_Clear(fc);
         return false;
     }
 
@@ -185,20 +225,39 @@ bool Force_Ctrl_Step(force_ctrl_t *fc, const force_fb_t *fb, bool axis_ready,
         return false;
     }
     fc->last_seq = fb->seq;
-    fc->last_n = fb->force_n;
-    err_n = fc->target_n - fb->force_n;
+    fc->raw_n = fb->force_n;
+    /* 凑满一组才得到一次测量值 */
+    fc->win[fc->win_cnt++] = fb->force_n;
+    if (fc->win_cnt < fc->avg_num) {
+        return false;
+    }
+    meas_n = Fc_Trimmed_Mean(fc->win, fc->win_cnt);
+    Fc_Win_Clear(fc);
+    fc->meas_cnt++;
+    fc->last_n = meas_n;
+    err_n = fc->target_n - meas_n;
     fc->last_err_n = err_n;
     if (!fc->have_f0) {
         fc->have_f0 = true;
-        fc->f0_n = fb->force_n;
+        fc->f0_n = meas_n;
     }
 
     if (fc->state == FORCE_ST_READY) {
-        if ((Fc_Abs(err_n) <= fc->p.hold_drift_n) &&
-            !Fc_Elapsed(now, fc->ready_ms, fc->p.hold_max_ms)) {
-            return false;
+        hold_over = Fc_Elapsed(now, fc->ready_ms, fc->p.hold_max_ms);
+        if (Fc_Abs(err_n) <= fc->p.hold_drift_n) {
+            fc->out_cnt = 0U;
+            if (!hold_over) {
+                return false;
+            }
+        } else if (!hold_over) {
+            /* 漂移需连续确认，防单次误判 */
+            fc->out_cnt++;
+            if (fc->out_cnt < FORCE_OUT_CONFIRM) {
+                return false;
+            }
         }
-        /* 漂移或保持超时：撤销就绪，开新一轮调节 */
+        /* 漂移确认或保持超时：撤销就绪，开新一轮调节 */
+        fc->out_cnt = 0U;
         fc->relocks++;
         if (fc->relocks > fc->p.relock_max) {
             Fc_Fail(fc, FORCE_ERR_RELOCK);
@@ -209,6 +268,7 @@ bool Force_Ctrl_Step(force_ctrl_t *fc, const force_fb_t *fb, bool axis_ready,
     }
 
     if (Fc_Abs(err_n) <= fc->p.tol_n) {
+        fc->out_cnt = 0U;
         if (fc->state != FORCE_ST_SETTLE) {
             fc->state = FORCE_ST_SETTLE;
             fc->phase_ms = now;
@@ -217,6 +277,14 @@ bool Force_Ctrl_Step(force_ctrl_t *fc, const force_fb_t *fb, bool axis_ready,
             fc->ready_ms = now;
         }
         return false;
+    }
+    if (fc->state == FORCE_ST_SETTLE) {
+        /* 稳定计时中出带：需连续确认，未确认只重新计时 */
+        fc->out_cnt++;
+        if (fc->out_cnt < FORCE_OUT_CONFIRM) {
+            fc->phase_ms = now;
+            return false;
+        }
     }
     return Fc_Correct(fc, err_n, now, trim_out);
 }

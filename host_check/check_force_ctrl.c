@@ -2,6 +2,7 @@
  * @file    check_force_ctrl.c
  * @brief   上位机纯逻辑检查：force_ctrl.c 力闭环状态机
  * @note    用线性假机构 F = F_base + k*(trim) 模拟丝杆预紧；轴"到位"由测试直接给出。
+ *          可注入若干个样本的尖峰，检查去极值均值与出带确认(V1.1)。
  *          结论只表示"逻辑符合预期"，不代表功能或实机验证。
  */
 #include <stdio.h>
@@ -24,7 +25,7 @@ static force_param_t Default_Param(void)
     p.backoff_max = 2U;
     p.relock_max = 1U;
     p.dir_sign = 1;
-    p.reserved = 0U;
+    p.avg_num = 0U;                      /* 0 = 默认 6 个样本 */
     p.settle_ms = 100U;
     p.move_settle_ms = 50U;
     p.adjust_timeout_ms = 10000U;
@@ -40,6 +41,9 @@ static float    s_force_per_cnt;  /* 假机构 N/count */
 static float    s_force_base;     /* trim=0 时的力 N */
 static int32_t  s_cmd_trim;       /* 下发给轴的修正 */
 static uint32_t s_moves;
+static uint32_t s_spike_left;     /* 还要加尖峰的样本数 */
+static float    s_spike_n;        /* 尖峰幅值 N */
+static bool     s_spike_on;       /* 当前样本带尖峰 */
 
 /* 跑 n 个 1ms 周期；每 12ms 出一个新样本，轴下发后 20ms 到位 */
 static void Run(force_ctrl_t *fc, uint32_t n, bool sensor_ok)
@@ -53,9 +57,14 @@ static void Run(force_ctrl_t *fc, uint32_t n, bool sensor_ok)
         s_now++;
         if ((s_now % 12U) == 0U) {
             s_seq++;
+            s_spike_on = (s_spike_left > 0U);
+            if (s_spike_on) {
+                s_spike_left--;
+            }
         }
         fb.valid = sensor_ok;
-        fb.force_n = s_force_base + s_force_per_cnt * (float)s_cmd_trim;
+        fb.force_n = s_force_base + s_force_per_cnt * (float)s_cmd_trim +
+                     (s_spike_on ? s_spike_n : 0.0f);
         fb.seq = s_seq;
         fb.stamp_ms = s_now - (s_now % 12U);
         if (Force_Ctrl_Step(fc, &fb, (s_now - s_move_tick) >= 20U, s_now, &trim)) {
@@ -74,6 +83,30 @@ static void Env_Reset(float base, float per_cnt)
     s_force_per_cnt = per_cnt;
     s_cmd_trim = 0;
     s_moves = 0U;
+    s_spike_left = 0U;
+    s_spike_n = 0.0f;
+    s_spike_on = false;
+}
+
+/* 下一个新样本起连续 n 个样本加 amp 尖峰 */
+static void Spike(uint32_t n, float amp)
+{
+    s_spike_left = n;
+    s_spike_n = amp;
+}
+
+/* 逐 ms 推进直到进入指定状态，最多 max_ms */
+static bool Run_Until(force_ctrl_t *fc, force_state_e st, uint32_t max_ms)
+{
+    uint32_t i;
+
+    for (i = 0U; i < max_ms; i++) {
+        if (fc->state == st) {
+            return true;
+        }
+        Run(fc, 1U, true);
+    }
+    return fc->state == st;
 }
 
 int main(void)
@@ -160,12 +193,12 @@ int main(void)
     (void)Force_Ctrl_Start(&fc, &p, 100.0f, s_now);
     Run(&fc, 3000U, true);
     s_force_base -= 6.0f;                /* 保载松弛 6 N */
-    Run(&fc, 30U, true);
+    Run(&fc, 200U, true);                /* 两组测量值确认 */
     CHECK(!Force_Ctrl_Is_Ready(&fc) && (fc.relocks == 1U), "漂移超带应撤销就绪");
     Run(&fc, 3000U, true);
     CHECK(Force_Ctrl_Is_Ready(&fc), "重调后应再次就绪");
     s_force_base -= 6.0f;
-    Run(&fc, 30U, true);
+    Run(&fc, 200U, true);
     CHECK((fc.state == FORCE_ST_FAULT) && (fc.err == FORCE_ERR_RELOCK), "重调超限应失败");
     Env_Reset(90.0f, 0.01f);
     (void)Force_Ctrl_Start(&fc, &p, 100.0f, s_now);
@@ -178,6 +211,44 @@ int main(void)
           "冻结后不再修正且不报就绪");
     Force_Ctrl_Cancel(&fc);
     CHECK(fc.state == FORCE_ST_IDLE, "取消后应回 IDLE");
+
+    printf("8. 多样本判定(V1.1)：去极值均值、出带确认\n");
+    bad = p; bad.avg_num = 9U;
+    CHECK(!Force_Param_Valid(&bad, 100.0f), "样本数超过 8 应无效");
+    Env_Reset(90.0f, 0.01f);
+    (void)Force_Ctrl_Start(&fc, &p, 100.0f, s_now);
+    CHECK(fc.avg_num == 6U, "avg_num=0 应取默认 6");
+    /* ADJUST 首组含 1 个 +100 N 尖峰：被剔除，仍按 90 N 向上修正，不误判超调 */
+    Spike(1U, 100.0f);
+    Run(&fc, 3000U, true);
+    CHECK(Force_Ctrl_Is_Ready(&fc) && (fc.backoffs == 0U) && (s_cmd_trim > 0),
+          "单个尖峰不应造成回退");
+    CHECK((fc.f0_n > 89.9f) && (fc.f0_n < 90.1f), "F大0 应不受尖峰影响");
+    /* READY 中 3 个连续 +20 N 尖峰：最多一组出带，不撤销就绪 */
+    s_moves = 0U;
+    Spike(3U, 20.0f);
+    Run(&fc, 500U, true);
+    CHECK(Force_Ctrl_Is_Ready(&fc) && (fc.relocks == 0U) && (s_moves == 0U),
+          "短暂尖峰不应撤销就绪");
+    /* SETTLE 中 3 个连续 -20 N 尖峰：不修正、不回退，最终就绪 */
+    Env_Reset(90.0f, 0.01f);
+    p.settle_ms = 1000U;
+    (void)Force_Ctrl_Start(&fc, &p, 100.0f, s_now);
+    CHECK(Run_Until(&fc, FORCE_ST_SETTLE, 3000U), "应进入稳定计时");
+    s_moves = 0U;
+    Spike(3U, -20.0f);
+    Run(&fc, 2000U, true);
+    CHECK(Force_Ctrl_Is_Ready(&fc) && (s_moves == 0U) && (fc.backoffs == 0U),
+          "稳定计时中短暂尖峰不应修正");
+    /* SETTLE 中持续偏离(真实变化)：确认后照常修正 */
+    Env_Reset(90.0f, 0.01f);
+    (void)Force_Ctrl_Start(&fc, &p, 100.0f, s_now);
+    CHECK(Run_Until(&fc, FORCE_ST_SETTLE, 3000U), "应再次进入稳定计时");
+    s_moves = 0U;
+    s_force_base -= 5.0f;
+    Run(&fc, 3000U, true);
+    CHECK((s_moves >= 1U) && Force_Ctrl_Is_Ready(&fc), "持续偏离应确认后修正并再次就绪");
+    p.settle_ms = 100U;
 
     printf("\n结果：通过 %d，失败 %d\n", s_pass, s_fail);
     return (s_fail == 0) ? 0 : 1;

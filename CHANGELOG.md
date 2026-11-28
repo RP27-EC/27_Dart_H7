@@ -2,6 +2,13 @@
 
 标定、调参的结果也记在这里：写明日期、镖架编号或版本、测量人、对应的机构状态。
 
+- 2026-11-29 V1.7（用户 2026-11-29 同意力闭环改多样本判定）：
+  - `force_ctrl` V1.1：每收满 `avg_num` 个新样本（默认 6，80 Hz 约 75 ms）得到一次测量值（n≥3 时去掉最大、最小后平均），F大0、误差、就绪和漂移都按测量值判断。
+  - SETTLE 出带、READY 漂移需连续 `FORCE_OUT_CONFIRM=2` 次测量值确认才动作；ADJUST 每次静置后的首个测量值直接修正。
+  - `force_param_t.reserved` 改为 `avg_num`（1~8，0=默认 6），结构大小不变，Flash 布局不升版本；旧记录该字节为 0，载入后按默认 6。
+  - 新增 `FORCE_AVG_NUM`；`g_force_ctrl` 新增 `raw_n`、`meas_cnt` 等观察字段。MemRW3 测力配置加 `last_n`、`avg_num`，四份配置按新 AXF 重定位（SWD 10000 kHz）。
+  - 首次上机调试教程 6.2 同步，并更正"力环失败不降级"为按测试/比赛配置区分。
+  - 验证：Keil 0 Error 0 Warning，Code=85596；check_force_ctrl 33 项通过，其余 host_check 全部通过。未烧录，滤波窗口需台架按电机运转时的尖峰确定。
 - 2026-11-29 V1.6（用户 2026-11-29 同意“把屏上的保存接进 Flash”方案）：
   - `dart_param` 布局版本 3→4：载荷追加四发 Yaw 角、Yaw ALL、四发变力位置、变力 ALL。找不到 V4 记录时依次载入 V3、V2 记录已有的部分（`OLD_OK`），预设表用 `dart_config.h` 默认表。
   - 上电载入预设表时做有限值与 ±360° 粗检，再过 Yaw/变力软限位检查，任一不合格整组用默认表，`g_dart_param.preset_load=2` 并在首个周期写日志。

@@ -45,7 +45,8 @@
         {"name": "g_force_ctrl.state", "comment": "0空闲 1等到位 2调节 3稳定计时 4就绪 5冻结 6失败"},
         {"name": "g_force_ctrl.err", "comment": "0无 1参数 2测力 3超时 4修正超限 5回退超限 6重调超限 7轴被接管 8取消"},
         {"name": "g_force_ctrl.target_n", "comment": "本发目标力 N", "curve": "目标力 N", "visible": true},
-        {"name": "g_force_ctrl.last_err_n", "comment": "目标-实测 N"},
+        {"name": "g_force_ctrl.last_n", "comment": "最近测量值 N（一组样本去极值均值）"},
+        {"name": "g_force_ctrl.last_err_n", "comment": "目标-测量值 N"},
         {"name": "g_force_ctrl.trim", "comment": "累计位置修正 count", "curve": "修正量 count", "visible": false},
         {"name": "g_force_ctrl.f0_n", "comment": "微调前 F大0 N"},
         {"name": "g_force_ctrl.moves", "comment": "已下发修正次数，应少"},
@@ -73,6 +74,7 @@
         {"name": "g_force_cfg.p.trim_max_cnt", "comment": "累计修正上限 count"},
         {"name": "g_force_cfg.p.backoff_cnt", "comment": "超调后多退 count"},
         {"name": "g_force_cfg.p.settle_ms", "comment": "目标带内持续 ms 才算就绪"},
+        {"name": "g_force_cfg.p.avg_num", "comment": "每次判定样本数 1~8，0=默认 6（80Hz 下 6 个约 75ms）"},
         {"name": "g_force_cfg.p.adjust_timeout_ms", "comment": "单次调节最长 ms"},
         {"name": "g_force_cfg.trim_speed", "comment": "修正限速 rpm"}
       ]
