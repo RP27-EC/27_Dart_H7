@@ -3,8 +3,8 @@
  * @file    yaw.c
  * @author  RobotPilots 镖架电控
  * @brief   平 Yaw 瞄准轴实现
- * @version V0.1
- * @date    2026-11-02
+ * @version V0.2
+ * @date    2026-11-28
  ******************************************************************************
  * @attention
  *  找零仿照 26 国赛：独立速度环(kp1 ki0.1)以固定转速顶向限位，
@@ -12,6 +12,11 @@
  *  NOTE: 机械曾建议非拨弹板传动尽量不撞限位，已按用户决定保留堵转找零；
  *  如需改人工零点，将 zero_mode 改为 MECH_AXIS_ZERO_MANUAL。
  *  点动累计小数部分，避免 1ms 周期下小增量被截断为 0。
+ *  视觉精瞄(V0.2，DART_VISION_ENABLE=1 时)：先到预设角；每次到位后只用
+ *  之后到达的新帧，按 误差x增益 修正目标(单帧、累计均限幅)；连续
+ *  YAW_VISION_OK_FRAMES 帧在收敛带内即锁定修正量，供本发及后续各发使用；
+ *  丢目标/离线不计数，超时判 FAIL，由单发流程决定降级或中止。
+ *  裁判选定目标变化时修正量清零，并递增 epoch 让已就绪的瞄准失效。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -20,6 +25,9 @@
 /* Includes ------------------------------------------------------------------*/
 #include "yaw.h"
 #include "vision_protocol.h"
+#if DART_VISION_ENABLE
+#include "judge_protocol.h"
+#endif
 
 /* Private macro -------------------------------------------------------------*/
 #define YAW_DEG_TO_COUNT(deg)    ((int32_t)((deg) * YAW_COUNT_PER_DEG))
@@ -65,6 +73,96 @@ static float s_yaw_all_deg;     /* 四发整体偏置 deg */
 static mech_axis_t s_yaw_axis;
 static float s_jog_remainder;   /* 点动未满 1count 的余量 */
 
+/* 视觉精瞄 */
+static yaw_aim_e s_aim;             /* 精瞄状态 */
+static float     s_vision_trim_deg; /* 已锁定视觉修正 deg */
+static uint32_t  s_trim_epoch;      /* 修正失效计数 */
+#if DART_VISION_ENABLE
+static uint32_t  s_aim_tick;        /* 精瞄开始 ms */
+static uint32_t  s_aim_last_cnt;    /* 已处理到的帧计数 */
+static uint8_t   s_aim_ok;          /* 连续收敛帧数 */
+static bool      s_aim_settled;     /* 本次修正后已到位 */
+static int32_t   s_aim_preset;      /* 本发预设角(不含修正) count */
+static judge_target_e s_trim_target; /* 修正对应的裁判目标 */
+#endif
+
+/* Private functions ---------------------------------------------------------*/
+#if DART_VISION_ENABLE
+/**
+ * @brief  裁判选定目标变化：清零修正量，已就绪的瞄准失效
+ */
+static void Yaw_Trim_Track_Target(void)
+{
+    judge_target_e target = Judge_Get_Target();
+
+    /* 离线/无数据时不当作目标变化 */
+    if ((target == JUDGE_TARGET_UNKNOWN) || (target == s_trim_target)) {
+        return;
+    }
+    s_trim_target = target;
+    s_vision_trim_deg = 0.0f;
+    s_trim_epoch++;
+}
+
+/**
+ * @brief  精瞄周期推进(ControlTask，轴计算之后)
+ */
+static void Yaw_Aim_Step(uint32_t now)
+{
+    float err_deg;
+    float step_deg;
+    float trim_deg;
+    uint32_t cnt;
+    int32_t target;
+    bool ok;
+
+    if (s_aim != YAW_AIM_RUN) {
+        return;
+    }
+    if ((s_yaw_axis.status == MECH_AXIS_FAULT) || (s_yaw_axis.status == MECH_AXIS_DISABLED) ||
+        Dart_Time_Elapsed(now, s_aim_tick, YAW_VISION_TIMEOUT_MS)) {
+        s_aim = YAW_AIM_FAIL;
+        return;
+    }
+    if (!Mech_Axis_Is_Ready(&s_yaw_axis)) {
+        return;
+    }
+    ok = Vision_Get_Yaw_Error(&err_deg, &cnt);
+    if (!s_aim_settled) {
+        /* 刚到位：运动中拍到的帧不用 */
+        s_aim_settled = true;
+        s_aim_last_cnt = cnt;
+        return;
+    }
+    if (cnt == s_aim_last_cnt) {
+        return;
+    }
+    s_aim_last_cnt = cnt;
+    if (!ok) {
+        s_aim_ok = 0U;      /* 丢目标：等待至超时 */
+        return;
+    }
+    if (Dart_Abs_F(err_deg) <= YAW_VISION_TOL_DEG) {
+        s_aim_ok++;
+        if (s_aim_ok >= YAW_VISION_OK_FRAMES) {
+            s_vision_trim_deg = (float)(s_yaw_axis.target - s_aim_preset) / YAW_COUNT_PER_DEG;
+            s_aim = YAW_AIM_DONE;
+        }
+        return;
+    }
+    s_aim_ok = 0U;
+    step_deg = Dart_Clamp_F(err_deg * YAW_VISION_GAIN, -YAW_VISION_STEP_MAX_DEG, YAW_VISION_STEP_MAX_DEG);
+    trim_deg = (float)(s_yaw_axis.target - s_aim_preset) / YAW_COUNT_PER_DEG + step_deg;
+    trim_deg = Dart_Clamp_F(trim_deg, -YAW_VISION_TRIM_MAX_DEG, YAW_VISION_TRIM_MAX_DEG);
+    target = s_aim_preset + YAW_DEG_TO_COUNT(trim_deg);
+    if (!Mech_Axis_Request_Move(&s_yaw_axis, target, 0.0f, now)) {
+        s_aim = YAW_AIM_FAIL;
+        return;
+    }
+    s_aim_settled = false;
+}
+#endif
+
 /* Exported functions --------------------------------------------------------*/
 /**
  * @brief  Yaw 初始化
@@ -73,6 +171,17 @@ void Yaw_Init(void)
 {
     Mech_Axis_Init(&s_yaw_axis, &s_yaw_cfg);
     s_jog_remainder = 0.0f;
+    s_aim = YAW_AIM_IDLE;
+    s_vision_trim_deg = 0.0f;
+    s_trim_epoch = 0U;
+#if DART_VISION_ENABLE
+    s_aim_tick = 0U;
+    s_aim_last_cnt = 0U;
+    s_aim_ok = 0U;
+    s_aim_settled = false;
+    s_aim_preset = 0;
+    s_trim_target = JUDGE_TARGET_UNKNOWN;
+#endif
 }
 
 /**
@@ -82,6 +191,10 @@ void Yaw_Init(void)
 void Yaw_Step(uint32_t now)
 {
     Mech_Axis_Step(&s_yaw_axis, now);
+#if DART_VISION_ENABLE
+    Yaw_Trim_Track_Target();
+    Yaw_Aim_Step(now);
+#endif
 }
 
 /**
@@ -210,19 +323,74 @@ bool Yaw_Is_Fire_Ready(void)
 }
 
 /**
- * @brief  视觉修正量(钩子)
- * @retval 修正角 deg；视觉未接入时为 0
- * @note   TODO: 仅使用新时间戳帧，误差稳定判定与限幅
+ * @brief  已锁定的视觉修正量
+ * @retval 修正角 deg；视觉未启用或未收敛过时为 0
  */
 float Yaw_Vision_Trim_Deg(void)
 {
-#if DART_VISION_ENABLE
-    float err_deg;
-    uint32_t stamp_ms;
+    return s_vision_trim_deg;
+}
 
-    if (Vision_Get_Yaw_Error(&err_deg, &stamp_ms)) {
-        return 0.0f;
+/**
+ * @brief  本发是否需要视觉精瞄
+ * @retval true 视觉已启用，且裁判选定目标在 VISION_TARGET_MASK 内
+ *         (无目标信息时按 VISION_UNKNOWN_TARGET_ON)
+ */
+bool Yaw_Aim_Wanted(void)
+{
+#if DART_VISION_ENABLE
+    judge_target_e target = Judge_Get_Target();
+
+    if (target == JUDGE_TARGET_UNKNOWN) {
+        return VISION_UNKNOWN_TARGET_ON != 0;
     }
+    return (VISION_TARGET_MASK & (1UL << (uint32_t)target)) != 0U;
+#else
+    return false;
 #endif
-    return 0.0f;
+}
+
+/**
+ * @brief  开始视觉精瞄(须先调用 Yaw_Request_Shot)
+ * @param  now 当前时刻 ms
+ * @retval false 视觉未启用
+ */
+bool Yaw_Aim_Start(uint32_t now)
+{
+#if DART_VISION_ENABLE
+    s_aim_preset = s_yaw_axis.target - YAW_DEG_TO_COUNT(s_vision_trim_deg);
+    s_aim_tick = now;
+    s_aim_ok = 0U;
+    s_aim_settled = false;
+    s_aim = YAW_AIM_RUN;
+    return true;
+#else
+    (void)now;
+    return false;
+#endif
+}
+
+/**
+ * @brief  取消精瞄(轴由调用方保持)
+ */
+void Yaw_Aim_Cancel(void)
+{
+    s_aim = YAW_AIM_IDLE;
+}
+
+/**
+ * @brief  精瞄状态
+ */
+yaw_aim_e Yaw_Aim_Get(void)
+{
+    return s_aim;
+}
+
+/**
+ * @brief  修正失效计数：裁判目标变化时 +1
+ * @note   单发流程在瞄准时记下，待发期间变化则重新瞄准
+ */
+uint32_t Yaw_Aim_Epoch(void)
+{
+    return s_trim_epoch;
 }

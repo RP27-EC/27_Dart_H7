@@ -23,6 +23,17 @@
 /* Includes ------------------------------------------------------------------*/
 #include "mech_axis.h"
 
+/* Exported types ------------------------------------------------------------*/
+/**
+ * @brief  视觉精瞄状态
+ */
+typedef enum {
+    YAW_AIM_IDLE = 0,    /* 未进行 */
+    YAW_AIM_RUN,         /* 进行中 */
+    YAW_AIM_DONE,        /* 已收敛，修正量已锁定 */
+    YAW_AIM_FAIL,        /* 超时/离线/轴故障 */
+} yaw_aim_e;
+
 /* Exported functions --------------------------------------------------------*/
 void Yaw_Init(void);
 void Yaw_Step(uint32_t now);
@@ -37,5 +48,10 @@ float Yaw_Get_Deg(void);
 bool Yaw_Is_Ready(void);
 bool Yaw_Is_Fire_Ready(void);
 float Yaw_Vision_Trim_Deg(void);
+bool Yaw_Aim_Wanted(void);
+bool Yaw_Aim_Start(uint32_t now);
+void Yaw_Aim_Cancel(void);
+yaw_aim_e Yaw_Aim_Get(void);
+uint32_t Yaw_Aim_Epoch(void);
 
 #endif /* __YAW_H */

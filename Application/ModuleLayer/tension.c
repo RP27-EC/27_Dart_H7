@@ -64,6 +64,7 @@ static mech_axis_t s_tension_axis;
 
 /* 力闭环运行量 */
 static bool     s_force_used;      /* 本发启用了力闭环 */
+static bool     s_force_fallback;  /* 本发力环失败已降级 */
 static uint8_t  s_force_shot;      /* 本发发序 */
 static int32_t  s_force_base;      /* 本发基准位置 count */
 static bool     s_small_valid;     /* F小 已记录 */
@@ -157,6 +158,7 @@ void Tension_Init(void)
     Force_Ctrl_Reset(&g_force_ctrl);
     memset(&g_force_rec, 0, sizeof(g_force_rec));
     s_force_used = false;
+    s_force_fallback = false;
     s_small_valid = false;
 }
 
@@ -194,6 +196,7 @@ bool Tension_Request_Shot(uint8_t shot_no, uint32_t now)
     }
     /* 每发从基准位重新开始，旧修正不继承 */
     Force_Ctrl_Cancel(&g_force_ctrl);
+    s_force_fallback = false;
     base = s_tension_shot_pos[shot_no - 1U] + s_tension_all_pos;
     if (!Mech_Axis_Request_Move(&s_tension_axis, base, 0.0f, now)) {
         s_force_used = false;
@@ -251,6 +254,24 @@ bool Tension_Force_Failed(void)
 }
 
 /**
+ * @brief  力环失败后降级为位置模式：回到本发基准位，本发不再追力
+ * @param  now 当前时刻 ms
+ * @retval false 本发未启用力环，或轴不接受运动请求
+ * @note   只在比赛降级(DART_DEGRADE_ENABLE)时由单发流程调用；
+ *         力环失败原因保留在 g_force_ctrl.err，逐发记录 mode=2。
+ */
+bool Tension_Force_Fallback(uint32_t now)
+{
+    if (!s_force_used) {
+        return false;
+    }
+    Force_Ctrl_Cancel(&g_force_ctrl);
+    s_force_used = false;
+    s_force_fallback = true;
+    return Mech_Axis_Request_Move(&s_tension_axis, s_force_base, 0.0f, now);
+}
+
+/**
  * @brief  取消力闭环(单发中止时调用)，轴由调用方保持
  */
 void Tension_Force_Cancel(void)
@@ -283,7 +304,7 @@ void Tension_Force_Freeze(uint32_t now)
     Loadcell_Get_Feedback(&lfb);
     memset(rec, 0, sizeof(*rec));
     rec->shot_no = s_force_shot;
-    rec->mode = s_force_used ? 1U : 0U;
+    rec->mode = s_force_used ? 1U : (s_force_fallback ? 2U : 0U);
     rec->state = (uint8_t)g_force_ctrl.state;
     rec->err = (uint8_t)g_force_ctrl.err;
     rec->small_valid = s_small_valid ? 1U : 0U;

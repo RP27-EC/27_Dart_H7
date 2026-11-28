@@ -51,8 +51,11 @@ static const mech_axis_cfg_t s_loader_cfg = {
 };
 
 /* 预设位置 count 与转速上限 rpm，下标为 loader_pos_e */
-static const int32_t s_loader_pos[] = { LOADER_POS_UP, LOADER_POS_MID, LOADER_POS_DOWN, LOADER_POS_CATCH };
-static const float   s_loader_speed[] = { LOADER_SPEED_FAST, LOADER_SPEED_FAST, LOADER_SPEED_SLOW, LOADER_SPEED_SLOW };
+/* 下标与 loader_pos_e 一一对应 */
+static const int32_t s_loader_pos[] = { LOADER_POS_UP, LOADER_POS_MID, LOADER_POS_DOWN, LOADER_POS_CATCH,
+                                        LOADER_POS_HOOK_PASS, LOADER_POS_HOOK_BACK };
+static const float   s_loader_speed[] = { LOADER_SPEED_FAST, LOADER_SPEED_FAST, LOADER_SPEED_SLOW, LOADER_SPEED_SLOW,
+                                          LOADER_SPEED_HOOK, LOADER_SPEED_HOOK };
 
 static mech_axis_t s_loader_axis;
 static bool     s_single_side;        /* 仅 R 离线，L 单独工作 */

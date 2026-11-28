@@ -995,6 +995,11 @@
               <FilePath>..\Application\ProtocolLayer\judge_frame.c</FilePath>
             </File>
             <File>
+              <FileName>vision_frame.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Application\ProtocolLayer\vision_frame.c</FilePath>
+            </File>
+            <File>
               <FileName>link24g_protocol.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Application\ProtocolLayer\link24g_protocol.c</FilePath>

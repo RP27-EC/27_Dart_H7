@@ -43,6 +43,7 @@ typedef enum {
     LOG_EVT_SHOT_ABORTED,     /* 流程中止，arg=步骤 */
     LOG_EVT_FAULT_SET,        /* 故障出现，arg=故障码 */
     LOG_EVT_FAULT_CLEAR,      /* 故障恢复，arg=故障码 */
+    LOG_EVT_DEGRADE,          /* 比赛降级，arg=降级位 */
     LOG_EVT_NUM,              /* 事件总数 */
 } log_event_e;
 

@@ -19,6 +19,7 @@
  * 修改日志：
  *  V1.0 2026-11-16 测力标定与力闭环配置
  *  V1.2 2026-11-17 增加累计测试次数与自动保存，布局版本 3，兼容载入 V2
+ *  V1.4 2026-11-28 看门狗超时短于擦扇区停顿时禁止写 Flash；比赛配置不自动保存计数
  ******************************************************************************
  */
 
@@ -218,6 +219,11 @@ void Dart_Param_Poll(bool save_allowed)
     if (g_dart_param.save_req != 0U) {
         g_dart_param.save_req = 0U;
 #if DART_PARAM_STORE_ENABLE
+#if !DART_FLASH_WRITE_SAFE
+        /* 擦扇区停顿长于看门狗超时，写了会复位 */
+        res = (uint8_t)DART_PARAM_RES_WDG_ON;
+        (void)save_allowed;
+#else
         if (!save_allowed) {
             res = (uint8_t)DART_PARAM_RES_DENIED;
         } else {
@@ -228,6 +234,7 @@ void Dart_Param_Poll(bool save_allowed)
                 g_dart_param.save_cnt++;
             }
         }
+#endif
 #else
         res = (uint8_t)DART_PARAM_RES_DISABLED;
 #endif
@@ -238,7 +245,8 @@ void Dart_Param_Poll(bool save_allowed)
         return;
     }
 
-#if DART_PARAM_STORE_ENABLE
+#if DART_PARAM_STORE_ENABLE && SHOT_TOTAL_AUTOSAVE_ENABLE && DART_FLASH_WRITE_SAFE
+    /* 比赛配置或看门狗超时短时不自动写 Flash */
     if (!Param_Auto_Save_Due(save_allowed, total, g_shot_total.saved, now, s_change_ms,
                              SHOT_TOTAL_SAVE_DELAY_MS, s_auto_failed, s_fail_ms,
                              SHOT_TOTAL_RETRY_MS)) {

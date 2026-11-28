@@ -47,6 +47,7 @@ typedef enum {
     DART_PARAM_RES_EMPTY,        /* 载入：扇区为空，用默认值 */
     DART_PARAM_RES_NO_VALID,     /* 载入：无本版本有效记录 */
     DART_PARAM_RES_OLD_OK,       /* 载入：V2 记录，计数从 0 起 */
+    DART_PARAM_RES_WDG_ON,       /* 看门狗超时短，禁止写 */
 } dart_param_res_e;
 
 /**

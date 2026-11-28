@@ -41,6 +41,17 @@ extern bool            g_force_failed;         /* 力闭环失败 */
 extern int             g_force_cancel_cnt;     /* 力环取消次数 */
 extern int             g_force_freeze_cnt;     /* 力环冻结次数 */
 extern int             g_force_small_cnt;      /* F小 记录次数 */
+extern bool            g_feeder_instant;       /* 供弹动作立即完成 */
+extern feeder_status_e g_feeder;               /* 供弹状态 */
+extern int             g_feeder_act_cnt[FEEDER_ACT_NUM]; /* 各动作请求次数 */
+extern int             g_force_fallback_cnt;   /* 力环降级次数 */
+extern int             g_yaw_req_cnt;          /* Yaw 每发请求次数 */
+extern bool            g_aim_wanted;           /* 本发需要视觉 */
+extern yaw_aim_e       g_aim_state;            /* 精瞄状态 */
+extern uint32_t        g_aim_epoch;            /* 修正 epoch */
+#define STEP_LOG_MAX   (64)
+extern shot_step_e     g_step_log[STEP_LOG_MAX]; /* 步骤切换序列 */
+extern int             g_step_log_n;           /* 序列长度 */
 
 void Fakes_Reset(void);
 

@@ -1,6 +1,6 @@
 # RP27_Dart_H7：2027 镖架电控（妙板 DM-MC02 / STM32H723VGT6）
 
-- 版本：固件版本宏 0.2.0 / Flash 参数布局 v2；文档对应 V1.0（2026-11-16，扩展板接入测力、裁判、TF 日志、Flash 参数），详见 [CHANGELOG](CHANGELOG.md)。
+- 版本：固件版本宏 0.2.0 / Flash 参数布局 v3；文档对应 V1.4（2026-11-28，新供弹勾镖流程、比赛降级、看门狗与 Flash 互斥、视觉接口预留），详见 [CHANGELOG](CHANGELOG.md)。
 - 来源：上层逻辑（Control / Module / Protocol / Device 的业务部分）原样来自 C 板工程 `code\C_BORAD\RP27_Dart` V0.7；底座是妙板模板 `code\RP27-Train_Template-DM-MC02`（模板本身没有改动）。C 板工程保留作对照；基地移动靶 `RP27_DartBase` 仍用 C 板。
 - 状态：**已静态回读，Keil 全量编译 0 Error，host_check 通过（只能说明逻辑符合预期）。尚未烧录，没有任何实机验证。** 所有标"待标定"的参数都必须人工确认后才能上机。
 
@@ -14,7 +14,7 @@
 | [首次上机调试教程](docs/首次上机调试教程.md) | **V1.0 首次上机主线**：接线检查、通信、方向零点、PID、测力标定、力闭环、Flash 保存、裁判与日志 | V1.0 新增，先读这篇 |
 | [上机调试流程](docs/上机调试流程.md) | 首次上电到稳定发射的分步流程 | 已改为妙板单灯灯语；接线、工具配置以本文为准 |
 | [遥控器手册](docs/遥控器手册.md) | 遥控映射、灯语、提示音、操作步骤 | 遥控映射不变；灯语已改为妙板单灯 |
-| [状态机说明](docs/状态机说明.md) | 模式、储能规则、单发与卸力状态表 | 适用（上层逻辑未改） |
+| [状态机说明](docs/状态机说明.md) | 模式、储能规则、单发（含第 2～4 发送镖勾镖）与卸力状态表、比赛降级、视觉精瞄 | V1.4 更新 |
 | [标定与测量](docs/标定与测量.md) | 待标定参数、零点、行程测量 | 适用 |
 | [镖架调参教程](docs/镖架调参教程.md) | **三轴调参主线**（axis-tuning 方法）：方向、找零、速度环、位置环、提速、到位判定、验收、写回；调参命令字和判读规则 | V1.3 新增，调轴先读这篇 |
 | [PID 调试指南](docs/PID调试指南.md) | 控制结构与 PID 原理、`g_dart_tune` 字段 | 适用；操作步骤以镖架调参教程为准 |
@@ -60,7 +60,7 @@ UV4 有告警时也返回退出码 1，以日志末尾的 `0 Error(s)` 为准。
 | GPIO 推挽 / 输入 | SCK PC10（23 脚）/ DOUT PC11（21 脚） | HX711 第 1 路 | V1.0 已实现，80 Hz 档，10 ms 轮询 |
 | GPIO 推挽 / 输入 | SCK PE14（13 脚）/ DOUT PB9（24 脚） | HX711 第 2 路 | 同上。PB9 与摄像头 DCMI 共用，不要插摄像头；板上是否有上拉未查到 |
 | Flash 扇区 7 | 0x080E0000，128 KB | 参数保存（测力标定、力闭环参数） | V1.0 已实现，256 字节一条记录，追加写，满了擦除 |
-| USB OTG_HS（内置 FS PHY） | PA11 / PA12，CDC | 小电脑 / 视觉 | 收数据接到 `Vision_Rx`（桩） |
+| USB OTG_HS（内置 FS PHY） | PA11 / PA12，CDC | 小电脑 / 视觉 | 帧格式 V0 预留（见下文“视觉接口”），`DART_VISION_ENABLE=0` 时不解析 |
 | IWDG1 | 预分频 4，重装 4095，约 512 ms | 看门狗 | 本阶段不启用，`DART_IWDG_ENABLE=0` |
 | PC15 | 5V_EN | 板载 5V 输出 | 上电即开 |
 | PC14 / PC13 | OUT1_EN / OUT2_EN | 两路 24V 输出 | **V1.0 起上电即开**（`DART_BOARD_OUT24V_ENABLE=1`），见下方警告 |
@@ -150,10 +150,13 @@ docs/            文档（工具配置已改为 H7）
 - [ ] **力闭环参数**：`dir_sign`、`kp_cnt_per_n`、每发目标力都没有标定，`FORCE_MODE_DEFAULT=0`，目标力全 0（未配置会拒绝启动）。
 - [ ] **舵机供电**：板载 5V 约 2 A 由多路共用，4 个舵机需要外接电源并与主控共地。
 - [ ] DBUS 极性、蜂鸣器音调、四个 GH/3 针口的线序：上板确认。
-- [ ] 看门狗：本阶段不实现，后续确认任务时序后再把 `DART_IWDG_ENABLE` 置 1。
-- [ ] 比赛前：`DART_TEST_MODE=0`（裁判许可生效，2.4G 编译期禁止）。
-- [ ] 发射计数只在 RAM，掉电清零；是否存 Flash 待定。
-- [ ] 视觉仍是桩。串口屏已接通变力/Yaw 调参与状态显示（只存 RAM，未实机联调），上膛/舵机/力控/保存页主控回“暂不支持”；协议与测试步骤见 `Screen\README.md`。
+- [ ] 看门狗：确认任务时序后再把 `DART_IWDG_ENABLE` 置 1。**现在的超时约 0.5 s，短于擦 Flash 扇区时的停顿（最长 2.2 s）**，所以开看门狗后固件会禁止一切 Flash 写入（手动保存返回 10）。如果比赛固件也要能存参数，需要在 CubeMX 把 IWDG1 分频改到 64（约 8 s），并同步 `DART_IWDG_TIMEOUT_MS`。
+- [ ] 比赛前按下文“比赛配置清单”切换。
+- [x] 累计测试次数已存 Flash（V1.2）；V1.4 起比赛配置不自动保存，只在测试配置下 SAFE 静置后自动存。
+- [ ] **供弹标定**：剪叉/限位脉宽、`FEEDER_DROP_OPEN_MS`（每次只放一枚）、勾镖位置 `LOADER_POS_HOOK_PASS/HOOK_BACK` 都是占位值，标定后把 `DART_FEEDER_CALIBRATED` 置 1。开局剪叉槽是否预装第 2 发由 `DART_FEED_SLOT_PRELOAD` 决定（当前按用户 2026-11-28 答复为 1）。
+- [ ] **视觉协议**：帧格式 V0 是电控侧预留，需与视觉组按同一版代码约定（单位、正方向、CRC 位置）后再启用 `DART_VISION_ENABLE`。
+- [ ] 比赛 AUTO 模式（裁判开闸后自动释放）未实现；现在的四发是“连续上膛 + 每发人工释放”。
+- [ ] 视觉精瞄已预留（V1.4）。串口屏已接通变力/Yaw 调参与状态显示（只存 RAM，未实机联调），上膛/舵机/力控/保存页主控回“暂不支持”；协议与测试步骤见 `Screen\README.md`。
 - [ ] D-Cache 保持关闭；以后打开时，DMA 缓冲区要放进 MPU 非缓存区或做 Cache 维护。
 - [ ] 用 CubeMX 按第 3 节同步 ioc 并比对。
 - [ ] C 板工程第 3 节中的机械、四发等待办仍然有效，见 `code\C_BORAD\RP27_Dart\Readme.md`。
@@ -175,6 +178,29 @@ docs/            文档（工具配置已改为 H7）
 
 协议、命令、调试变量 `g_link24g_ctrl` / `g_link24g_base` 与 C 板版完全相同，见 `code\C_BORAD\RP27_Dart\Readme.md` 的同名章节。妙板上的区别只有接线：V1.0 起改到 UART8，DL20 TXD 接 PE0（UART8_RX，扩展 IO 15 脚），RXD 接 PE1（UART8_TX，17 脚），115200。`DL20_LinkTest_H7` 仍用 UART7。链路可以先用 `code\damiao_board\DL20_LinkTest_H7` 单独测通。
 
+## 比赛配置清单（`dart_config.h`）
+
+| 宏 | 测试 | 比赛 | 说明 |
+|---|---|---|---|
+| `DART_TEST_MODE` | 1 | **0** | 0 时裁判许可生效、测试旁路关闭；舵机调试接管 `g_servo_debug` 和调参接口 `g_dart_tune` 随之关闭 |
+| `DART_LINK24G_ENABLE` | 1 | **0** | 2.4G 只用于测试；`TEST_MODE=0` 时不关会编译报错 |
+| `DART_DEGRADE_ENABLE` | 0（自动） | 1（自动） | 跟随 `TEST_MODE`：比赛时测力或视觉失败就降级继续发，见状态机说明 3.1 |
+| `SHOT_TOTAL_AUTOSAVE_ENABLE` | 1（自动） | 0（自动） | 比赛时不自动写 Flash，避免 SAFE 间隙擦扇区停顿 |
+| `DART_IWDG_ENABLE` | 0 | 视验证结果 | 开启后若超时短于擦扇区停顿，会禁止一切 Flash 写入 |
+| `DART_FEEDER_CALIBRATED` | 标定后 1 | 1 | 为 0 时只能打第 1 发 |
+| `DART_VISION_ENABLE` | 0 | 协议约定并联调后再开 | — |
+
+## 视觉接口（预留，V0）
+
+USB CDC，全部小端。帧格式定义在 `Application/ProtocolLayer/vision_frame.h`，参考 2026 年的格式。2026 年源码中结构体把 CRC8 放在第 1 字节，校验代码却按第 2 字节算，两者不一致；V0 统一按第 2 字节。**与视觉组约定之前不要启用。**
+
+| 方向 | 长度 | 内容 |
+|---|---|---|
+| 视觉 → 主控 | 10 B | 0 SOF 0xA5、1 seq、2 CRC8（字节 0～1）、3～6 `yaw_err_deg`（float，deg，正号 = Yaw 逻辑正向）、7 目标状态（0 丢失 / 1 找到）、8～9 CRC16（字节 0～7） |
+| 主控 → 视觉 | 16 B，20 ms 一帧 | 0 SOF、1 seq、2 CRC8、3 模式、4 单发步骤、5 下一发、6 闸门（judge_gate_e）、7 目标（judge_target_e）、8 精瞄状态、9 保留、10～13 当前 Yaw deg、14～15 CRC16 |
+
+调试变量 `g_vision`：在线、最近偏差、有效帧计数、CRC 错误、回传成功/忙次数。精瞄逻辑见 [状态机说明](docs/状态机说明.md) 3.2。
+
 ## Git
 
-本目录未初始化 Git 仓库。C 板工程的远程仓库是 https://github.com/RP27-EC/27_Dart.git ，妙板工程是否并入同一仓库（分支或子目录）待定。
+本目录是 Git 仓库，远程为 https://github.com/RP27-EC/27_Dart_H7 （私有）。

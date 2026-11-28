@@ -2,6 +2,45 @@
 
 标定、调参的结果也记在这里：写明日期、镖架编号或版本、测量人、对应的机构状态。
 
+- 2026-11-28 V1.4（按"目前还没做的事情"笔记与用户 2026-11-28 答复）：
+  - 新供弹流程：
+    - 第 1 发不变；第 2～4 发在 LOAD_PREP 之后新增 FEED_LOWER（剪叉降下送镖）→ HOOK_PASS（上膛越过镖）→ HOOK_BACK（回勾，镖挂上滑块）→ FEED_RAISE（剪叉升起），再接原来的下拉。
+    - 进入 LOAD_MID 时如果储弹处还有镖，并行放行一枚进剪叉槽，放行保持后立即挡回；每发最多放行一次，用 `drop_shot` 记录。
+    - 开局剪叉槽预装第 2 发（`DART_FEED_SLOT_PRELOAD=1`），所以第 2、3 发放行，第 4 发不放行。
+    - 删除旧的 FEED_EARLY / FEED 步骤和 `DART_FEED_BEFORE_LOAD`。
+    - 步骤编号随之改变，见状态机说明第 3 节；串口屏步骤名同步。
+  - `feeder` V0.2：改为三个独立动作（降、升、放行一枚），取代步骤表。
+    - 中止时剪叉保持当前位置；如果在放行中被中止，下一周期挡回限位。
+    - 新增宏 `FEEDER_LIFT_MOVE_MS`、`FEEDER_DROP_OPEN_MS`、`FEEDER_DROP_CLOSE_MS`，删除 `FEEDER_STEP_HOLD_MS`。
+    - 手动模式 S2 中位拨轮上拨，依次执行"降 → 升 → 放行"。
+  - 上膛新增勾镖位置 `LOADER_POS_HOOK_PASS/HOOK_BACK` 和限速 `LOADER_SPEED_HOOK`。位置占位为 UP，即上膛不动。
+  - 中止与恢复：
+    - 勾镖段或放行被中止后，S2 上位恢复会被拒（FEED_BROKEN）。
+    - S2 下位确认后恢复：勾镖段从剪叉升起继续；放行中止的从原步骤继续，本发不再放行。
+    - 启动检查增加"供弹被中止未处理"；未标定时，需要放行的发序同样拒绝（FEED_UNCAL）。
+  - 比赛降级 `DART_DEGRADE_ENABLE`，默认随 `TEST_MODE=0` 开启：
+    - 力环失败时，`Tension_Force_Fallback` 改用该发位置表，逐发记录 `mode=2`；ARMED 期间力环失败则回 AIM_TENSION。
+    - 视觉精瞄失败时改用预设角。
+    - 降级记 `degrade_mask` 和日志 `DEGRADE`；关闭降级时报故障并中止。
+    - 新增故障 bit11 `FAULT_VISION_AIM`（锁存）。
+  - 视觉预留（`DART_VISION_ENABLE=0`）：
+    - 新增纯逻辑 `vision_frame.c/.h`：帧格式 V0，按 2026 年的格式，修正 CRC8 位置不一致；加入 `.uvprojx`。
+    - `vision_protocol` 实现环形缓冲、解析、在线判断、20 ms 状态回传，调试变量 `g_vision`。
+    - Yaw 新增精瞄：先到预设角，按新帧修正（单帧和累计都限幅），连续收敛后锁定修正量，超时判失败。裁判目标变化时修正清零；处于 ARMED 时重新瞄准。
+  - Flash：
+    - 看门狗开启且超时（`DART_IWDG_TIMEOUT_MS=512`）短于擦扇区停顿（2.2 s）时，禁止一切 Flash 写入，手动保存返回 10（`DART_PARAM_RES_WDG_ON`）。
+    - 比赛配置不自动保存累计次数（`SHOT_TOTAL_AUTOSAVE_ENABLE = DART_TEST_MODE`）。
+  - CAN 分路按用户决定保持现状：CAN1 挂上膛 L/R 和变力，CAN2 挂 Yaw。按每毫秒 4 帧估算，CAN1 负载约 50%（推算，未测）。
+  - MemRW3：四份配置按新 AXF 重定位；`g_dart_param.last_result` 注释补充结果码 10。
+  - host_check：
+    - `check_fsm`：常规版 90 项，降级版 93 项。新增 `overlay/` 覆盖层，把供弹视为已标定。
+    - 新增 `check_feeder`（22 项）和 `check_vision`（7 项）。
+    - 其余检查全部通过。
+  - 状态：
+    - Keil 正式配置编译 0 Error 0 Warning（Code=84848 RO=3228 RW=5484 ZI=36828）。
+    - 临时打开视觉和降级开关后编译也是 0 Error 0 Warning，已恢复原配置。
+    - **未烧录，没有实机验证**。勾镖位置、供弹脉宽和时间、视觉帧格式都是占位或预留。
+
 - 2026-11-28 V1.3 补充（精简调参配置）：
   - `MemRW3_调参_Yaw/变力/上膛.json` 只保留调参要写和要看的变量，四组：观察、运动统计、命令、参数（56/57/59 个变量，5/5/7 条曲线）
   - 删除 `MemRW3_调参_全.json` 及其 spec；临时要看的变量在 MemRW3 变量树里手动添加

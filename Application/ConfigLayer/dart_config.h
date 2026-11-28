@@ -27,6 +27,8 @@
  *                  RP_Log USART10->UART7；进主控的 RX 全部用耐 5V 引脚
  *  V1.2 2026-11-17 累计测试次数：按释放计，回到 SAFE 后自动存 Flash，
  *                  参数布局版本 2->3(兼容载入 V2 记录)
+ *  V1.4 2026-11-28 新供弹流程(剪叉送镖、上膛勾镖、储弹放行)；比赛降级；
+ *                  看门狗与 Flash 写入互斥；视觉协议与 Yaw 精瞄预留
  ******************************************************************************
  */
 #ifndef __DART_CONFIG_H
@@ -68,17 +70,31 @@
 #define DART_FOOLPROOF_DUAL_INPUT    (1U)   /* 双控件：拨轮+右摇杆 */
 #define DART_FOOLPROOF_MODE          DART_FOOLPROOF_TWO_STEP
 
-#define DART_FEED_BEFORE_LOAD        (0)    /* 1:下拉前落镖 0:锁止后落镖 */
-
-#define DART_FEEDER_CALIBRATED       (0)    /* 1:供弹步骤表已人工标定 */
+/* 供弹：开局第 1 发在滑块上；第 2~4 发由剪叉送镖、上膛勾镖 */
+#define DART_FEED_SLOT_PRELOAD       (1)    /* 1:开局剪叉槽预装第2发 */
+#define DART_FEEDER_CALIBRATED       (0)    /* 1:供弹脉宽与勾镖位已标定 */
 #define DART_TEST_MODE               (1)    /* 1:测试，裁判许可旁路 */
+
+/* 比赛降级：测力/力闭环失败改用该发位置表，视觉失败改用预设角，继续发；
+ * 电机离线、轴故障、未找零仍禁止发射。默认随正式配置开启，测试配置
+ * 下保持"失败即中止"以便暴露问题。 */
+#ifndef DART_DEGRADE_ENABLE
+#define DART_DEGRADE_ENABLE          (DART_TEST_MODE == 0) /* 1:失败降级继续发 */
+#endif
+
 #define DART_IWDG_ENABLE             (0)    /* 看门狗，人工验证后再开 */
+/* NOTE: 擦 Flash 扇区时 CPU 停顿(典型 1.1 s，最大 2.2 s)，看门狗超时短于此
+ * 时写 Flash 会复位，所以此时禁止一切 Flash 写入(手动保存返回 10)。 */
+#define DART_IWDG_TIMEOUT_MS         (512U) /* LSI 32k/4 分频×4096，同 CubeMX */
+#define DART_FLASH_STALL_MAX_MS      (2200U)/* 擦扇区最长停顿 ms */
+#define DART_FLASH_WRITE_SAFE        ((DART_IWDG_ENABLE == 0) || \
+                                      (DART_IWDG_TIMEOUT_MS > (DART_FLASH_STALL_MAX_MS + 500U)))
 #define DART_AUTO_ZERO_ENABLE        (1)    /* 1:首次离开安全位自动找零 */
 #define DART_BUZZER_ENABLE           (1)    /* 1:板载蜂鸣器提示音 */
 
-/* 模块开关：视觉仍为桩，置 1 前必须先实现 */
+/* 模块开关：视觉帧格式与视觉组约定前保持 0 */
 #define DART_JUDGE_ENABLE            (1)    /* 裁判解析 USART1 */
-#define DART_VISION_ENABLE           (0)    /* 小电脑 USB CDC，桩 */
+#define DART_VISION_ENABLE           (0)    /* 小电脑 USB CDC，协议待约定 */
 #define DART_SCREEN_ENABLE           (1)    /* 串口屏 USART10 */
 #define DART_LINK24G_ENABLE          (1)    /* 2.4G 占 UART8，仅测试 */
 #define DART_LOADCELL_ENABLE         (1)    /* 双路 HX711 测力 */
@@ -90,6 +106,8 @@
  * 未保存的测力/力闭环参数一起写进去。 */
 #define SHOT_TOTAL_SAVE_DELAY_MS     (3000U)   /* 计数变化后静置再存 ms */
 #define SHOT_TOTAL_RETRY_MS          (30000U)  /* 自动保存失败后重试 ms */
+/* NOTE: 比赛配置不自动写 Flash，避免赛中 SAFE 间隙擦扇区停顿 */
+#define SHOT_TOTAL_AUTOSAVE_ENABLE   (DART_TEST_MODE) /* 1:自动保存计数 */
 
 /* 测力 HX711 x2：A 通道增益 128，CommunityTask 10ms 查询 ----------------*/
 #define LOADCELL_TIMEOUT_MS          (200U)    /* 无新样本判离线 ms */
@@ -134,6 +152,20 @@
 #define LINK24G_TX_TIMEOUT_MS        (5U)   /* 单帧阻塞发送超时 ms */
 #define LINK24G_PING_PERIOD_MS       (200U) /* 空闲心跳周期 ms */
 
+/* 视觉(USB CDC)：帧格式见 vision_frame.h，V0 为预留，须与视觉组同版约定 ----
+ * 精瞄：Yaw 先到预设角，再按每个新帧的误差修正，连续收敛后锁定修正量；
+ * 修正量对后续各发有效，裁判选定目标变化时清零。 */
+#define VISION_OFFLINE_MS            (200U)    /* 无有效帧判离线 ms，待定 */
+#define VISION_TX_PERIOD_MS          (20U)     /* 状态回传周期 ms */
+#define VISION_TARGET_MASK           (1UL << 3)/* 用视觉的目标，bit=judge_target_e */
+#define VISION_UNKNOWN_TARGET_ON     (0)       /* 1:无裁判目标信息仍用视觉 */
+#define YAW_VISION_GAIN              (0.5f)    /* 每帧修正=误差×增益，待调 */
+#define YAW_VISION_TOL_DEG           (0.25f)   /* 收敛带 deg，26 值单位待核 */
+#define YAW_VISION_OK_FRAMES         (10U)     /* 连续收敛帧数，26 值 */
+#define YAW_VISION_TIMEOUT_MS        (2000U)   /* 精瞄超时 ms，26 值 */
+#define YAW_VISION_STEP_MAX_DEG      (0.5f)    /* 单帧修正上限 deg，占位 */
+#define YAW_VISION_TRIM_MAX_DEG      (3.0f)    /* 累计修正上限 deg，占位 */
+
 /* 通用 ----------------------------------------------------------------------*/
 #define DART_SHOT_MAX                (4U)   /* 每局最多装 4 镖 */
 #define DART_CTRL_PERIOD_MS          (1U)   /* 控制任务周期 */
@@ -166,15 +198,18 @@
 #define TRIGGER_PULSE_RELEASE        (880U)   /* 26 值：释放 */
 #define TRIGGER_SETTLE_MS            (300U)   /* 舵机动作等待 */
 
-/* 供弹舵机，待选型与标定(DS3225/DG995 候选)，尚未采购。
- * NOTE: 动作顺序为限位放行、镖靠重力落到剪叉、限位挡住、剪叉放下、剪叉回接镖位。 */
-#define FEEDER_LIFT_A_PULSE_HOME     (1500U)  /* 剪叉A 接镖位(初始) */
-#define FEEDER_LIFT_A_PULSE_DOWN     (1500U)  /* 剪叉A 放镖位 */
-#define FEEDER_LIFT_B_PULSE_HOME     (1500U)  /* 剪叉B 接镖位(初始) */
-#define FEEDER_LIFT_B_PULSE_DOWN     (1500U)  /* 剪叉B 放镖位 */
+/* 供弹三舵机(剪叉 A/B + 储弹限位)，脉宽与时间均为占位，待标定。
+ * NOTE: 第 2~4 发：剪叉降下送镖 -> 上膛越过镖 -> 回勾 -> 剪叉升起 -> 下拉；
+ * 剪叉升起后限位放行一枚落入剪叉槽，随即挡回，防止下一枚跟着落下。 */
+#define FEEDER_LIFT_A_PULSE_HOME     (1500U)  /* 剪叉A 升起(接镖位，初始) */
+#define FEEDER_LIFT_A_PULSE_DOWN     (1500U)  /* 剪叉A 降下(送镖到导轨) */
+#define FEEDER_LIFT_B_PULSE_HOME     (1500U)  /* 剪叉B 升起(接镖位，初始) */
+#define FEEDER_LIFT_B_PULSE_DOWN     (1500U)  /* 剪叉B 降下(送镖到导轨) */
 #define FEEDER_STOP_PULSE_LOCK       (1500U)  /* 限位 挡住 */
 #define FEEDER_STOP_PULSE_OPEN       (1500U)  /* 限位 放行 */
-#define FEEDER_STEP_HOLD_MS          (600U)   /* 每步保持时间 */
+#define FEEDER_LIFT_MOVE_MS          (600U)   /* 剪叉升降等待 ms，待实测 */
+#define FEEDER_DROP_OPEN_MS          (200U)   /* 限位放行保持 ms，占位 */
+#define FEEDER_DROP_CLOSE_MS         (300U)   /* 限位挡回等待 ms，占位 */
 
 /* 上膛双 3508(CAN1 0x201/0x202) -------------------------------------------*/
 #define LOADER_DIR_SIGN              (1)       /* 逻辑正向 ±1，待标定 */
@@ -190,6 +225,10 @@
 #define LOADER_POS_MID               (1300000) /* 快速段终点(接触点前) count，待实测 */
 #define LOADER_POS_DOWN              (1340000) /* 下拉锁止位 count，待实测 */
 #define LOADER_POS_CATCH             (LOADER_POS_DOWN) /* 卸力接住位 count，待实测 */
+/* 勾镖：越过剪叉送下的镖再回勾；占位=UP(不动)，实测后填写 */
+#define LOADER_POS_HOOK_PASS         (LOADER_POS_UP)   /* 越过镖位 count，待实测 */
+#define LOADER_POS_HOOK_BACK         (LOADER_POS_UP)   /* 回勾位 count，待实测 */
+#define LOADER_SPEED_HOOK            (LOADER_SPEED_SLOW) /* 勾镖段限速 rpm */
 #define LOADER_POS_MIN               (0)       /* 软限位下限 */
 #define LOADER_POS_MAX               (1360000) /* 软限位上限，待标定 */
 #define LOADER_SPEED_FAST            (7500.0f) /* 空程转速 rpm */

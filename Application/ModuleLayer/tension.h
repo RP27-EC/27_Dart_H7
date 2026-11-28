@@ -43,7 +43,7 @@ typedef struct {
  */
 typedef struct {
     uint8_t  shot_no;        /* 发序 1~4 */
-    uint8_t  mode;           /* 本发模式 */
+    uint8_t  mode;           /* 0位置 1力环 2力环失败降级 */
     uint8_t  state;          /* 释放时力环状态 force_state_e */
     uint8_t  err;            /* 力环原因 force_err_e */
     uint8_t  small_valid;    /* 1:F小 有效 */
@@ -75,6 +75,7 @@ bool Tension_Is_Ready(void);
 bool Tension_Is_Fire_Ready(void);
 int32_t Tension_Force_Trim(void);
 bool Tension_Force_Failed(void);
+bool Tension_Force_Fallback(uint32_t now);
 void Tension_Force_Cancel(void);
 void Tension_Force_Freeze(uint32_t now);
 void Tension_Force_Note_Small(void);

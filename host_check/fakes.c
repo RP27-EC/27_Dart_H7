@@ -32,6 +32,15 @@ bool           g_force_failed = false;          /* 力闭环失败 */
 int            g_force_cancel_cnt = 0;
 int            g_force_freeze_cnt = 0;
 int            g_force_small_cnt = 0;
+bool           g_feeder_instant = true;         /* 供弹动作立即完成 */
+int            g_feeder_act_cnt[FEEDER_ACT_NUM]; /* 各供弹动作请求次数 */
+int            g_force_fallback_cnt = 0;        /* 力环降级次数 */
+int            g_yaw_req_cnt = 0;               /* Yaw 每发请求次数 */
+bool           g_aim_wanted = false;            /* 本发需要视觉 */
+yaw_aim_e      g_aim_state = YAW_AIM_IDLE;      /* 精瞄状态 */
+uint32_t       g_aim_epoch = 0U;                /* 修正 epoch */
+shot_step_e    g_step_log[STEP_LOG_MAX];        /* 步骤切换序列 */
+int            g_step_log_n = 0;                /* 序列长度 */
 
 /* 调参接口截断参数时要读配置限幅与找零方向 */
 static const mech_axis_cfg_t s_fake_loader_cfg = { .out_max = 16000.0f, .speed_max = 7500.0f, .zero_speed = -1000.0f };
@@ -74,6 +83,14 @@ void Fakes_Reset(void)
     g_force_cancel_cnt = 0;
     g_force_freeze_cnt = 0;
     g_force_small_cnt = 0;
+    g_feeder_instant = true;
+    memset(g_feeder_act_cnt, 0, sizeof(g_feeder_act_cnt));
+    g_force_fallback_cnt = 0;
+    g_yaw_req_cnt = 0;
+    g_aim_wanted = false;
+    g_aim_state = YAW_AIM_IDLE;
+    g_aim_epoch = 0U;
+    g_step_log_n = 0;
 }
 
 /* ---------- 遥控 ---------- */
@@ -135,8 +152,10 @@ bool Mech_Axis_Request_Move(mech_axis_t *axis, int32_t target, float speed_limit
 mech_axis_t *Loader_Axis(void) { return &g_loader_axis; }
 bool Loader_Request_Pos(loader_pos_e pos, uint32_t now)
 {
-    static const int32_t pos_tab[] = { LOADER_POS_UP, LOADER_POS_MID, LOADER_POS_DOWN, LOADER_POS_CATCH };
-    static const float spd_tab[] = { LOADER_SPEED_FAST, LOADER_SPEED_FAST, LOADER_SPEED_SLOW, LOADER_SPEED_SLOW };
+    static const int32_t pos_tab[] = { LOADER_POS_UP, LOADER_POS_MID, LOADER_POS_DOWN, LOADER_POS_CATCH,
+                                       LOADER_POS_HOOK_PASS, LOADER_POS_HOOK_BACK };
+    static const float spd_tab[] = { LOADER_SPEED_FAST, LOADER_SPEED_FAST, LOADER_SPEED_SLOW, LOADER_SPEED_SLOW,
+                                     LOADER_SPEED_HOOK, LOADER_SPEED_HOOK };
     if (!Mech_Axis_Request_Move(&g_loader_axis, pos_tab[pos], spd_tab[pos], now)) return false;
     g_loader_target = (int)pos;   /* 按预设编号记录，CATCH 与 DOWN 数值相同也能区分 */
     return true;
@@ -161,10 +180,16 @@ bool Tension_Request_Shot(uint8_t shot_no, uint32_t now) { (void)shot_no; (void)
 bool Tension_Is_Ready(void) { return g_auto_arrive && !g_force_failed; }
 bool Tension_Force_Failed(void) { return g_force_failed; }
 void Tension_Force_Cancel(void) { g_force_cancel_cnt++; }
+bool Tension_Force_Fallback(uint32_t now) { (void)now; g_force_fallback_cnt++; g_force_failed = false; return true; }
 void Tension_Force_Freeze(uint32_t now) { (void)now; g_force_freeze_cnt++; }
 void Tension_Force_Note_Small(void) { g_force_small_cnt++; }
 mech_axis_t *Yaw_Axis(void) { return &g_yaw_axis; }
-bool Yaw_Request_Shot(uint8_t shot_no, uint32_t now) { (void)shot_no; (void)now; return g_yaw_axis.zeroed; }
+bool Yaw_Request_Shot(uint8_t shot_no, uint32_t now) { (void)shot_no; (void)now; g_yaw_req_cnt++; return g_yaw_axis.zeroed; }
+bool Yaw_Aim_Wanted(void) { return g_aim_wanted; }
+bool Yaw_Aim_Start(uint32_t now) { (void)now; g_aim_state = YAW_AIM_RUN; return true; }
+void Yaw_Aim_Cancel(void) { g_aim_state = YAW_AIM_IDLE; }
+yaw_aim_e Yaw_Aim_Get(void) { return g_aim_state; }
+uint32_t Yaw_Aim_Epoch(void) { return g_aim_epoch; }
 bool Yaw_Is_Ready(void) { return g_auto_arrive; }
 void Yaw_Jog_Deg(float delta_deg) { (void)delta_deg; }
 
@@ -186,9 +211,27 @@ void Trigger_Request_Release(uint32_t now)
 
 /* ---------- 供弹 ---------- */
 void Feeder_Ack(void) { if ((g_feeder == FEEDER_DONE) || (g_feeder == FEEDER_ABORTED)) g_feeder = FEEDER_IDLE; }
-bool Feeder_Request_Shot(uint8_t shot_no, uint32_t now) { (void)shot_no; (void)now; g_feeder = FEEDER_DONE; return true; }
-bool Feeder_Shot_Needs_Feed(uint8_t shot_no) { return shot_no > 1U; }
-bool Feeder_Request_Home(uint32_t now) { (void)now; return true; }
+bool Feeder_Request(feeder_act_e act, uint32_t now)
+{
+    (void)now;
+    if ((act >= FEEDER_ACT_NUM) || (g_feeder != FEEDER_IDLE)) return false;
+    g_feeder_act_cnt[act]++;
+    g_feeder = g_feeder_instant ? FEEDER_DONE : FEEDER_RUNNING;
+    return true;
+}
+/* 与 feeder.c 相同的发序规则 */
+bool Feeder_Shot_Needs_Feed(uint8_t shot_no) { return (shot_no >= 2U) && (shot_no <= DART_SHOT_MAX); }
+bool Feeder_Shot_Needs_Drop(uint8_t shot_no)
+{
+    return (shot_no >= (uint8_t)(1U + DART_FEED_SLOT_PRELOAD)) && (shot_no < DART_SHOT_MAX);
+}
+bool Feeder_Request_Home(uint32_t now)
+{
+    (void)now;
+    if (g_feeder == FEEDER_RUNNING) return false;
+    g_feeder = FEEDER_IDLE;
+    return true;
+}
 void Feeder_Abort(void) { if (g_feeder == FEEDER_RUNNING) g_feeder = FEEDER_ABORTED; }
 feeder_status_e Feeder_Get_Status(void) { return g_feeder; }
 
@@ -203,7 +246,14 @@ fire_gate_result_t Fire_Gate_Check(bool mode_ok, bool confirm_ok)
     r.deny_mask = r.allow ? 0U : 1U;
     return r;
 }
-bool Log_Event(log_event_e code, int32_t arg) { (void)code; (void)arg; return false; }
+bool Log_Event(log_event_e code, int32_t arg)
+{
+    /* 记录步骤切换序列，供流程顺序检查 */
+    if ((code == LOG_EVT_SHOT_STEP) && (g_step_log_n < STEP_LOG_MAX)) {
+        g_step_log[g_step_log_n++] = (shot_step_e)arg;
+    }
+    return false;
+}
 
 /* ---------- 2.4G ---------- */
 void Link24g_Notify_Shot(uint8_t shot_no) { g_link_sync_cnt++; g_link_sync_shot = shot_no; }

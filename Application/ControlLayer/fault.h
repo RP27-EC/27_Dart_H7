@@ -37,13 +37,15 @@ typedef enum {
     FAULT_SHOT_TIMEOUT,          /* 单发非运动步骤超时，锁存 */
     FAULT_SHOT_REQUEST_REJECT,   /* 单发内部请求被拒，锁存 */
     FAULT_FORCE_LOOP,            /* 力闭环失败，锁存 */
+    FAULT_VISION_AIM,            /* 视觉精瞄失败，锁存 */
     FAULT_NUM,                   /* 故障总数(≤32) */
 } fault_code_e;
 
 /* 锁存类故障掩码：只能经 SAFE 确认清除 */
 #define FAULT_LATCHED_MASK  ((1UL << FAULT_LOADER_AXIS) | (1UL << FAULT_TENSION_AXIS) | \
                              (1UL << FAULT_YAW_AXIS) | (1UL << FAULT_SHOT_TIMEOUT) |    \
-                             (1UL << FAULT_SHOT_REQUEST_REJECT) | (1UL << FAULT_FORCE_LOOP))
+                             (1UL << FAULT_SHOT_REQUEST_REJECT) | (1UL << FAULT_FORCE_LOOP) | \
+                             (1UL << FAULT_VISION_AIM))
 
 /* Exported functions --------------------------------------------------------*/
 void Fault_Init(void);

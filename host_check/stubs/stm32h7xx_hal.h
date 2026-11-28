@@ -3,4 +3,5 @@
 #define __STM32H7xx_HAL_STUB_H
 #include <stdint.h>
 #include <stddef.h>
+typedef struct TIM_TypeDef_s TIM_TypeDef;   /* drv_pwm.h 只用指针 */
 #endif

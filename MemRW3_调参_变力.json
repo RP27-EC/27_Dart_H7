@@ -70,13 +70,13 @@
     },
     {
       "name": "s_rx[2].temperature",
-      "address": 604015412,
+      "address": 604015416,
       "ext_type": "I8",
       "size": 1
     },
     {
       "name": "s_fsm.mode",
-      "address": 604014712,
+      "address": 604014720,
       "ext_type": "U8",
       "size": 1
     },
@@ -634,7 +634,7 @@
                 "label": "s_rx",
                 "comment": "",
                 "source_name": "s_rx",
-                "source_address": 604015284,
+                "source_address": 604015288,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -642,7 +642,7 @@
                     "label": "[2]",
                     "comment": "",
                     "source_name": "s_rx[2]",
-                    "source_address": 604015372,
+                    "source_address": 604015376,
                     "expanded": true,
                     "variable": null,
                     "children": [
@@ -650,11 +650,11 @@
                         "label": "temperature",
                         "comment": "电机温度 ℃",
                         "source_name": "s_rx[2].temperature",
-                        "source_address": 604015412,
+                        "source_address": 604015416,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_rx[2].temperature",
-                          "variable_address": 604015412,
+                          "variable_address": 604015416,
                           "variable_type": "I8",
                           "variable_size": 1,
                           "enabled": true,
@@ -670,7 +670,7 @@
                 "label": "s_fsm",
                 "comment": "",
                 "source_name": "s_fsm",
-                "source_address": 604014712,
+                "source_address": 604014720,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -678,11 +678,11 @@
                     "label": "mode",
                     "comment": "0安全 1手动 2半自动；调参须为 1",
                     "source_name": "s_fsm.mode",
-                    "source_address": 604014712,
+                    "source_address": 604014720,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_fsm.mode",
-                      "variable_address": 604014712,
+                      "variable_address": 604014720,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,

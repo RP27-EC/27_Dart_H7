@@ -32,6 +32,8 @@ typedef enum {
     LOADER_AT_MID,      /* 中间位，快速段终点 */
     LOADER_AT_DOWN,     /* 下拉锁止位 */
     LOADER_AT_CATCH,    /* 卸力接住位 */
+    LOADER_AT_HOOK_PASS,/* 勾镖：越过镖位 */
+    LOADER_AT_HOOK_BACK,/* 勾镖：回勾位 */
 } loader_pos_e;
 
 /* Exported functions --------------------------------------------------------*/

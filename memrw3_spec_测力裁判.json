@@ -97,9 +97,9 @@
       "label": "06 参数保存与日志",
       "items": [
         {"name": "g_dart_param.save_req", "comment": "写 1 保存；只在 SAFE（S1 下）时执行"},
-        {"name": "g_dart_param.last_result", "comment": "1 成功 2 非 SAFE 拒绝 3 擦除失败 4 写失败 5 校验失败"},
+        {"name": "g_dart_param.last_result", "comment": "1 成功 2 非 SAFE 拒绝 3 擦除失败 4 写失败 5 校验失败 10 看门狗开启禁止写"},
         {"name": "g_dart_param.load_result", "comment": "上电载入：1 已载入 7 空扇区用默认 8 无本版本记录 9 载入旧版(V2)记录"},
-        {"name": "g_shot_total.total", "comment": "累计释放次数（屏封面 xxx/7000），可直接写初值"},
+        {"name": "g_shot_total.total", "comment": "累计释放次数（屏封面 xxx/7000），可直接写初值；比赛配置不自动存"},
         {"name": "g_shot_total.saved", "comment": "Flash 中的值；SAFE 静置 3 s 自动存，存完应等于 total"},
         {"name": "g_shot_total.last_result", "comment": "最近自动保存：1 成功 3 擦除失败 4 写失败 5 校验失败"},
         {"name": "g_log_stat.queued", "comment": "已入队日志条数"},

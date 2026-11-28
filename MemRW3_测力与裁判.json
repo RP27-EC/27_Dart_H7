@@ -1886,7 +1886,7 @@
                   },
                   {
                     "label": "last_result",
-                    "comment": "1 成功 2 非 SAFE 拒绝 3 擦除失败 4 写失败 5 校验失败",
+                    "comment": "1 成功 2 非 SAFE 拒绝 3 擦除失败 4 写失败 5 校验失败 10 看门狗开启禁止写",
                     "source_name": "g_dart_param.last_result",
                     "source_address": 604014786,
                     "expanded": true,
@@ -1928,7 +1928,7 @@
                 "children": [
                   {
                     "label": "total",
-                    "comment": "累计释放次数（屏封面 xxx/7000），可直接写初值",
+                    "comment": "累计释放次数（屏封面 xxx/7000），可直接写初值；比赛配置不自动存",
                     "source_name": "g_shot_total.total",
                     "source_address": 604014808,
                     "expanded": true,

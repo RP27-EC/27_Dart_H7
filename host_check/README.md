@@ -12,11 +12,25 @@
 在 `code\damiao_board\RP27_Dart_H7` 目录下执行（gcc 不在 PATH 时先把 `C:\ClionToolchains\mingw64\bin` 加进 PATH）：
 
 ```powershell
-gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application/ControlLayer -I Application/ModuleLayer -I Application/DeviceLayer -I Application/ProtocolLayer host_check/check_fsm.c host_check/fakes.c Application/ControlLayer/dart_fsm.c Application/ControlLayer/dart_tune.c -o host_check/check_fsm.exe
+gcc -std=c99 -Wall -I host_check/overlay -I host_check/stubs -I Application/ConfigLayer -I Application/ControlLayer -I Application/ModuleLayer -I Application/DeviceLayer -I Application/ProtocolLayer host_check/check_fsm.c host_check/fakes.c Application/ControlLayer/dart_fsm.c Application/ControlLayer/dart_tune.c -o host_check/check_fsm.exe
 ```
 
 ```powershell
 .\host_check\check_fsm.exe
+```
+
+`host_check/overlay/dart_config.h` 是覆盖层：先包含固件的 `dart_config.h`，再把 `DART_FEEDER_CALIBRATED` 视为 1，并给供弹舵机换成互不相同的脉宽，这样第 2～4 发的送镖勾镖流程才能在上位机走通。固件配置不受影响。`-I host_check/overlay` 必须放在 `-I Application/ConfigLayer` 前面。
+
+比赛降级分支（`DART_DEGRADE_ENABLE=1`）要单独编一次，在上面的命令里加 `-DDART_DEGRADE_ENABLE=1`，输出改名为 `check_fsm_degrade.exe` 再运行。
+
+V1.4 新增供弹模块检查（真实 `feeder.c`，舵机为假实现）和视觉帧检查：
+
+```powershell
+gcc -std=c99 -Wall -I host_check/overlay -I host_check/stubs -I Application/ConfigLayer -I Application/ModuleLayer -I Application/DeviceLayer -I Application/DriverLayer host_check/check_feeder.c Application/ModuleLayer/feeder.c -o host_check/check_feeder.exe
+```
+
+```powershell
+gcc -std=c99 -Wall -I host_check/stubs -I Application/ProtocolLayer -I Application/AlgorithmLayer host_check/check_vision.c Application/ProtocolLayer/vision_frame.c Application/AlgorithmLayer/crc.c -o host_check/check_vision.exe
 ```
 
 通用轴（mech_axis.c）的检查：超时按距离计算、RAM 软限位、点动超前、保持卡死、离线覆盖故障。
@@ -73,7 +87,9 @@ gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application
 
 | 检查 | 项数（2026-11-16） | 覆盖 |
 |---|---|---|
-| check_fsm | 62（2026-11-28） | 状态机；V1.0 增加力闭环钩子（取消、冻结、F小记录、失败转故障）；V1.2 释放一发累计计数 +1；V1.3 调参命令字的模式门控、退出、上膛储能拒绝、参数截断 |
+| check_fsm | 90；降级版 93（2026-11-28） | 状态机；V1.0 增加力闭环钩子（取消、冻结、F小记录、失败转故障）；V1.2 释放一发累计计数 +1；V1.3 调参命令字的模式门控、退出、上膛储能拒绝、参数截断；V1.4 第 2～4 发送镖勾镖顺序、储弹放行次数、勾镖段/放行中止后的恢复与不重复放行、视觉精瞄等待/失败/目标变化重瞄、力环与视觉降级 |
+| check_feeder | 22（2026-11-28） | 供弹三动作、放行后立即挡回、中止挡回与确认、发序规则 |
+| check_vision | 7（2026-11-28） | 视觉帧往返、垃圾字节重同步、粘包拆包、CRC8/CRC16 错误丢弃、回传帧字段位置 |
 | check_tune | 31（2026-11-28） | 未找零点动与速度统计、单轴找零回 home、GOTO 统计、往返计数与停止、参数截断与找零方向固定、卸力与退出、上膛 MID 保护和储能变化即停 |
 | check_axis | 13 | 通用轴 |
 | check_link24g | 全部通过 | 2.4G 帧 |

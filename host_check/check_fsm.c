@@ -313,16 +313,20 @@ static void Check_Single_Side(void)
 
 static void Check_Force_Hooks(void)
 {
+#if (DART_DEGRADE_ENABLE == 0)
     int guard;
+#endif
 
     printf("8. 力闭环钩子：F小记录、释放前冻结、失败中止\n");
     Boot();
     Do_Unload();
     Run_Shot_Until(SHOT_ARMED);
-    CHECK(g_force_small_cnt == 1, "进入 LOAD_MID 时应记录一次 F小");
+    CHECK(g_force_small_cnt == 1, "LOAD_PREP 完成时应记录一次 F小");
     g_auto_arrive = true;
     Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
     CHECK((g_force_freeze_cnt == 1) && (g_trigger_release_cnt >= 1), "释放时应先冻结力环");
+
+#if (DART_DEGRADE_ENABLE == 0)
 
     /* AIM_TENSION 中力环失败：中止并报 FAULT_FORCE_LOOP，不进入 ARMED */
     Boot();
@@ -346,7 +350,201 @@ static void Check_Force_Hooks(void)
     CHECK((Dart_Fsm_Get()->step == SHOT_ABORTED) && (Dart_Fsm_Get()->abort_step == SHOT_AIM_TENSION),
           "待发中力环失败应中止，恢复重新调力");
     CHECK(g_force_freeze_cnt == 0, "未释放不应冻结力环");
+#endif
 }
+
+/* 手动模式 S2 中拨轮下拨，把下一发轮换到 n */
+static void Set_Shot(uint8_t n)
+{
+    int guard;
+
+    for (guard = 0; (guard < 8) && (Dart_Fsm_Get()->shot_no != n); guard++) {
+        Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_DOWN, 10U);
+    }
+}
+
+/* 步骤序列是否与期望完全一致 */
+static bool Trace_Is(const shot_step_e *expect, int n)
+{
+    int i;
+
+    if (g_step_log_n != n) {
+        return false;
+    }
+    for (i = 0; i < n; i++) {
+        if (g_step_log[i] != expect[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static void Check_Feed_Flow(void)
+{
+    static const shot_step_e s_flow1[] = {
+        SHOT_LOAD_PREP, SHOT_LOAD_MID, SHOT_LOAD_DOWN, SHOT_LOCK, SHOT_LOAD_RETURN,
+        SHOT_AIM_TENSION, SHOT_ARMED,
+    };
+    static const shot_step_e s_flow2[] = {
+        SHOT_LOAD_PREP, SHOT_FEED_LOWER, SHOT_HOOK_PASS, SHOT_HOOK_BACK, SHOT_FEED_RAISE,
+        SHOT_LOAD_MID, SHOT_LOAD_DOWN, SHOT_LOCK, SHOT_LOAD_RETURN, SHOT_AIM_TENSION, SHOT_ARMED,
+    };
+
+    printf("9. 送镖勾镖流程与储弹放行(剪叉槽预装=%d)\n", DART_FEED_SLOT_PRELOAD);
+    Boot();
+    Do_Unload();
+    g_step_log_n = 0;
+    Run_Shot_Until(SHOT_ARMED);
+    CHECK(Trace_Is(s_flow1, (int)(sizeof(s_flow1) / sizeof(s_flow1[0]))), "第 1 发不应经过送镖勾镖段");
+    CHECK(g_feeder_act_cnt[FEEDER_ACT_LOWER] == 0, "第 1 发不应降剪叉");
+    CHECK(g_feeder_act_cnt[FEEDER_ACT_DROP] == ((DART_FEED_SLOT_PRELOAD != 0) ? 0 : 1),
+          "第 1 发放行次数应符合预装设置");
+
+    Boot();
+    Do_Unload();
+    Set_Shot(2U);
+    g_step_log_n = 0;
+    Run_Shot_Until(SHOT_ARMED);
+    CHECK(Trace_Is(s_flow2, (int)(sizeof(s_flow2) / sizeof(s_flow2[0]))),
+          "第 2 发应按 降剪叉->越过->回勾->升剪叉->下拉 顺序");
+    CHECK((g_feeder_act_cnt[FEEDER_ACT_LOWER] == 1) && (g_feeder_act_cnt[FEEDER_ACT_RAISE] == 1),
+          "第 2 发剪叉应降、升各一次");
+    CHECK(g_feeder_act_cnt[FEEDER_ACT_DROP] == 1, "第 2 发下拉时应放行一枚");
+    CHECK(Dart_Fsm_Get()->drop_shot == 2U, "应记下第 2 发已放行");
+
+    Boot();
+    Do_Unload();
+    Set_Shot(4U);
+    g_step_log_n = 0;
+    Run_Shot_Until(SHOT_ARMED);
+    CHECK(Trace_Is(s_flow2, (int)(sizeof(s_flow2) / sizeof(s_flow2[0]))), "第 4 发同样送镖勾镖");
+    CHECK(g_feeder_act_cnt[FEEDER_ACT_DROP] == 0, "第 4 发储弹已空，不应放行");
+}
+
+static void Check_Feed_Abort(void)
+{
+    printf("10. 勾镖段/储弹放行中止后的恢复\n");
+
+    /* 10a 回勾时中止：S2 上恢复被拒；S2 下确认后从剪叉升起继续，不重新降剪叉 */
+    Boot();
+    Do_Unload();
+    Set_Shot(2U);
+    Run_Shot_Until(SHOT_HOOK_BACK);
+    CHECK(Dart_Fsm_Get()->step == SHOT_HOOK_BACK, "应停在 HOOK_BACK");
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_DOWN, 10U);
+    CHECK((Dart_Fsm_Get()->step == SHOT_ABORTED) && (Dart_Fsm_Get()->abort_step == SHOT_HOOK_BACK),
+          "回勾时拨轮下拨应中止");
+    g_auto_arrive = true;
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    CHECK((Dart_Fsm_Get()->step == SHOT_ABORTED) &&
+          ((Dart_Fsm_Get()->last_start_deny & START_DENY_FEED_BROKEN) != 0U),
+          "勾镖段中止后未确认的恢复应被拒");
+    g_feeder_instant = false;
+    Tick(RC_LEVER_MID, RC_LEVER_DOWN, RC_WHEEL_EVT_UP, 10U);
+    CHECK(Dart_Fsm_Get()->step == SHOT_FEED_RAISE, "确认后应从剪叉升起继续");
+    CHECK((g_feeder_act_cnt[FEEDER_ACT_LOWER] == 1) && (g_feeder_act_cnt[FEEDER_ACT_RAISE] == 1),
+          "确认恢复不应重新降剪叉");
+
+    /* 10b 下拉时放行被中止：恢复须确认，确认后不再放行第二枚 */
+    Boot();
+    Do_Unload();
+    Set_Shot(2U);
+    Run_Shot_Until(SHOT_FEED_RAISE);
+    g_auto_arrive = true;
+    g_feeder_instant = false;
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
+    CHECK((Dart_Fsm_Get()->step == SHOT_LOAD_MID) && (g_feeder == FEEDER_RUNNING) &&
+          (g_feeder_act_cnt[FEEDER_ACT_DROP] == 1), "进入 LOAD_MID 应并行放行");
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_DOWN, 10U);
+    CHECK((Dart_Fsm_Get()->step == SHOT_ABORTED) && (g_feeder == FEEDER_ABORTED), "放行中中止");
+    g_feeder_instant = true;
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    CHECK((Dart_Fsm_Get()->step == SHOT_ABORTED) &&
+          ((Dart_Fsm_Get()->last_start_deny & START_DENY_FEED_BROKEN) != 0U),
+          "放行被中止后未确认的恢复应被拒");
+    Tick(RC_LEVER_MID, RC_LEVER_DOWN, RC_WHEEL_EVT_UP, 10U);
+    CHECK(Dart_Fsm_Get()->step != SHOT_ABORTED, "确认后应恢复");
+    CHECK(g_feeder_act_cnt[FEEDER_ACT_DROP] == 1, "同一发恢复后不应再放行");
+
+    /* 10c 下拉中 SAFE 回退后从 LOAD_MID 重入：不重复放行 */
+    Boot();
+    Do_Unload();
+    Set_Shot(2U);
+    Run_Shot_Until(SHOT_LOAD_DOWN);
+    Tick(RC_LEVER_DOWN, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
+    CHECK(Dart_Fsm_Get()->retreat_active && (Dart_Fsm_Get()->abort_step == SHOT_LOAD_MID),
+          "下拉中进入 SAFE 应回退，恢复入口 LOAD_MID");
+    g_auto_arrive = true;
+    Tick(RC_LEVER_DOWN, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    CHECK(Dart_Fsm_Get()->step != SHOT_ABORTED, "回退后应可恢复");
+    CHECK(g_feeder_act_cnt[FEEDER_ACT_DROP] == 1, "重入 LOAD_MID 不应再放行");
+}
+
+static void Check_Vision_Aim(void)
+{
+    uint32_t mask;
+
+    printf("11. 视觉精瞄：等待收敛、失败处理(降级=%d)、目标变化重瞄\n", (int)DART_DEGRADE_ENABLE);
+    Boot();
+    Do_Unload();
+    g_aim_wanted = true;
+    Run_Shot_Until(SHOT_AIM_TENSION);
+    CHECK(g_aim_state == YAW_AIM_RUN, "需要视觉时进入 AIM 应开始精瞄");
+    g_auto_arrive = true;
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
+    CHECK(Dart_Fsm_Get()->step == SHOT_AIM_TENSION, "精瞄未收敛不应进入 ARMED");
+    g_aim_state = YAW_AIM_DONE;
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
+    CHECK(Dart_Fsm_Get()->step == SHOT_ARMED, "精瞄收敛后应进入 ARMED");
+
+    g_aim_epoch++;
+    mask = (uint32_t)g_yaw_req_cnt;
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
+    CHECK((Dart_Fsm_Get()->step == SHOT_AIM_TENSION) && ((uint32_t)g_yaw_req_cnt == mask + 1U),
+          "待发中裁判目标变化应重新瞄准");
+
+    Boot();
+    Do_Unload();
+    g_aim_wanted = true;
+    Run_Shot_Until(SHOT_AIM_TENSION);
+    g_auto_arrive = true;
+    g_aim_state = YAW_AIM_FAIL;
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
+#if DART_DEGRADE_ENABLE
+    CHECK(Dart_Fsm_Get()->step == SHOT_ARMED, "降级：精瞄失败应改用预设角继续");
+    CHECK((Dart_Fsm_Get()->degrade_mask & DART_DEGRADE_VISION) != 0U, "降级位应记录视觉");
+    CHECK(g_yaw_req_cnt == 2, "降级应重新请求预设角");
+    CHECK((g_fault_mask & (1UL << FAULT_VISION_AIM)) == 0U, "降级不应报故障");
+#else
+    CHECK((Dart_Fsm_Get()->step == SHOT_ABORTED) && (Dart_Fsm_Get()->abort_step == SHOT_AIM_TENSION),
+          "非降级：精瞄失败应中止");
+    CHECK((g_fault_mask & (1UL << FAULT_VISION_AIM)) != 0U, "非降级：应报 FAULT_VISION_AIM");
+#endif
+}
+
+#if DART_DEGRADE_ENABLE
+static void Check_Force_Degrade(void)
+{
+    printf("12. 力环失败降级为位置表\n");
+    Boot();
+    Do_Unload();
+    g_force_failed = true;
+    Run_Shot_Until(SHOT_ARMED);
+    CHECK(Dart_Fsm_Get()->step == SHOT_ARMED, "AIM 中力环失败应降级后进入 ARMED");
+    CHECK(g_force_fallback_cnt == 1, "应降级一次");
+    CHECK((Dart_Fsm_Get()->degrade_mask & DART_DEGRADE_FORCE) != 0U, "降级位应记录力环");
+    CHECK((g_fault_mask & (1UL << FAULT_FORCE_LOOP)) == 0U, "降级不应报故障");
+
+    g_auto_arrive = true;
+    g_force_failed = true;
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
+    CHECK((Dart_Fsm_Get()->step == SHOT_AIM_TENSION) && (g_force_fallback_cnt == 2),
+          "ARMED 中力环失败应降级并回 AIM 等位置到位");
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
+    CHECK(Dart_Fsm_Get()->step == SHOT_ARMED, "位置到位后应重新 ARMED");
+}
+#endif
 
 int main(void)
 {
@@ -358,6 +556,12 @@ int main(void)
     Check_Tune();
     Check_Single_Side();
     Check_Force_Hooks();
+    Check_Feed_Flow();
+    Check_Feed_Abort();
+    Check_Vision_Aim();
+#if DART_DEGRADE_ENABLE
+    Check_Force_Degrade();
+#endif
     printf("\n结果：通过 %d，失败 %d\n", s_pass, s_fail);
     return (s_fail == 0) ? 0 : 1;
 }

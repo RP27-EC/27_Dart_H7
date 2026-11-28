@@ -70,25 +70,25 @@
     },
     {
       "name": "s_rx[0].torque_current_raw",
-      "address": 604015292,
+      "address": 604015296,
       "ext_type": "I16",
       "size": 2
     },
     {
       "name": "s_rx[1].torque_current_raw",
-      "address": 604015336,
+      "address": 604015340,
       "ext_type": "I16",
       "size": 2
     },
     {
       "name": "s_fsm.energy",
-      "address": 604014722,
+      "address": 604014730,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "s_fsm.mode",
-      "address": 604014712,
+      "address": 604014720,
       "ext_type": "U8",
       "size": 1
     },
@@ -461,7 +461,7 @@
           },
           {
             "variable_name": "s_rx[0].torque_current_raw",
-            "variable_address": 604015292,
+            "variable_address": 604015296,
             "variable_type": "I16",
             "variable_size": 2,
             "curve_name": "上膛L 反馈电流 raw",
@@ -478,7 +478,7 @@
           },
           {
             "variable_name": "s_rx[1].torque_current_raw",
-            "variable_address": 604015336,
+            "variable_address": 604015340,
             "variable_type": "I16",
             "variable_size": 2,
             "curve_name": "上膛R 反馈电流 raw",
@@ -680,7 +680,7 @@
                 "label": "s_rx",
                 "comment": "",
                 "source_name": "s_rx",
-                "source_address": 604015284,
+                "source_address": 604015288,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -688,7 +688,7 @@
                     "label": "[0]",
                     "comment": "",
                     "source_name": "s_rx[0]",
-                    "source_address": 604015284,
+                    "source_address": 604015288,
                     "expanded": true,
                     "variable": null,
                     "children": [
@@ -696,11 +696,11 @@
                         "label": "torque_current_raw",
                         "comment": "上膛L 反馈电流 raw",
                         "source_name": "s_rx[0].torque_current_raw",
-                        "source_address": 604015292,
+                        "source_address": 604015296,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_rx[0].torque_current_raw",
-                          "variable_address": 604015292,
+                          "variable_address": 604015296,
                           "variable_type": "I16",
                           "variable_size": 2,
                           "enabled": true,
@@ -714,7 +714,7 @@
                     "label": "[1]",
                     "comment": "",
                     "source_name": "s_rx[1]",
-                    "source_address": 604015328,
+                    "source_address": 604015332,
                     "expanded": true,
                     "variable": null,
                     "children": [
@@ -722,11 +722,11 @@
                         "label": "torque_current_raw",
                         "comment": "上膛R 反馈电流 raw，应≈-L",
                         "source_name": "s_rx[1].torque_current_raw",
-                        "source_address": 604015336,
+                        "source_address": 604015340,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_rx[1].torque_current_raw",
-                          "variable_address": 604015336,
+                          "variable_address": 604015340,
                           "variable_type": "I16",
                           "variable_size": 2,
                           "enabled": true,
@@ -742,7 +742,7 @@
                 "label": "s_fsm",
                 "comment": "",
                 "source_name": "s_fsm",
-                "source_address": 604014712,
+                "source_address": 604014720,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -750,11 +750,11 @@
                     "label": "energy",
                     "comment": "0未知 1已释放 2已储能；须为 1",
                     "source_name": "s_fsm.energy",
-                    "source_address": 604014722,
+                    "source_address": 604014730,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_fsm.energy",
-                      "variable_address": 604014722,
+                      "variable_address": 604014730,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -766,11 +766,11 @@
                     "label": "mode",
                     "comment": "0安全 1手动 2半自动；调参须为 1",
                     "source_name": "s_fsm.mode",
-                    "source_address": 604014712,
+                    "source_address": 604014720,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_fsm.mode",
-                      "variable_address": 604014712,
+                      "variable_address": 604014720,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,

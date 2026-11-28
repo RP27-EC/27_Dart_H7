@@ -3,8 +3,8 @@
  * @file    dart_fsm.c
  * @author  RobotPilots 镖架电控
  * @brief   整机模式仲裁 + 单发状态机实现
- * @version V0.1
- * @date    2026-11-02
+ * @version V0.2
+ * @date    2026-11-28
  ******************************************************************************
  * @attention
  *  遥控映射见 docs/遥控器手册.md，状态转移见 docs/状态机说明.md，修改时必须同步。
@@ -72,6 +72,38 @@ static bool Fsm_Is_Running(void)
 }
 
 /**
+ * @brief  是否为送镖勾镖段(中止后不自动重做)
+ */
+static bool Fsm_Is_Feed_Step(shot_step_e step)
+{
+    return (step == SHOT_FEED_LOWER) || (step == SHOT_HOOK_PASS) ||
+           (step == SHOT_HOOK_BACK) || (step == SHOT_FEED_RAISE);
+}
+
+/**
+ * @brief  开始一个供弹动作：先确认上一个已完成的动作
+ * @retval false 供弹被中止未处理或仍在执行
+ */
+static bool Fsm_Feeder_Start(feeder_act_e act, uint32_t now)
+{
+    if (Feeder_Get_Status() == FEEDER_DONE) {
+        Feeder_Ack();
+    }
+    return Feeder_Request(act, now);
+}
+
+#if DART_DEGRADE_ENABLE
+/**
+ * @brief  记一次比赛降级
+ */
+static void Fsm_Degrade(dart_degrade_e bit)
+{
+    s_fsm.degrade_mask |= (uint8_t)bit;
+    (void)Log_Event(LOG_EVT_DEGRADE, (int32_t)bit);
+}
+#endif
+
+/**
  * @brief  中止当前流程：机构原地保持，撒放器不动作
  */
 static void Fsm_Abort(void)
@@ -102,6 +134,7 @@ static void Fsm_Abort(void)
     s_fsm.step = SHOT_ABORTED;
     s_fsm.batch_active = false;
     Tension_Force_Cancel();
+    Yaw_Aim_Cancel();
     Fsm_Axes_Hold();
     Feeder_Abort();
     (void)Log_Event(LOG_EVT_SHOT_ABORTED, (int32_t)old_step);
@@ -121,15 +154,27 @@ static bool Fsm_Step_Enter(shot_step_e step, uint32_t now)
             Trigger_Request_Release(now);
             ok = Loader_Request_Pos(LOADER_AT_UP, now);
             break;
-        case SHOT_FEED_EARLY:
-        case SHOT_FEED:
-            Feeder_Ack();
-            ok = Feeder_Request_Shot(s_fsm.shot_no, now);
+        case SHOT_FEED_LOWER:
+            ok = Fsm_Feeder_Start(FEEDER_ACT_LOWER, now);
+            break;
+        case SHOT_HOOK_PASS:
+            ok = Loader_Request_Pos(LOADER_AT_HOOK_PASS, now);
+            break;
+        case SHOT_HOOK_BACK:
+            ok = Loader_Request_Pos(LOADER_AT_HOOK_BACK, now);
+            break;
+        case SHOT_FEED_RAISE:
+            ok = Fsm_Feeder_Start(FEEDER_ACT_RAISE, now);
             break;
         case SHOT_LOAD_MID:
-            /* 滑台仍在前端，记录 F小(只记录) */
-            Tension_Force_Note_Small();
             ok = Loader_Request_Pos(LOADER_AT_MID, now);
+            /* 与下拉并行放行，每发一次 */
+            if (ok && Feeder_Shot_Needs_Drop(s_fsm.shot_no) && (s_fsm.drop_shot != s_fsm.shot_no)) {
+                ok = Fsm_Feeder_Start(FEEDER_ACT_DROP, now);
+                if (ok) {
+                    s_fsm.drop_shot = s_fsm.shot_no;
+                }
+            }
             break;
         case SHOT_LOAD_DOWN:
             ok = Loader_Request_Pos(LOADER_AT_DOWN, now);
@@ -142,13 +187,28 @@ static bool Fsm_Step_Enter(shot_step_e step, uint32_t now)
             ok = Loader_Request_Pos(LOADER_AT_UP, now);
             break;
         case SHOT_AIM_TENSION:
+            s_fsm.aim_vision = Yaw_Aim_Wanted();
+            s_fsm.aim_epoch = Yaw_Aim_Epoch();
             ok = Yaw_Request_Shot(s_fsm.shot_no, now) &&
                  Tension_Request_Shot(s_fsm.shot_no, now);
+            if (ok && s_fsm.aim_vision) {
+                ok = Yaw_Aim_Start(now);
+            }
             break;
         default:
             break;
     }
     return ok;
+}
+
+/**
+ * @brief  只切换步骤、不执行进入动作(降级回到 AIM_TENSION 等位置到位)
+ */
+static void Fsm_Set_Step(shot_step_e next, uint32_t now)
+{
+    s_fsm.step = next;
+    s_fsm.step_tick = now;
+    (void)Log_Event(LOG_EVT_SHOT_STEP, (int32_t)next);
 }
 
 /**
@@ -197,9 +257,14 @@ static uint32_t Fsm_Start_Check(void)
     if (Feeder_Get_Status() == FEEDER_RUNNING) {
         deny |= START_DENY_BUSY;
     }
+    if (Feeder_Get_Status() == FEEDER_ABORTED) {
+        /* 供弹被中止，状态不确定 */
+        deny |= START_DENY_FEED_BROKEN;
+    }
 #if (DART_FEEDER_CALIBRATED == 0)
-    /* 占位步骤表不会真实供弹，禁止进入自动流程；MANUAL 单测不受限 */
-    if ((s_fsm.shot_no <= DART_SHOT_MAX) && Feeder_Shot_Needs_Feed(s_fsm.shot_no)) {
+    /* 未标定禁止自动供弹 */
+    if ((s_fsm.shot_no <= DART_SHOT_MAX) &&
+        (Feeder_Shot_Needs_Feed(s_fsm.shot_no) || Feeder_Shot_Needs_Drop(s_fsm.shot_no))) {
         deny |= START_DENY_FEED_UNCAL;
     }
 #endif
@@ -217,36 +282,35 @@ static void Fsm_Try_Start(uint32_t now)
         Buzzer_Play(BUZZER_TONE_DENY);
         return;
     }
+    s_fsm.degrade_mask = 0U;
     Fsm_Goto(SHOT_LOAD_PREP, now);
 }
 
 /**
- * @brief  供弹步骤之后的下一步
- */
-static shot_step_e Fsm_Step_After_Feed(shot_step_e feed_step)
-{
-    return (feed_step == SHOT_FEED_EARLY) ? SHOT_LOAD_MID : SHOT_AIM_TENSION;
-}
-
-/**
  * @brief  从 ABORTED 恢复到记录的步骤
- * @param  feed_confirmed 操作手确认供弹已人工处理(S2 下位上拨)
- * @note   供弹步骤中止后不重做序列：未确认时拒绝，确认后跳过供弹
+ * @param  feed_confirmed 操作手确认已人工处理(S2 下位上拨)
+ * @note   送镖勾镖段或储弹放行被中止后不自动重做：未确认时拒绝；
+ *         确认表示镖已挂上滑块，勾镖段从剪叉升起继续，其余步骤原地继续
+ *         (本发已放行过则不再放行)。
  */
 static void Fsm_Try_Resume(bool feed_confirmed, uint32_t now)
 {
     uint32_t deny = Fsm_Start_Check();
     shot_step_e target = s_fsm.abort_step;
-    bool feed_broken = (target == SHOT_FEED) || (target == SHOT_FEED_EARLY);
+    bool feed_step = Fsm_Is_Feed_Step(target);
+    bool feed_broken = feed_step || (Feeder_Get_Status() == FEEDER_ABORTED);
 
-    /* 恢复允许已储能，其余条件与启动相同 */
-    deny &= ~((uint32_t)START_DENY_ENERGY_STORED | (uint32_t)START_DENY_MAGAZINE);
+    /* 恢复允许已储能，其余条件与启动相同；供弹单独判断 */
+    deny &= ~((uint32_t)START_DENY_ENERGY_STORED | (uint32_t)START_DENY_MAGAZINE |
+              (uint32_t)START_DENY_FEED_BROKEN);
     if ((s_fsm.abort_step >= SHOT_LOCK) && (s_fsm.energy == ENERGY_UNKNOWN)) {
         deny &= ~(uint32_t)START_DENY_ENERGY_UNKNOWN;
     }
     if (feed_broken) {
         if (feed_confirmed) {
-            target = Fsm_Step_After_Feed(target);
+            if (feed_step) {
+                target = SHOT_FEED_RAISE;
+            }
         } else {
             deny |= START_DENY_FEED_BROKEN;
         }
@@ -329,15 +393,60 @@ static void Fsm_Check_Axis_Fault(uint32_t now)
 static bool Fsm_Step_Has_Timeout(shot_step_e step)
 {
     switch (step) {
-        case SHOT_FEED_EARLY:
+        case SHOT_FEED_LOWER:
+        case SHOT_FEED_RAISE:
         case SHOT_LOCK:
-        case SHOT_FEED:
         case SHOT_FIRING:
         case SHOT_RESET:
             return true;
         default:
             return false;
     }
+}
+
+/**
+ * @brief  力环失败处理：降级时改用本发位置表，否则报故障并中止
+ * @retval true 可以继续(未失败或已降级)
+ */
+static bool Fsm_Handle_Force_Fail(uint32_t now)
+{
+    if (!Tension_Force_Failed()) {
+        return true;
+    }
+#if DART_DEGRADE_ENABLE
+    if (Tension_Force_Fallback(now)) {
+        Fsm_Degrade(DART_DEGRADE_FORCE);
+        return true;
+    }
+#else
+    (void)now;
+#endif
+    Fault_Set(FAULT_FORCE_LOOP);
+    Fsm_Abort();
+    return false;
+}
+
+/**
+ * @brief  视觉精瞄失败处理：降级时改用预设角(含已锁定修正)，否则报故障并中止
+ * @retval true 可以继续(未失败或已降级)
+ */
+static bool Fsm_Handle_Aim_Fail(uint32_t now)
+{
+    if (Yaw_Aim_Get() != YAW_AIM_FAIL) {
+        return true;
+    }
+    Yaw_Aim_Cancel();
+#if DART_DEGRADE_ENABLE
+    if (Yaw_Request_Shot(s_fsm.shot_no, now)) {
+        Fsm_Degrade(DART_DEGRADE_VISION);
+        return true;
+    }
+#else
+    (void)now;
+#endif
+    Fault_Set(FAULT_VISION_AIM);
+    Fsm_Abort();
+    return false;
 }
 
 /**
@@ -349,12 +458,28 @@ static void Fsm_Shot_Run(uint32_t now)
         case SHOT_LOAD_PREP:
             if ((Trigger_Get_State() == TRIGGER_RELEASED) && Loader_Is_Ready_At(LOADER_AT_UP)) {
                 s_fsm.energy = ENERGY_RELEASED;
-                Fsm_Goto(DART_FEED_BEFORE_LOAD ? SHOT_FEED_EARLY : SHOT_LOAD_MID, now);
+                /* 滑台在前端，记录 F小 */
+                Tension_Force_Note_Small();
+                Fsm_Goto(Feeder_Shot_Needs_Feed(s_fsm.shot_no) ? SHOT_FEED_LOWER : SHOT_LOAD_MID, now);
             }
             break;
-        case SHOT_FEED_EARLY:
+        case SHOT_FEED_LOWER:
             if (Feeder_Get_Status() == FEEDER_DONE) {
-                Feeder_Ack();
+                Fsm_Goto(SHOT_HOOK_PASS, now);
+            }
+            break;
+        case SHOT_HOOK_PASS:
+            if (Loader_Is_Ready_At(LOADER_AT_HOOK_PASS)) {
+                Fsm_Goto(SHOT_HOOK_BACK, now);
+            }
+            break;
+        case SHOT_HOOK_BACK:
+            if (Loader_Is_Ready_At(LOADER_AT_HOOK_BACK)) {
+                Fsm_Goto(SHOT_FEED_RAISE, now);
+            }
+            break;
+        case SHOT_FEED_RAISE:
+            if (Feeder_Get_Status() == FEEDER_DONE) {
                 Fsm_Goto(SHOT_LOAD_MID, now);
             }
             break;
@@ -376,20 +501,14 @@ static void Fsm_Shot_Run(uint32_t now)
             break;
         case SHOT_LOAD_RETURN:
             if (Loader_Is_Ready_At(LOADER_AT_UP)) {
-                Fsm_Goto(DART_FEED_BEFORE_LOAD ? SHOT_AIM_TENSION : SHOT_FEED, now);
-            }
-            break;
-        case SHOT_FEED:
-            if (Feeder_Get_Status() == FEEDER_DONE) {
-                Feeder_Ack();
                 Fsm_Goto(SHOT_AIM_TENSION, now);
             }
             break;
         case SHOT_AIM_TENSION:
-            if (Tension_Force_Failed()) {
-                Fault_Set(FAULT_FORCE_LOOP);
-                Fsm_Abort();
-            } else if (Yaw_Is_Ready() && Tension_Is_Ready()) {
+            if (!Fsm_Handle_Force_Fail(now) || !Fsm_Handle_Aim_Fail(now)) {
+                break;
+            }
+            if (Yaw_Is_Ready() && (Yaw_Aim_Get() != YAW_AIM_RUN) && Tension_Is_Ready()) {
                 Fsm_Goto(SHOT_ARMED, now);
             }
             break;
@@ -412,10 +531,16 @@ static void Fsm_Shot_Run(uint32_t now)
             }
             break;
         case SHOT_ARMED:
-            /* 待发期间力环重调失败：中止，恢复时重新调力 */
             if (Tension_Force_Failed()) {
-                Fault_Set(FAULT_FORCE_LOOP);
-                Fsm_Abort();
+                /* 降级后回 AIM 等位置到位 */
+                if (Fsm_Handle_Force_Fail(now)) {
+                    Fsm_Set_Step(SHOT_AIM_TENSION, now);
+                }
+            } else if (Yaw_Aim_Epoch() != s_fsm.aim_epoch) {
+                /* 目标变化：重新瞄准 */
+                Fsm_Goto(SHOT_AIM_TENSION, now);
+            } else {
+                /* 等待释放 */
             }
             break;
         case SHOT_IDLE:
@@ -689,7 +814,7 @@ static void Fsm_Manual_Zero_Toggle(uint32_t now)
 /**
  * @brief  MANUAL(S1 上)下的遥控操作，映射向 2026 看齐
  *         S2 上：右竖上膛点动 / 拨轮上 撒放器切换或卸力 / 拨轮下 找零开关
- *         S2 中：右横 Yaw、左竖变力点动 / 拨轮上 供弹单测 / 拨轮下 发序+1
+ *         S2 中：右横 Yaw、左竖变力点动 / 拨轮上 供弹单测(降/升/放行轮换) / 拨轮下 发序+1
  *         S2 下：拨轮上 供弹舵机回初始位 / 拨轮下 Yaw 与变力到当前发序预设
  *         卸力进行中只响应拨轮下拨(中止)
  */
@@ -734,10 +859,14 @@ static void Fsm_Manual_Input(const rc_cmd_t *rc, uint32_t now)
                 jog = true;
             }
             if (rc->wheel_evt == RC_WHEEL_EVT_UP) {
+                /* 单测：降、升、放行轮换 */
                 Feeder_Ack();
-                (void)Feeder_Request_Shot(s_fsm.shot_no, now);
+                if (Feeder_Request((feeder_act_e)s_fsm.manual_feed_act, now)) {
+                    s_fsm.manual_feed_act = (uint8_t)((s_fsm.manual_feed_act + 1U) % (uint8_t)FEEDER_ACT_NUM);
+                }
             } else if (rc->wheel_evt == RC_WHEEL_EVT_DOWN) {
                 s_fsm.shot_no = (s_fsm.shot_no >= DART_SHOT_MAX) ? 1U : (uint8_t)(s_fsm.shot_no + 1U);
+                s_fsm.drop_shot = 0U;   /* 改发序后允许再放行 */
             } else {
                 /* 无事件 */
             }
@@ -745,7 +874,9 @@ static void Fsm_Manual_Input(const rc_cmd_t *rc, uint32_t now)
 
         case RC_LEVER_DOWN:
             if (rc->wheel_evt == RC_WHEEL_EVT_UP) {
-                (void)Feeder_Request_Home(now);
+                if (Feeder_Request_Home(now)) {
+                    s_fsm.manual_feed_act = (uint8_t)FEEDER_ACT_LOWER;
+                }
             } else if (rc->wheel_evt == RC_WHEEL_EVT_DOWN) {
                 (void)Yaw_Request_Shot(s_fsm.shot_no, now);
                 (void)Tension_Request_Shot(s_fsm.shot_no, now);
@@ -983,6 +1114,11 @@ void Dart_Fsm_Init(void)
     s_fsm.unload_tick = 0U;
     s_fsm.last_unload_deny = 0U;
     s_fsm.auto_zero_done = false;
+    s_fsm.drop_shot = 0U;
+    s_fsm.manual_feed_act = (uint8_t)FEEDER_ACT_LOWER;
+    s_fsm.degrade_mask = 0U;
+    s_fsm.aim_vision = false;
+    s_fsm.aim_epoch = 0U;
 }
 
 /**
