@@ -770,11 +770,6 @@
           <GroupName>Control</GroupName>
           <Files>
             <File>
-              <FileName>led_rule.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Application\ControlLayer\led_rule.c</FilePath>
-            </File>
-            <File>
               <FileName>dart_app.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Application\ControlLayer\dart_app.c</FilePath>

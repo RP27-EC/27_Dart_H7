@@ -1,19 +1,19 @@
 # RP27_Dart_H7：2027 镖架电控（妙板 DM-MC02 / STM32H723VGT6）
 
-- 版本：固件版本宏 0.2.0 / Flash 参数布局 v3；文档对应 V1.4（2026-11-28，新供弹勾镖流程、比赛降级、看门狗与 Flash 互斥、视觉接口预留），详见 [CHANGELOG](CHANGELOG.md)。
+- 版本：固件版本宏 0.2.0 / Flash 参数布局 v3；文档对应 V1.5（2026-11-28，V1.4 新供弹勾镖流程、比赛降级、看门狗与 Flash 互斥、视觉接口预留；V1.5 灯与蜂鸣器精简），详见 [CHANGELOG](CHANGELOG.md)。
 - 来源：上层逻辑（Control / Module / Protocol / Device 的业务部分）原样来自 C 板工程 `code\C_BORAD\RP27_Dart` V0.7；底座是妙板模板 `code\RP27-Train_Template-DM-MC02`（模板本身没有改动）。C 板工程保留作对照；基地移动靶 `RP27_DartBase` 仍用 C 板。
 - 状态：**已静态回读，Keil 全量编译 0 Error，host_check 通过（只能说明逻辑符合预期）。尚未烧录，没有任何实机验证。** 所有标"待标定"的参数都必须人工确认后才能上机。
 
 > [!warning]
-> **指示灯已改用板载 WS2812（单颗 RGB），灯语和 C 板不同。** 妙板没有 C 板的三颗分立灯，现在按优先级只显示一种状态，已储能时一律红色快闪（C 板是故障优先）。灯语表见 [遥控器手册](docs/遥控器手册.md) 第一章第 5 节，规则在 `Application/ControlLayer/led_rule.c`。WS2812 会锁存最后颜色，固件卡死时灯不会变。WS2812 时序按手册推算，**未用示波器实测**。
+> **V1.5 起板载灯和蜂鸣器不再提示储能。** 灯只做心跳：无故障绿色闪、有故障红色闪；蜂鸣器只在上电响一次。储能、找零、待发、被拒看串口屏和 MemRW3，见 [遥控器手册](docs/遥控器手册.md) 第一章第 5 节。WS2812 会锁存最后颜色，灯停闪说明固件卡死。WS2812 时序按手册推算，**未用示波器实测**。
 
 ## 文档索引
 
 | 文档 | 内容 | 妙板适用情况 |
 |---|---|---|
 | [首次上机调试教程](docs/首次上机调试教程.md) | **V1.0 首次上机主线**：接线检查、通信、方向零点、PID、测力标定、力闭环、Flash 保存、裁判与日志 | V1.0 新增，先读这篇 |
-| [上机调试流程](docs/上机调试流程.md) | 首次上电到稳定发射的分步流程 | 已改为妙板单灯灯语；接线、工具配置以本文为准 |
-| [遥控器手册](docs/遥控器手册.md) | 遥控映射、灯语、提示音、操作步骤 | 遥控映射不变；灯语已改为妙板单灯 |
+| [上机调试流程](docs/上机调试流程.md) | 首次上电到稳定发射的分步流程 | V1.5 心跳灯；接线、工具配置以本文为准 |
+| [遥控器手册](docs/遥控器手册.md) | 遥控映射、指示灯、操作步骤 | 遥控映射不变；V1.5 灯与蜂鸣器已精简 |
 | [状态机说明](docs/状态机说明.md) | 模式、储能规则、单发（含第 2～4 发送镖勾镖）与卸力状态表、比赛降级、视觉精瞄 | V1.4 更新 |
 | [标定与测量](docs/标定与测量.md) | 待标定参数、零点、行程测量 | 适用 |
 | [镖架调参教程](docs/镖架调参教程.md) | **三轴调参主线**（axis-tuning 方法）：方向、找零、速度环、位置环、提速、到位判定、验收、写回；调参命令字和判读规则 | V1.3 新增，调轴先读这篇 |
@@ -89,7 +89,7 @@ Application/
   DeviceLayer/   dart_motor（句柄改 hfdcan1/2）、led（WS2812 单灯，V0.9）；V1.0：loadcell + loadcell_logic（双路测力）、
                  tf_log + RP_Log + rp_log_port（UART7 日志）
   ProtocolLayer/ link24g_protocol（V1.0 改 UART8）；judge_protocol + judge_frame（V1.0 裁判解析与许可）
-  ControlLayer/  led_rule（单灯灯语，V0.9）；dart_param（V1.0，Flash 参数载入/保存）；dart_fsm 接入力闭环钩子
+  ControlLayer/  dart_param（V1.0，Flash 参数载入/保存）；dart_fsm 接入力闭环钩子
   ModuleLayer/   force_ctrl（V1.0，力闭环纯逻辑）；tension 在单发中调用它
   AlgorithmLayer/ param_record（V1.0，参数记录 CRC32 与扫描）
   ModuleLayer/ ControlLayer/ TaskLayer/  其余逻辑不变；任务入口签名改为 void *（CMSIS-RTOS V2）

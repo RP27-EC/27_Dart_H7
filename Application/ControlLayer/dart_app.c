@@ -34,7 +34,7 @@
 #include "vision_protocol.h"
 #include "screen_protocol.h"
 #include "link24g_protocol.h"
-#include "led_rule.h"
+#include "led.h"
 #include "buzzer.h"
 #include "dart_param.h"
 
@@ -136,41 +136,16 @@ void Dart_App_Community_Step(uint32_t now)
 }
 
 /**
- * @brief  指示灯与提示音，LedTask 每 50ms 调用
- *         妙板单颗 WS2812，按优先级只显示一种状态，规则见 led_rule.h
+ * @brief  心跳灯与上电提示音，LedTask 每 50ms 调用
+ *         无故障绿色闪、有故障红色闪(1 Hz)；停闪说明 LedTask 已不运行。
+ *         储能、找零、中止等状态看串口屏，灯不再区分。
  */
 void Dart_App_Led_Step(uint32_t now)
 {
-    static bool s_was_zeroing = false;   /* 上一周期是否有轴在找零 */
-    static uint32_t s_last_fault = 0U;   /* 上一周期故障位图 */
-    const dart_fsm_t *fsm = Dart_Fsm_Get();
-    uint32_t fault_mask = Fault_Get_Mask();
-    bool zeroing = (Loader_Axis()->status == MECH_AXIS_ZEROING) ||
-                   (Tension_Axis()->status == MECH_AXIS_ZEROING) ||
-                   (Yaw_Axis()->status == MECH_AXIS_ZEROING);
-    led_rule_in_t led_in;
-    led_rule_out_t led_out;
+    led_color_e color = (Fault_Get_Mask() != 0U) ? LED_COLOR_RED : LED_COLOR_GREEN;
+    bool on = ((now / DART_LED_BLINK_MS) % 2U) == 0U;
 
-    /* 提示音：找零全部完成、出现新故障 */
-    if (s_was_zeroing && !zeroing &&
-        Loader_Axis()->zeroed && Tension_Axis()->zeroed && Yaw_Axis()->zeroed) {
-        Buzzer_Play(BUZZER_TONE_ZERO_DONE);
-    }
-    if ((fault_mask & ~s_last_fault) != 0U) {
-        Buzzer_Play(BUZZER_TONE_FAULT);
-    }
-    s_was_zeroing = zeroing;
-    s_last_fault = fault_mask;
     Buzzer_Step(now);
-
-    led_in.stored         = (fsm->step == SHOT_ARMED) || (fsm->energy == ENERGY_STORED);
-    led_in.fault          = (fault_mask != 0U);
-    led_in.aborted        = (fsm->step == SHOT_ABORTED);
-    led_in.zeroing        = zeroing;
-    led_in.energy_unknown = (fsm->energy == ENERGY_UNKNOWN);
-    led_in.rc_online      = Rc_Cmd_Get()->online;
-    led_in.motors_online  = Dart_Motor_All_Online();
-    led_out = Led_Rule_Select(&led_in, now);
-    Led_Set(led_out.color, led_out.on);
+    Led_Set(color, on);
     Led_Flush();
 }

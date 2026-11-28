@@ -207,9 +207,9 @@ static void Check_Direct_Release(void)
           "RELEASED 时单次上拨应直接打开，不走卸力");
 }
 
-static void Check_Auto_Zero_And_Tone(void)
+static void Check_Auto_Zero_And_Deny(void)
 {
-    printf("5. 首次离开安全位自动找零、提示音\n");
+    printf("5. 首次离开安全位自动找零、启动被拒\n");
     Boot();
     g_loader_axis.zeroed = false;
     Yaw_Axis()->zeroed = false;
@@ -220,18 +220,17 @@ static void Check_Auto_Zero_And_Tone(void)
     Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
     CHECK((g_zero_req_cnt[0] == 1) && (g_zero_req_cnt[2] == 1), "第二次离开安全位不应再找零");
 
-    /* 上电储能 UNKNOWN 时启动单发 -> 被拒提示 */
+    /* 上电储能 UNKNOWN 时启动单发 -> 被拒并留原因 */
     Boot();
     Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
-    CHECK((Dart_Fsm_Get()->last_start_deny != 0U) && (g_tone_cnt[BUZZER_TONE_DENY] == 1),
-          "启动被拒应有 DENY 提示音");
+    CHECK((Dart_Fsm_Get()->last_start_deny != 0U) && (Dart_Fsm_Get()->step == SHOT_IDLE),
+          "储能未确认时启动应被拒");
 
-    /* 正常推进到 ARMED -> ARMED 提示音(释放被拒由 fire_gate 决定，此处假实现不检查) */
+    /* 卸力确认后可正常推进到 ARMED */
     Boot();
     Do_Unload();
     Run_Shot_Until(SHOT_ARMED);
-    CHECK((Dart_Fsm_Get()->step == SHOT_ARMED) && (g_tone_cnt[BUZZER_TONE_ARMED] == 1),
-          "进入待发应有 ARMED 提示音");
+    CHECK(Dart_Fsm_Get()->step == SHOT_ARMED, "卸力确认后应能进入待发");
 }
 
 static void Check_Tune(void)
@@ -552,7 +551,7 @@ int main(void)
     Check_Unload();
     Check_Retreat();
     Check_Direct_Release();
-    Check_Auto_Zero_And_Tone();
+    Check_Auto_Zero_And_Deny();
     Check_Tune();
     Check_Single_Side();
     Check_Force_Hooks();

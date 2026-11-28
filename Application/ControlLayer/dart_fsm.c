@@ -27,7 +27,6 @@
 #include "feeder.h"
 #include "tf_log.h"
 #include "link24g_protocol.h"
-#include "buzzer.h"
 #include "dart_tune.h"
 #include "dart_param.h"
 
@@ -219,9 +218,6 @@ static void Fsm_Goto(shot_step_e next, uint32_t now)
     s_fsm.step = next;
     s_fsm.step_tick = now;
     (void)Log_Event(LOG_EVT_SHOT_STEP, (int32_t)next);
-    if (next == SHOT_ARMED) {
-        Buzzer_Play(BUZZER_TONE_ARMED);
-    }
     if (!Fsm_Step_Enter(next, now)) {
         Fault_Set(FAULT_SHOT_REQUEST_REJECT);
         Fsm_Abort();
@@ -279,7 +275,6 @@ static void Fsm_Try_Start(uint32_t now)
     s_fsm.last_start_deny = Fsm_Start_Check();
     if (s_fsm.last_start_deny != 0U) {
         s_fsm.batch_active = false;
-        Buzzer_Play(BUZZER_TONE_DENY);
         return;
     }
     s_fsm.degrade_mask = 0U;
@@ -317,7 +312,6 @@ static void Fsm_Try_Resume(bool feed_confirmed, uint32_t now)
     }
     s_fsm.last_start_deny = deny;
     if (deny != 0U) {
-        Buzzer_Play(BUZZER_TONE_DENY);
         return;
     }
     if (feed_broken) {
@@ -337,7 +331,6 @@ static void Fsm_Try_Fire(bool confirm_ok, uint32_t now)
     s_fsm.last_fire_deny = gate.deny_mask;
     if (!gate.allow) {
         (void)Log_Event(LOG_EVT_FIRE_DENIED, (int32_t)gate.deny_mask);
-        Buzzer_Play(BUZZER_TONE_DENY);
         return;
     }
     /* 释放前冻结力环，释放过程中不再追力 */
@@ -700,7 +693,6 @@ static void Fsm_Unload_Start(uint32_t now)
 {
     s_fsm.last_unload_deny = Fsm_Unload_Check();
     if (s_fsm.last_unload_deny != 0U) {
-        Buzzer_Play(BUZZER_TONE_DENY);
         return;
     }
     Fsm_Manual_Discard_Abort();

@@ -24,7 +24,6 @@ uint32_t       g_fault_mask = 0U;
 feeder_status_e g_feeder = FEEDER_IDLE;
 int            g_trigger_release_cnt = 0;        /* 撒放器释放请求次数 */
 int            g_zero_req_cnt[3];
-int            g_tone_cnt[BUZZER_TONE_NUM];
 int            g_link_sync_cnt = 0;
 uint8_t        g_link_sync_shot = 0U;
 int            g_shot_inc_cnt = 0;              /* 累计计数 +1 次数 */
@@ -75,7 +74,6 @@ void Fakes_Reset(void)
     g_feeder = FEEDER_IDLE;
     g_trigger_release_cnt = 0;
     memset(g_zero_req_cnt, 0, sizeof(g_zero_req_cnt));
-    memset(g_tone_cnt, 0, sizeof(g_tone_cnt));
     g_link_sync_cnt = 0;
     g_link_sync_shot = 0U;
     g_shot_inc_cnt = 0;
@@ -258,4 +256,3 @@ bool Log_Event(log_event_e code, int32_t arg)
 /* ---------- 2.4G ---------- */
 void Link24g_Notify_Shot(uint8_t shot_no) { g_link_sync_cnt++; g_link_sync_shot = shot_no; }
 void Dart_Param_Shot_Inc(void) { g_shot_inc_cnt++; }
-void Buzzer_Play(buzzer_tone_e tone) { if (tone < BUZZER_TONE_NUM) g_tone_cnt[tone]++; }

@@ -3,8 +3,8 @@
  * @file    led.c
  * @author  RobotPilots 镖架电控
  * @brief   状态指示灯(妙板板载单颗 WS2812)
- * @version V0.9
- * @date    2026-11-12
+ * @version V1.0
+ * @date    2026-11-28
  ******************************************************************************
  * @attention
  *  Led_Set 与 Led_Flush 只在 LedTask 中调用，单写者，不需要加锁。
@@ -33,8 +33,6 @@ static const led_rgb_mask_t s_color_mask[LED_COLOR_NUM] = {
     [LED_COLOR_OFF]    = { 0U, 0U, 0U },
     [LED_COLOR_RED]    = { 1U, 0U, 0U },
     [LED_COLOR_GREEN]  = { 0U, 1U, 0U },
-    [LED_COLOR_BLUE]   = { 0U, 0U, 1U },
-    [LED_COLOR_YELLOW] = { 1U, 1U, 0U },
 };
 
 static led_color_e s_color = LED_COLOR_OFF;  /* 当前颜色 */

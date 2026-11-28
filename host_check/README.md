@@ -1,6 +1,6 @@
 # host_check：上位机纯逻辑检查
 
-- 用途：在 PC 上检查 `Application/ControlLayer/dart_fsm.c` 的状态机判定。覆盖内容包括模式映射、SAFE 受控回退、人工卸力、自动找零、提示音和 PID 调参接口。
+- 用途：在 PC 上检查 `Application/ControlLayer/dart_fsm.c` 的状态机判定。覆盖内容包括模式映射、SAFE 受控回退、人工卸力、自动找零、启动被拒和 PID 调参接口。
 - 边界：
   - 机构、设备、协议都由 `fakes.c` 中的假实现替代；
   - 固件源码不为检查做任何改动，本目录也不加入 `.uvprojx`；
@@ -93,7 +93,6 @@ gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application
 | check_tune | 31（2026-11-28） | 未找零点动与速度统计、单轴找零回 home、GOTO 统计、往返计数与停止、参数截断与找零方向固定、卸力与退出、上膛 MID 保护和储能变化即停 |
 | check_axis | 13 | 通用轴 |
 | check_link24g | 全部通过 | 2.4G 帧 |
-| check_led_rule | 14 | 单灯灯语 |
 | check_force_ctrl | 24 | 单向逼近、超调回退、稳定计时、漂移重调、各类失败、参数拒绝、NaN |
 | check_loadcell | 22 | 换算与方向、未标定/未去皮、饱和、卡低、超时、双路一致性、平均与标定 |
 | check_judge | 16 | 粘包半包、CRC 错误重同步、0x0001/0x020A/0x0105/0x0201 解码、许可判定 |
@@ -104,6 +103,5 @@ gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application
 
 - `dart_fsm.c` 新增了对其他模块的调用时，要在 `fakes.c` 中补上对应的假实现。
 - `stubs/` 中的头文件只用于隔离 HAL 和 CAN 依赖；字段要和固件中的同名结构保持一致。
-- 单灯灯语（V0.9）：在 `code\damiao_board\RP27_Dart_H7` 下执行
-  `gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application/ControlLayer -I Application/DeviceLayer host_check/check_led_rule.c Application/ControlLayer/led_rule.c -o host_check/check_led_rule.exe`，再运行 `.\host_check\check_led_rule.exe`（14 项）。
+- V1.5（2026-11-28）：灯语精简为心跳灯，`led_rule.c` 与 `check_led_rule` 一并删除；check_fsm 第 5 组的提示音检查改为检查启动被拒原因和步骤。
 - 妙板移植（2026-11-11）：HAL 桩改名为 `stubs/stm32h7xx_hal.h`，检查用例和被测源码都没有改动。当天结果：check_fsm 53 项、check_axis 13 项、check_link24g 全部通过。
