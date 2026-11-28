@@ -2,6 +2,11 @@
 
 标定、调参的结果也记在这里：写明日期、镖架编号或版本、测量人、对应的机构状态。
 
+- 2026-11-28 V1.3 补充（精简调参配置）：
+  - `MemRW3_调参_Yaw/变力/上膛.json` 只保留调参要写和要看的变量，四组：观察、运动统计、命令、参数（56/57/59 个变量，5/5/7 条曲线）
+  - 删除 `MemRW3_调参_全.json` 及其 spec；临时要看的变量在 MemRW3 变量树里手动添加
+  - `G:\STM32_ALL\RM\.claude\settings.local.json` 中 memrw3 MCP 由禁用改为启用（工程外设置）
+
 - 2026-11-28 V1.3（调参接口改为命令字 + 运动统计，按 axis-tuning 方法）：
   - `dart_tune` V0.2：`g_dart_tune` 改为命令字（1 找零、2 GOTO、3 停止、4 点动、5 往返、6 卸力），写 `cmd` 后 1 周期执行并清零，结果 `cmd_ok/deny/cmd_cnt`；删除旧的 `mode/speed_rpm/pos_target/pos_speed_limit/seq`
   - 单轴找零（原来只能遥控三轴一起找零）；点动在未找零时也可用（无软限位，只靠 `jog_out_max` 限电流、`jog_ms` 限时，`jog_out_max = 0` 拒绝）
