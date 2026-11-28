@@ -16,8 +16,9 @@
 | [遥控器手册](docs/遥控器手册.md) | 遥控映射、灯语、提示音、操作步骤 | 遥控映射不变；灯语已改为妙板单灯 |
 | [状态机说明](docs/状态机说明.md) | 模式、储能规则、单发与卸力状态表 | 适用（上层逻辑未改） |
 | [标定与测量](docs/标定与测量.md) | 待标定参数、零点、行程测量 | 适用 |
-| [PID 调试指南](docs/PID调试指南.md) | 控制结构、`g_dart_tune` | 适用 |
-| [调试与调参](docs/调试与调参.md) | Ozone / MemRW3 配置 | 已改为 H7；C 板的 MemRW3 JSON 不能用。V1.0 新增 `MemRW3_测力与裁判.json`（spec：`memrw3_spec_测力裁判.json`） |
+| [镖架调参教程](docs/镖架调参教程.md) | **三轴调参主线**（axis-tuning 方法）：方向、找零、速度环、位置环、提速、到位判定、验收、写回；调参命令字和判读规则 | V1.3 新增，调轴先读这篇 |
+| [PID 调试指南](docs/PID调试指南.md) | 控制结构与 PID 原理、`g_dart_tune` 字段 | 适用；操作步骤以镖架调参教程为准 |
+| [调试与调参](docs/调试与调参.md) | Ozone / MemRW3 配置 | 已改为 H7；C 板的 MemRW3 JSON 不能用。V1.0 新增 `MemRW3_测力与裁判.json`；V1.3 调参配置换成 `MemRW3_调参_Yaw/变力/上膛/全.json`（spec：`memrw3_spec_调参_*.json`） |
 | [host_check/README.md](host_check/README.md) | 上位机纯逻辑检查 | 适用 |
 | [CHANGELOG](CHANGELOG.md) | 修改记录、标定和调参记录 | — |
 

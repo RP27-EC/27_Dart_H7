@@ -3,13 +3,14 @@
  * @file    mech_axis.c
  * @author  RobotPilots 镖架电控
  * @brief   单电机位置轴实现
- * @version V0.1
- * @date    2026-11-02
+ * @version V0.2
+ * @date    2026-11-28
  ******************************************************************************
  * @attention
  *  串级：位置误差 -> 位置环 -> 目标转速(限 speed_limit)
  *        -> 速度环 -> 电流指令(限 out_max)。
  *  PID 误差由本文件计算后写入 err，再调用 single_pid_ctrl。
+ *  V0.2：到位/找零/堵转判定改用 RAM 参数；新增运动统计(只观测)。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -77,8 +78,8 @@ static float Mech_Axis_Position_Loop(mech_axis_t *axis)
 static bool Mech_Axis_Stall_Update(mech_axis_t *axis, uint32_t now)
 {
     const mech_axis_cfg_t *cfg = axis->cfg;
-    bool cond = (Dart_Abs_F(axis->output) >= cfg->stall_out_min) &&
-                (Dart_Abs_F(axis->speed) <= cfg->stall_speed_max);
+    bool cond = (Dart_Abs_F(axis->output) >= axis->stall_out_min) &&
+                (Dart_Abs_F(axis->speed) <= axis->stall_speed_max);
 
     if (!cond) {
         axis->stall_active = false;
@@ -105,7 +106,108 @@ static bool Mech_Axis_Settle_Update(mech_axis_t *axis, uint32_t now)
         axis->settle_active = true;
         axis->settle_tick = now;
     }
-    return Dart_Time_Elapsed(now, axis->settle_tick, axis->cfg->arrive_hold_ms);
+    return Dart_Time_Elapsed(now, axis->settle_tick, axis->arrive_hold_ms);
+}
+
+/**
+ * @brief  结束本次运动统计，写入 last_*
+ * @param  ok true 到位完成，false 运动中故障
+ */
+static void Mech_Axis_Stat_End(mech_axis_t *axis, bool ok)
+{
+    mech_axis_stat_t *st = &axis->stat;
+
+    if (!axis->mv_on) {
+        return;
+    }
+    axis->mv_on = false;
+    st->last_ok = ok ? 1U : 0U;
+    st->last_dist = axis->mv_dist;
+    st->last_ms = axis->mv_ms;
+    st->last_in_ms = axis->mv_in ? axis->mv_in_ms : 0U;
+    st->last_over = axis->mv_over;
+    st->last_spd_peak = axis->mv_spd_peak;
+    st->last_out_peak = axis->mv_out_peak;
+    st->last_sat_ms = axis->mv_sat_ms;
+    st->last_end_err = axis->target - axis->pos;
+    st->hold_err_max = 0;
+    if (ok) {
+        st->move_cnt++;
+    } else {
+        st->fail_cnt++;
+    }
+}
+
+/**
+ * @brief  运动中每周期累计统计(按 1ms 周期计时长)
+ */
+static void Mech_Axis_Stat_Move(mech_axis_t *axis, uint32_t now)
+{
+    float out_abs = Dart_Abs_F(axis->output);
+    float spd_abs = Dart_Abs_F(axis->speed);
+    int32_t over = (int32_t)axis->mv_dir * (axis->pos - axis->target);
+
+    axis->mv_ms = now - axis->mv_tick;
+    if (over > axis->mv_over) {
+        axis->mv_over = over;
+    }
+    if (spd_abs > axis->mv_spd_peak) {
+        axis->mv_spd_peak = spd_abs;
+    }
+    if (out_abs > axis->mv_out_peak) {
+        axis->mv_out_peak = out_abs;
+    }
+    if (out_abs >= (0.98f * axis->cfg->out_max)) {
+        axis->mv_sat_ms++;
+    }
+    if (!axis->mv_in && Mech_Axis_Is_At(axis, axis->target)) {
+        axis->mv_in = true;
+        axis->mv_in_ms = now - axis->mv_tick;
+    }
+}
+
+/**
+ * @brief  到位保持期间记录|误差|峰值
+ */
+static void Mech_Axis_Stat_Hold(mech_axis_t *axis)
+{
+    int32_t e = axis->target - axis->pos;
+
+    e = (e < 0) ? -e : e;
+    if (e > axis->stat.hold_err_max) {
+        axis->stat.hold_err_max = e;
+    }
+}
+
+/**
+ * @brief  速度阶跃每周期累计统计
+ */
+static void Mech_Axis_Stat_Speed(mech_axis_t *axis, uint32_t now)
+{
+    mech_axis_stat_t *st = &axis->stat;
+    float out_abs = Dart_Abs_F(axis->output);
+    float dir = (axis->tune_speed >= 0.0f) ? 1.0f : -1.0f;
+    float v = dir * axis->speed;
+
+    if (axis->spd_new) {
+        axis->spd_new = false;
+        axis->spd_tick = now;
+    }
+    if (out_abs > st->spd_out_peak) {
+        st->spd_out_peak = out_abs;
+    }
+    if (out_abs >= (0.98f * axis->tune_out_max)) {
+        st->spd_sat_ms++;
+    }
+    if (axis->tune_speed == 0.0f) {
+        return;
+    }
+    if (v > (dir * st->spd_peak)) {
+        st->spd_peak = dir * v;
+    }
+    if ((st->spd_rise_ms == 0U) && (v >= (0.9f * Dart_Abs_F(axis->tune_speed)))) {
+        st->spd_rise_ms = ((now - axis->spd_tick) > 0U) ? (now - axis->spd_tick) : 1U;
+    }
 }
 
 /**
@@ -113,6 +215,7 @@ static bool Mech_Axis_Settle_Update(mech_axis_t *axis, uint32_t now)
  */
 static void Mech_Axis_Enter_Fault(mech_axis_t *axis, mech_axis_err_e err)
 {
+    Mech_Axis_Stat_End(axis, false);
     axis->status = MECH_AXIS_FAULT;
     axis->err    = err;
     axis->target = axis->pos;
@@ -148,6 +251,14 @@ void Mech_Axis_Init(mech_axis_t *axis, const mech_axis_cfg_t *cfg)
     axis->pos_min = cfg->pos_min;
     axis->pos_max = cfg->pos_max;
     axis->move_timeout = cfg->move_timeout_ms;
+    axis->arrive_err = cfg->arrive_err;
+    axis->arrive_speed = cfg->arrive_speed;
+    axis->arrive_hold_ms = cfg->arrive_hold_ms;
+    axis->zero_speed = cfg->zero_speed;
+    axis->zero_out_max = cfg->zero_out_max;
+    axis->stall_out_min = cfg->stall_out_min;
+    axis->stall_speed_max = cfg->stall_speed_max;
+    axis->tune_out_max = cfg->out_max;
     axis->status = MECH_AXIS_DISABLED;
     axis->err = MECH_AXIS_ERR_NONE;
 }
@@ -177,11 +288,13 @@ void Mech_Axis_Step(mech_axis_t *axis, uint32_t now)
 
     switch (axis->status) {
         case MECH_AXIS_ZEROING:
-            axis->output = Mech_Axis_Speed_Loop(axis, &axis->zero_pid, cfg->zero_speed, cfg->zero_out_max);
+            axis->output = Mech_Axis_Speed_Loop(axis, &axis->zero_pid, axis->zero_speed, axis->zero_out_max);
             if (Mech_Axis_Stall_Update(axis, now)) {
                 /* 堵转点即零点 */
                 axis->zero_ref = raw_sum;
                 axis->zeroed   = true;
+                axis->stat.zero_cnt++;
+                axis->stat.zero_raw = raw_sum;
                 axis->pos      = 0;
                 axis->target   = 0;
                 axis->stall_active = false;
@@ -197,8 +310,10 @@ void Mech_Axis_Step(mech_axis_t *axis, uint32_t now)
 
         case MECH_AXIS_MOVING:
             axis->output = Mech_Axis_Position_Loop(axis);
+            Mech_Axis_Stat_Move(axis, now);
             if (Mech_Axis_Settle_Update(axis, now)) {
                 axis->status = MECH_AXIS_ARRIVED;
+                Mech_Axis_Stat_End(axis, true);
             } else if (cfg->stall_check_in_move && Mech_Axis_Stall_Update(axis, now)) {
                 Mech_Axis_Enter_Fault(axis, MECH_AXIS_ERR_STALL);
             } else if (Dart_Time_Elapsed(now, axis->phase_tick, axis->move_timeout)) {
@@ -221,16 +336,19 @@ void Mech_Axis_Step(mech_axis_t *axis, uint32_t now)
 
         case MECH_AXIS_ARRIVED:
             axis->output = Mech_Axis_Position_Loop(axis);
+            Mech_Axis_Stat_Hold(axis);
             break;
 
         case MECH_AXIS_TUNE_SPEED:
-            if (((axis->pos >= axis->pos_max) && (axis->tune_speed > 0.0f)) ||
-                ((axis->pos <= axis->pos_min) && (axis->tune_speed < 0.0f))) {
-                /* 到软限位：转为原地保持 */
+            if (axis->zeroed &&
+                (((axis->pos >= axis->pos_max) && (axis->tune_speed > 0.0f)) ||
+                 ((axis->pos <= axis->pos_min) && (axis->tune_speed < 0.0f)))) {
+                /* 到软限位转保持，未找零不限 */
                 Mech_Axis_Hold(axis);
                 axis->output = Mech_Axis_Position_Loop(axis);
             } else {
-                axis->output = Mech_Axis_Speed_Loop(axis, &axis->spd_pid, axis->tune_speed, cfg->out_max);
+                axis->output = Mech_Axis_Speed_Loop(axis, &axis->spd_pid, axis->tune_speed, axis->tune_out_max);
+                Mech_Axis_Stat_Speed(axis, now);
                 if (cfg->stall_check_in_move && Mech_Axis_Stall_Update(axis, now)) {
                     Mech_Axis_Enter_Fault(axis, MECH_AXIS_ERR_STALL);
                 }
@@ -279,6 +397,7 @@ void Mech_Axis_Disable(mech_axis_t *axis)
     if (axis->status == MECH_AXIS_FAULT) {
         return;
     }
+    axis->mv_on = false;
     axis->status = MECH_AXIS_DISABLED;
     axis->output = 0.0f;
     Mech_Axis_Reset_Pid(axis);
@@ -299,6 +418,7 @@ bool Mech_Axis_Request_Zero(mech_axis_t *axis, uint32_t now)
     axis->zeroed = false;
     axis->stall_active = false;
     axis->phase_tick = now;
+    axis->mv_on = false;
     Mech_Axis_Reset_Pid(axis);
     axis->status = MECH_AXIS_ZEROING;
     return true;
@@ -335,6 +455,17 @@ bool Mech_Axis_Request_Move(mech_axis_t *axis, int32_t target, float speed_limit
     axis->settle_active = false;
     axis->stall_active = false;
     axis->status = MECH_AXIS_MOVING;
+    axis->mv_on = true;
+    axis->mv_in = false;
+    axis->mv_dist = target - axis->pos;
+    axis->mv_dir = (axis->mv_dist >= 0) ? 1 : -1;
+    axis->mv_tick = now;
+    axis->mv_ms = 0U;
+    axis->mv_over = 0;
+    axis->mv_spd_peak = 0.0f;
+    axis->mv_out_peak = 0.0f;
+    axis->mv_sat_ms = 0U;
+    axis->mv_in_ms = 0U;
     return true;
 }
 
@@ -348,6 +479,7 @@ void Mech_Axis_Hold(mech_axis_t *axis)
     }
     axis->target = axis->pos;
     axis->speed_limit = axis->cfg->speed_max;
+    axis->mv_on = false;
     axis->status = MECH_AXIS_HOLD;
 }
 
@@ -363,20 +495,32 @@ bool Mech_Axis_Request_Home(mech_axis_t *axis, uint32_t now)
 /**
  * @brief  调试速度模式：内环单独闭环到 speed_rpm
  * @param  speed_rpm 逻辑目标转速 rpm，可每周期更新
- * @retval false 未找零或处于 DISABLED/FAULT/ZEROING
- * @note   仅供 PID 调参；退出时调用 Mech_Axis_Hold
+ * @param  out_max   电流限幅 raw，≤0 或超过配置限幅时用配置限幅
+ * @retval false 处于 DISABLED/FAULT/ZEROING
+ * @note   仅供调参，调用方负责限时并在结束时调用 Mech_Axis_Hold。
+ *         WARNING: 未找零时没有软限位，只靠 out_max 限电流，须小转速、短时。
  */
-bool Mech_Axis_Tune_Speed(mech_axis_t *axis, float speed_rpm)
+bool Mech_Axis_Tune_Speed(mech_axis_t *axis, float speed_rpm, float out_max)
 {
-    if (!axis->zeroed ||
-        (axis->status == MECH_AXIS_DISABLED) ||
+    if ((axis->status == MECH_AXIS_DISABLED) ||
         (axis->status == MECH_AXIS_FAULT) ||
         (axis->status == MECH_AXIS_ZEROING)) {
         return false;
     }
+    axis->tune_out_max = ((out_max > 0.0f) && (out_max < axis->cfg->out_max)) ?
+                         out_max : axis->cfg->out_max;
+    if ((axis->status != MECH_AXIS_TUNE_SPEED) || (axis->tune_speed != speed_rpm)) {
+        /* 新阶跃：统计清零 */
+        axis->spd_new = true;
+        axis->stat.spd_rise_ms = 0U;
+        axis->stat.spd_peak = 0.0f;
+        axis->stat.spd_out_peak = 0.0f;
+        axis->stat.spd_sat_ms = 0U;
+    }
     if (axis->status != MECH_AXIS_TUNE_SPEED) {
         axis->spd_pid.integral = 0.0f;
         axis->stall_active = false;
+        axis->mv_on = false;
     }
     axis->tune_speed = speed_rpm;
     axis->status = MECH_AXIS_TUNE_SPEED;
@@ -417,6 +561,7 @@ void Mech_Axis_Jog(mech_axis_t *axis, int32_t delta)
     }
     axis->target = target;
     axis->speed_limit = cfg->speed_max;
+    axis->mv_on = false;
     axis->status = MECH_AXIS_HOLD;
 }
 
@@ -470,8 +615,8 @@ void Mech_Axis_Clear_Fault(mech_axis_t *axis)
  */
 bool Mech_Axis_Is_At(const mech_axis_t *axis, int32_t pos)
 {
-    return (Dart_Abs_F((float)(pos - axis->pos)) <= axis->cfg->arrive_err) &&
-           (Dart_Abs_F(axis->speed) <= axis->cfg->arrive_speed);
+    return (Dart_Abs_F((float)(pos - axis->pos)) <= axis->arrive_err) &&
+           (Dart_Abs_F(axis->speed) <= axis->arrive_speed);
 }
 
 /**

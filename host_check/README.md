@@ -63,11 +63,18 @@ V1.1 新增串口屏帧检查（`screen_frame.h`，纯头文件）：
 gcc -std=c99 -Wall -I Application/ProtocolLayer host_check/check_screen.c -o host_check/check_screen.exe
 ```
 
+V1.3 新增调参接口检查（真实 `dart_tune.c` + `mech_axis.c`，电机用一阶惯性模型，限位用硬墙模拟）：
+
+```powershell
+gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application/ControlLayer -I Application/ModuleLayer host_check/check_tune.c Application/ControlLayer/dart_tune.c Application/ModuleLayer/mech_axis.c -o host_check/check_tune.exe
+```
+
 逐个运行生成的 exe。退出码为 0 表示全部通过。生成的 exe 是临时文件，用完后删除。
 
 | 检查 | 项数（2026-11-16） | 覆盖 |
 |---|---|---|
-| check_fsm | 61 | 状态机；V1.0 增加力闭环钩子（取消、冻结、F小记录、失败转故障）；V1.2 释放一发累计计数 +1 |
+| check_fsm | 62（2026-11-28） | 状态机；V1.0 增加力闭环钩子（取消、冻结、F小记录、失败转故障）；V1.2 释放一发累计计数 +1；V1.3 调参命令字的模式门控、退出、上膛储能拒绝、参数截断 |
+| check_tune | 31（2026-11-28） | 未找零点动与速度统计、单轴找零回 home、GOTO 统计、往返计数与停止、参数截断与找零方向固定、卸力与退出、上膛 MID 保护和储能变化即停 |
 | check_axis | 13 | 通用轴 |
 | check_link24g | 全部通过 | 2.4G 帧 |
 | check_led_rule | 14 | 单灯灯语 |

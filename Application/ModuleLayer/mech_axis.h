@@ -3,11 +3,13 @@
  * @file    mech_axis.h
  * @author  RobotPilots 镖架电控
  * @brief   单电机位置轴：堵转找零、串级位置控制、到位/超时/堵转判定
- * @version V0.1
- * @date    2026-11-02
+ * @version V0.2
+ * @date    2026-11-28
  ******************************************************************************
  * @attention
  *  上膛、变力、Yaw 三个机构共用本对象，差异只在配置表。
+ *  V0.2：到位判定与找零/堵转参数复制到 RAM 可在线改；新增运动统计 stat
+ *        (只观测，不参与控制)；调试速度模式可在未找零时以限幅点动。
  *  1. 逻辑位置 pos = dir_sign * (encoder_sum - zero_ref)，单位 count；
  *     逻辑转速与输出同样乘 dir_sign，安装方向只改配置。
  *  2. 只在 ControlTask 中调用 Step 与各请求函数(单一写者)。
@@ -22,6 +24,12 @@
  *  9. HOLD 时若目标与位置相差超过 hold_stall_err 且满足堵转条件，判为卡死；
  *     正常顶着负载保持(误差小)不误报。点动目标最多超前实际位置 jog_lead_max。
  * 10. 离线故障优先级最高，可覆盖已有的其它故障。
+ * 11. arrive_* / zero_speed / zero_out_max / stall_* 初始化时从配置表复制，
+ *     之后到位判定、找零和堵转判定只用 RAM 值；掉电恢复配置值。
+ * 12. stat 每 1ms 更新：一次运动从 Request_Move 受理开始，到 ARRIVED 或
+ *     FAULT 结束时把本次结果写入 last_*；中途 Hold/新请求则本次作废。
+ * 13. TUNE_SPEED 未找零时不受软限位约束，只靠 tune_out_max 限电流和
+ *     调用方限时；已找零时仍在软限位处转为保持。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -104,6 +112,30 @@ typedef struct {
 } mech_axis_cfg_t;
 
 /**
+ * @brief  运动统计(只读观测，调参判读用)
+ */
+typedef struct {
+    uint32_t move_cnt;       /* 到位完成次数 */
+    uint32_t fail_cnt;       /* 运动中故障次数 */
+    uint8_t  last_ok;        /* 1 上次到位 0 上次故障 */
+    int32_t  last_dist;      /* 上次距离 count，带符号 */
+    uint32_t last_ms;        /* 受理到到位 ms，含持续 */
+    uint32_t last_in_ms;     /* 受理到首进到位带 ms */
+    int32_t  last_over;      /* 冲过目标 count，≥0 */
+    float    last_spd_peak;  /* |转速|峰值 rpm */
+    float    last_out_peak;  /* |电流指令|峰值 raw */
+    uint32_t last_sat_ms;    /* 电流顶限幅时长 ms */
+    int32_t  last_end_err;   /* 到位时目标-实际 count */
+    int32_t  hold_err_max;   /* 到位后|误差|峰值 count */
+    uint32_t zero_cnt;       /* 找零成功次数 */
+    int32_t  zero_raw;       /* 最近零点原始累计 count */
+    uint32_t spd_rise_ms;    /* 速度阶跃到90%用时 ms */
+    float    spd_peak;       /* 速度阶跃同向峰值 rpm */
+    float    spd_out_peak;   /* 速度阶跃|电流|峰值 raw */
+    uint32_t spd_sat_ms;     /* 速度阶跃顶限幅 ms */
+} mech_axis_stat_t;
+
+/**
  * @brief  轴运行对象
  */
 typedef struct {
@@ -130,6 +162,28 @@ typedef struct {
     bool     settle_active;       /* 到位条件成立中 */
     uint32_t stall_tick;          /* 堵转条件起始 ms */
     bool     stall_active;        /* 堵转条件成立中 */
+    float    arrive_err;          /* 到位误差 count，可在线改 */
+    float    arrive_speed;        /* 到位转速 rpm，可在线改 */
+    uint32_t arrive_hold_ms;      /* 到位持续 ms，可在线改 */
+    float    zero_speed;          /* 找零转速 rpm，可在线改 */
+    float    zero_out_max;        /* 找零限幅 raw，可在线改 */
+    float    stall_out_min;       /* 堵转电流门限 raw */
+    float    stall_speed_max;     /* 堵转转速门限 rpm */
+    float    tune_out_max;        /* 速度调试限幅 raw */
+    mech_axis_stat_t stat;        /* 运动统计，只读 */
+    bool     mv_on;               /* 统计：运动进行中 */
+    bool     mv_in;               /* 统计：已进过到位带 */
+    int8_t   mv_dir;              /* 统计：运动方向 ±1 */
+    uint32_t mv_tick;             /* 统计：受理时刻 ms */
+    uint32_t mv_ms;               /* 统计：已用时 ms */
+    int32_t  mv_dist;             /* 统计：本次距离 count */
+    int32_t  mv_over;             /* 统计：冲过量 count */
+    float    mv_spd_peak;         /* 统计：转速峰值 rpm */
+    float    mv_out_peak;         /* 统计：电流峰值 raw */
+    uint32_t mv_sat_ms;           /* 统计：顶限幅 ms */
+    uint32_t mv_in_ms;            /* 统计：首进带 ms */
+    uint32_t spd_tick;            /* 统计：速度阶跃起始 ms */
+    bool     spd_new;             /* 统计：待记录阶跃起点 */
 } mech_axis_t;
 
 /* Exported functions --------------------------------------------------------*/
@@ -141,7 +195,7 @@ bool Mech_Axis_Request_Zero(mech_axis_t *axis, uint32_t now);
 bool Mech_Axis_Request_Move(mech_axis_t *axis, int32_t target, float speed_limit, uint32_t now);
 void Mech_Axis_Hold(mech_axis_t *axis);
 bool Mech_Axis_Request_Home(mech_axis_t *axis, uint32_t now);
-bool Mech_Axis_Tune_Speed(mech_axis_t *axis, float speed_rpm);
+bool Mech_Axis_Tune_Speed(mech_axis_t *axis, float speed_rpm, float out_max);
 void Mech_Axis_Jog(mech_axis_t *axis, int32_t delta);
 void Mech_Axis_Set_Zero_Here(mech_axis_t *axis);
 void Mech_Axis_Force_Fault(mech_axis_t *axis, mech_axis_err_e err);

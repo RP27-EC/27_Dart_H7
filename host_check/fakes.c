@@ -33,12 +33,20 @@ int            g_force_cancel_cnt = 0;
 int            g_force_freeze_cnt = 0;
 int            g_force_small_cnt = 0;
 
+/* 调参接口截断参数时要读配置限幅与找零方向 */
+static const mech_axis_cfg_t s_fake_loader_cfg = { .out_max = 16000.0f, .speed_max = 7500.0f, .zero_speed = -1000.0f };
+static const mech_axis_cfg_t s_fake_tension_cfg = { .out_max = 16000.0f, .speed_max = 6000.0f, .zero_speed = -1500.0f };
+static const mech_axis_cfg_t s_fake_yaw_cfg = { .out_max = 9000.0f, .speed_max = 8000.0f, .zero_speed = -2500.0f };
+
 void Fakes_Reset(void)
 {
     memset(&g_rc, 0, sizeof(g_rc));
     memset(&g_loader_axis, 0, sizeof(g_loader_axis));
     memset(&g_tension_axis, 0, sizeof(g_tension_axis));
     memset(&g_yaw_axis, 0, sizeof(g_yaw_axis));
+    g_loader_axis.cfg = &s_fake_loader_cfg;
+    g_tension_axis.cfg = &s_fake_tension_cfg;
+    g_yaw_axis.cfg = &s_fake_yaw_cfg;
     g_loader_axis.zeroed = true;
     g_tension_axis.zeroed = true;
     g_yaw_axis.zeroed = true;
@@ -99,9 +107,11 @@ bool Mech_Axis_Request_Zero(mech_axis_t *axis, uint32_t now)
     return true;
 }
 void Mech_Axis_Jog(mech_axis_t *axis, int32_t delta) { (void)axis; (void)delta; }
-bool Mech_Axis_Tune_Speed(mech_axis_t *axis, float speed_rpm)
+bool Mech_Axis_Tune_Speed(mech_axis_t *axis, float speed_rpm, float out_max)
 {
-    if (!Axis_Can_Move(axis)) return false;
+    (void)out_max;
+    if ((axis->status == MECH_AXIS_DISABLED) || (axis->status == MECH_AXIS_FAULT) ||
+        (axis->status == MECH_AXIS_ZEROING)) return false;
     axis->tune_speed = speed_rpm;
     axis->status = MECH_AXIS_TUNE_SPEED;
     return true;

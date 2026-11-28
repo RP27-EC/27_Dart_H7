@@ -2,12 +2,15 @@
  ******************************************************************************
  * @file    dart_tune.c
  * @author  RobotPilots 镖架电控
- * @brief   PID 调参接口实现
- * @version V0.1
- * @date    2026-11-03
+ * @brief   调参接口实现：命令字、点动/往返任务、在线参数截断下发
+ * @version V0.2
+ * @date    2026-11-28
  ******************************************************************************
  * @attention
- *  由 dart_fsm.c 在 MANUAL 分支调用；非手动模式时状态机负责调用 Dart_Tune_Stop。
+ *  1. 由 dart_fsm.c 每控制周期调用 Dart_Tune_Run；非手动模式传 manual_mode=false，
+ *     此时只下发参数并拒绝命令，已接管则退出。
+ *  2. 只调用 Mech_Axis_* 接口，不直接写电机；输出仍由各机构 Step 计算。
+ *  3. 退出(Dart_Tune_Stop)只在接管中执行一次，不会打断随后状态机发起的回退。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -19,24 +22,49 @@
 #include "tension.h"
 #include "yaw.h"
 
+/* Private macro -------------------------------------------------------------*/
+#define TUNE_PAR_DEFAULT(PFX) {                         \
+    .pos_kp          = PFX##_POS_KP,                    \
+    .spd_kp          = PFX##_SPD_KP,                    \
+    .spd_ki          = PFX##_SPD_KI,                    \
+    .spd_imax        = PFX##_SPD_IMAX,                  \
+    .arrive_err      = PFX##_ARRIVE_ERR,                \
+    .arrive_speed    = PFX##_ARRIVE_SPEED,              \
+    .arrive_hold_ms  = PFX##_ARRIVE_HOLD_MS,            \
+    .zero_speed      = PFX##_ZERO_SPEED,                \
+    .zero_out_max    = PFX##_ZERO_OUT_MAX,              \
+    .zero_kp         = PFX##_ZERO_SPD_KP,               \
+    .zero_ki         = PFX##_ZERO_SPD_KI,               \
+    .zero_imax       = PFX##_ZERO_SPD_IMAX,             \
+    .stall_out_min   = PFX##_STALL_OUT_MIN,             \
+    .stall_speed_max = PFX##_STALL_SPEED_MAX,           \
+}
+
 /* Exported variables --------------------------------------------------------*/
-/* 调试器写入的调参控制块；固件只写 active/deny */
+/* 调试器写入的调参控制块；固件写只读字段并清零 cmd */
 volatile dart_tune_t g_dart_tune = {
     .enable = 0U,
     .axis = TUNE_AXIS_YAW,
-    .mode = TUNE_MODE_OFF,
-    .speed_rpm = 0.0f,
-    .pos_target = 0,
-    .pos_speed_limit = 0.0f,
-    .seq = 0U,
-    .active = 0U,
-    .deny = 0U,
+    .cmd = TUNE_CMD_NONE,
+    .goto_pos = 0,
+    .move_rpm = 0.0f,
+    .jog_rpm = 0.0f,
+    .jog_out_max = 3000.0f,
+    .jog_ms = 500U,
+    .pp_a = 0,
+    .pp_b = 0,
+    .pp_dwell_ms = 500U,
+    .par = {
+        TUNE_PAR_DEFAULT(LOADER),
+        TUNE_PAR_DEFAULT(TENSION),
+        TUNE_PAR_DEFAULT(YAW),
+    },
 };
 
 /* Private variables ---------------------------------------------------------*/
-static mech_axis_t *s_active_axis;   /* 当前接管的轴 */
-static uint32_t s_last_seq;          /* 已执行的位置请求序号 */
-static uint8_t  s_last_mode;         /* 上周期模式 */
+#if DART_TUNE_ENABLE
+static uint32_t s_job_tick;      /* 点动起始 / 往返到端点时刻 ms */
+static bool     s_pp_arrived;    /* 往返：已记录本端到位 */
 
 /* Private functions ---------------------------------------------------------*/
 static mech_axis_t *Tune_Axis(uint8_t axis)
@@ -53,89 +81,333 @@ static mech_axis_t *Tune_Axis(uint8_t axis)
     }
 }
 
+/**
+ * @brief  截断到 [lo, hi]，越界(含 NaN)计数
+ */
+static float Tune_Clamp(float v, float lo, float hi)
+{
+    if (!(v >= lo)) {
+        g_dart_tune.par_clamped++;
+        return lo;
+    }
+    if (v > hi) {
+        g_dart_tune.par_clamped++;
+        return hi;
+    }
+    return v;
+}
+
+/**
+ * @brief  截断一轴参数并写回 g_dart_tune，再写入轴对象
+ * @note   找零转速只能改大小，方向固定为配置方向，防止反向找零
+ */
+static void Tune_Apply_Par(volatile tune_axis_par_t *p, mech_axis_t *axis)
+{
+    const mech_axis_cfg_t *cfg = axis->cfg;
+    float sign = (cfg->zero_speed >= 0.0f) ? 1.0f : -1.0f;
+    float zs = p->zero_speed;
+    uint32_t hold = p->arrive_hold_ms;
+
+    p->pos_kp = Tune_Clamp(p->pos_kp, 0.0f, 5.0f);
+    p->spd_kp = Tune_Clamp(p->spd_kp, 0.0f, 100.0f);
+    p->spd_ki = Tune_Clamp(p->spd_ki, 0.0f, 10.0f);
+    p->spd_imax = Tune_Clamp(p->spd_imax, 0.0f, 100000.0f);
+    p->arrive_err = Tune_Clamp(p->arrive_err, 1.0f, 200000.0f);
+    p->arrive_speed = Tune_Clamp(p->arrive_speed, 1.0f, 2000.0f);
+    if (hold > 5000U) {
+        hold = 5000U;
+        g_dart_tune.par_clamped++;
+    }
+    p->arrive_hold_ms = hold;
+    if ((zs * sign) < 0.0f) {
+        zs = -zs;
+        g_dart_tune.par_clamped++;
+    }
+    p->zero_speed = sign * Tune_Clamp(zs * sign, 50.0f, 3000.0f);
+    p->zero_out_max = Tune_Clamp(p->zero_out_max, 0.0f, cfg->out_max);
+    p->zero_kp = Tune_Clamp(p->zero_kp, 0.0f, 20.0f);
+    p->zero_ki = Tune_Clamp(p->zero_ki, 0.0f, 5.0f);
+    p->zero_imax = Tune_Clamp(p->zero_imax, 0.0f, 100000.0f);
+    p->stall_out_min = Tune_Clamp(p->stall_out_min, 0.0f, cfg->out_max);
+    p->stall_speed_max = Tune_Clamp(p->stall_speed_max, 0.0f, 500.0f);
+
+    axis->pos_pid.kp = p->pos_kp;
+    axis->spd_pid.kp = p->spd_kp;
+    axis->spd_pid.ki = p->spd_ki;
+    axis->spd_pid.integral_max = p->spd_imax;
+    axis->arrive_err = p->arrive_err;
+    axis->arrive_speed = p->arrive_speed;
+    axis->arrive_hold_ms = p->arrive_hold_ms;
+    axis->zero_speed = p->zero_speed;
+    axis->zero_out_max = p->zero_out_max;
+    axis->zero_pid.kp = p->zero_kp;
+    axis->zero_pid.ki = p->zero_ki;
+    axis->zero_pid.integral_max = p->zero_imax;
+    axis->stall_out_min = p->stall_out_min;
+    axis->stall_speed_max = p->stall_speed_max;
+}
+
+/**
+ * @brief  结束点动/往返任务：任务轴原地保持
+ */
+static void Tune_Job_End(void)
+{
+    mech_axis_t *axis;
+
+    if (g_dart_tune.job != TUNE_CMD_NONE) {
+        axis = Tune_Axis(g_dart_tune.job_axis);
+        if (axis != NULL) {
+            Mech_Axis_Hold(axis);
+        }
+    }
+    g_dart_tune.job = TUNE_CMD_NONE;
+}
+
+/**
+ * @brief  确保轴可接收命令：DISABLED(被 RELEASE)时恢复原地保持
+ */
+static void Tune_Wake(mech_axis_t *axis)
+{
+    if (axis->status == MECH_AXIS_DISABLED) {
+        Mech_Axis_Enable(axis);
+    }
+}
+
+/**
+ * @brief  执行一条命令
+ * @retval 拒绝原因，0 表示已执行
+ */
+static uint32_t Tune_Exec(uint8_t cmd, mech_axis_t *axis, bool is_loader, uint32_t now)
+{
+    const mech_axis_cfg_t *cfg = axis->cfg;
+    float rpm;
+    int32_t a;
+    int32_t b;
+
+    switch (cmd) {
+        case TUNE_CMD_ZERO:
+            Tune_Wake(axis);
+            return Mech_Axis_Request_Zero(axis, now) ? 0U : TUNE_DENY_REJECT;
+
+        case TUNE_CMD_GOTO:
+            if (!axis->zeroed) {
+                return TUNE_DENY_NOT_ZEROED;
+            }
+            if ((g_dart_tune.goto_pos < axis->pos_min) || (g_dart_tune.goto_pos > axis->pos_max)) {
+                return TUNE_DENY_RANGE;
+            }
+            rpm = g_dart_tune.move_rpm;
+            if (is_loader && (g_dart_tune.goto_pos > LOADER_POS_MID) &&
+                ((rpm <= 0.0f) || (rpm > LOADER_SPEED_SLOW))) {
+                rpm = LOADER_SPEED_SLOW;   /* 越过 MID 即拉簧 */
+            }
+            Tune_Wake(axis);
+            return Mech_Axis_Request_Move(axis, g_dart_tune.goto_pos, rpm, now) ? 0U : TUNE_DENY_REJECT;
+
+        case TUNE_CMD_STOP:
+            Tune_Wake(axis);
+            Mech_Axis_Hold(axis);
+            return 0U;
+
+        case TUNE_CMD_JOG:
+            if ((g_dart_tune.jog_ms == 0U) || (g_dart_tune.jog_ms > TUNE_JOG_MS_MAX) ||
+                !(g_dart_tune.jog_out_max > 0.0f) || (g_dart_tune.jog_out_max > cfg->out_max) ||
+                !(Dart_Abs_F(g_dart_tune.jog_rpm) <= cfg->speed_max)) {
+                return TUNE_DENY_PARAM;
+            }
+            Tune_Wake(axis);
+            if (!Mech_Axis_Tune_Speed(axis, g_dart_tune.jog_rpm, g_dart_tune.jog_out_max)) {
+                return TUNE_DENY_REJECT;
+            }
+            g_dart_tune.job = TUNE_CMD_JOG;
+            g_dart_tune.job_axis = g_dart_tune.axis;
+            s_job_tick = now;
+            return 0U;
+
+        case TUNE_CMD_PINGPONG:
+            a = g_dart_tune.pp_a;
+            b = g_dart_tune.pp_b;
+            if (!axis->zeroed) {
+                return TUNE_DENY_NOT_ZEROED;
+            }
+            if (a == b) {
+                return TUNE_DENY_PARAM;
+            }
+            if ((a < axis->pos_min) || (a > axis->pos_max) || (b < axis->pos_min) || (b > axis->pos_max) ||
+                (is_loader && ((a > LOADER_POS_MID) || (b > LOADER_POS_MID)))) {
+                return TUNE_DENY_RANGE;
+            }
+            Tune_Wake(axis);
+            if (!Mech_Axis_Request_Move(axis, a, g_dart_tune.move_rpm, now)) {
+                return TUNE_DENY_REJECT;
+            }
+            g_dart_tune.job = TUNE_CMD_PINGPONG;
+            g_dart_tune.job_axis = g_dart_tune.axis;
+            g_dart_tune.pp_to_b = 0U;
+            g_dart_tune.pp_count = 0U;
+            s_pp_arrived = false;
+            return 0U;
+
+        case TUNE_CMD_RELEASE:
+            if (axis->status == MECH_AXIS_FAULT) {
+                return TUNE_DENY_REJECT;
+            }
+            Mech_Axis_Disable(axis);
+            return 0U;
+
+        default:
+            return TUNE_DENY_CMD;
+    }
+}
+
+/**
+ * @brief  点动/往返任务每周期推进
+ */
+static void Tune_Job_Run(uint32_t now)
+{
+    mech_axis_t *axis = Tune_Axis(g_dart_tune.job_axis);
+    int32_t next;
+
+    if (axis == NULL) {
+        g_dart_tune.job = TUNE_CMD_NONE;
+        return;
+    }
+    if (g_dart_tune.job == TUNE_CMD_JOG) {
+        if (axis->status != MECH_AXIS_TUNE_SPEED) {
+            /* 软限位/故障/被接管：任务结束 */
+            g_dart_tune.job = TUNE_CMD_NONE;
+        } else if (Dart_Time_Elapsed(now, s_job_tick, g_dart_tune.jog_ms) ||
+                   ((g_dart_tune.job_axis == TUNE_AXIS_LOADER) && axis->zeroed &&
+                    (axis->pos >= LOADER_POS_MID) && (axis->tune_speed > 0.0f))) {
+            Tune_Job_End();
+        } else {
+            /* 点动持续中 */
+        }
+        return;
+    }
+    if (g_dart_tune.job == TUNE_CMD_PINGPONG) {
+        if (axis->status == MECH_AXIS_MOVING) {
+            return;
+        }
+        if (axis->status != MECH_AXIS_ARRIVED) {
+            /* 故障/保持/失能：往返终止 */
+            g_dart_tune.job = TUNE_CMD_NONE;
+            return;
+        }
+        if (!s_pp_arrived) {
+            s_pp_arrived = true;
+            s_job_tick = now;
+            g_dart_tune.pp_count++;
+            return;
+        }
+        if (Dart_Time_Elapsed(now, s_job_tick, g_dart_tune.pp_dwell_ms)) {
+            g_dart_tune.pp_to_b = (g_dart_tune.pp_to_b != 0U) ? 0U : 1U;
+            next = (g_dart_tune.pp_to_b != 0U) ? g_dart_tune.pp_b : g_dart_tune.pp_a;
+            s_pp_arrived = false;
+            if (!Mech_Axis_Request_Move(axis, next, g_dart_tune.move_rpm, now)) {
+                Tune_Job_End();
+            }
+        }
+    }
+}
+
+#endif /* DART_TUNE_ENABLE */
+
 /* Exported functions --------------------------------------------------------*/
 /**
- * @brief  退出调参：被接管的轴原地保持
+ * @brief  退出接管：停任务，运动/找零/速度模式中的轴原地保持，失能轴恢复保持
+ * @note   未接管时不做任何事，可每周期调用
  */
 void Dart_Tune_Stop(void)
 {
-    if (s_active_axis != NULL) {
-        Mech_Axis_Hold(s_active_axis);
-        s_active_axis = NULL;
+#if DART_TUNE_ENABLE
+    uint8_t i;
+    mech_axis_t *axis;
+
+    if ((g_dart_tune.active == 0U) && (g_dart_tune.job == TUNE_CMD_NONE)) {
+        return;
+    }
+    Tune_Job_End();
+    for (i = 0U; i < (uint8_t)TUNE_AXIS_NUM; i++) {
+        axis = Tune_Axis(i);
+        if ((axis->status == MECH_AXIS_MOVING) || (axis->status == MECH_AXIS_ZEROING) ||
+            (axis->status == MECH_AXIS_TUNE_SPEED)) {
+            Mech_Axis_Hold(axis);
+        } else if (axis->status == MECH_AXIS_DISABLED) {
+            Mech_Axis_Enable(axis);
+        } else {
+            /* 保持/到位/故障：不动 */
+        }
     }
     g_dart_tune.active = 0U;
+    g_dart_tune.enable = 0U;
+#endif
 }
 
 /**
  * @brief  调参周期处理
  * @param  manual_mode 当前为手动模式
- * @param  loader_safe 储能为 RELEASED 且不在卸力中(调上膛的前提)
+ * @param  loader_safe 储能为 RELEASED 且不在卸力/单侧中(调上膛的前提)
  * @param  now         当前时刻 ms
- * @retval true 本周期调参接管中(状态机应跳过遥控手动操作)
+ * @retval true 本周期接管中(状态机应跳过遥控手动操作)
  */
 bool Dart_Tune_Run(bool manual_mode, bool loader_safe, uint32_t now)
 {
 #if DART_TUNE_ENABLE
-    mech_axis_t *axis;
+    uint8_t i;
+    uint8_t cmd = g_dart_tune.cmd;
     uint32_t deny = 0U;
-    bool ok = true;
+    mech_axis_t *axis;
+    bool is_loader = (g_dart_tune.axis == TUNE_AXIS_LOADER);
 
-    if ((g_dart_tune.enable == 0U) || (g_dart_tune.mode == TUNE_MODE_OFF)) {
-        Dart_Tune_Stop();
-        return false;
+    for (i = 0U; i < (uint8_t)TUNE_AXIS_NUM; i++) {
+        Tune_Apply_Par(&g_dart_tune.par[i], Tune_Axis(i));
     }
-    axis = Tune_Axis(g_dart_tune.axis);
+
     if (!manual_mode) {
-        deny |= TUNE_DENY_NOT_MANUAL;
+        Dart_Tune_Stop();
+        if (cmd != TUNE_CMD_NONE) {
+            g_dart_tune.cmd = TUNE_CMD_NONE;
+            g_dart_tune.cmd_last = cmd;
+            g_dart_tune.cmd_ok = 0U;
+            g_dart_tune.deny = TUNE_DENY_NOT_MANUAL;
+            g_dart_tune.cmd_cnt++;
+        }
+        return false;
     }
-    if (axis == NULL) {
-        deny |= TUNE_DENY_AXIS;
-    } else if (!axis->zeroed) {
-        deny |= TUNE_DENY_NOT_ZEROED;
+    if ((g_dart_tune.enable == 0U) && (g_dart_tune.active != 0U)) {
+        Dart_Tune_Stop();
     }
-    if ((g_dart_tune.axis == TUNE_AXIS_LOADER) && !loader_safe) {
-        deny |= TUNE_DENY_ENERGY;
+    /* 上膛任务进行中储能状态变化：立即停 */
+    if ((g_dart_tune.job != TUNE_CMD_NONE) && (g_dart_tune.job_axis == TUNE_AXIS_LOADER) && !loader_safe) {
+        Tune_Job_End();
     }
-    if (deny != 0U) {
+
+    if (cmd != TUNE_CMD_NONE) {
+        g_dart_tune.cmd = TUNE_CMD_NONE;
+        axis = Tune_Axis(g_dart_tune.axis);
+        if (axis == NULL) {
+            deny = TUNE_DENY_AXIS;
+        } else if (is_loader && !loader_safe && (cmd != TUNE_CMD_STOP)) {
+            deny = TUNE_DENY_ENERGY;
+        } else {
+            Tune_Job_End();
+            deny = Tune_Exec(cmd, axis, is_loader, now);
+        }
+        g_dart_tune.cmd_last = cmd;
+        g_dart_tune.cmd_ok = (deny == 0U) ? 1U : 0U;
         g_dart_tune.deny = deny;
-        g_dart_tune.enable = 0U;
-        Dart_Tune_Stop();
-        return false;
+        g_dart_tune.cmd_cnt++;
+        if (deny == 0U) {
+            g_dart_tune.active = 1U;
+            g_dart_tune.enable = 1U;
+        }
     }
 
-    /* 换轴：旧轴先保持 */
-    if ((s_active_axis != NULL) && (s_active_axis != axis)) {
-        Mech_Axis_Hold(s_active_axis);
+    if (g_dart_tune.job != TUNE_CMD_NONE) {
+        Tune_Job_Run(now);
     }
-    if (s_active_axis != axis) {
-        s_last_seq = g_dart_tune.seq;
-        s_active_axis = axis;
-        s_last_mode = g_dart_tune.mode;
-    }
-    /* 切换速度/位置模式：先原地保持，避免沿用上一模式的目标 */
-    if (g_dart_tune.mode != s_last_mode) {
-        Mech_Axis_Hold(axis);
-        s_last_seq = g_dart_tune.seq;
-        s_last_mode = g_dart_tune.mode;
-    }
-
-    if (g_dart_tune.mode == TUNE_MODE_SPEED) {
-        ok = Mech_Axis_Tune_Speed(axis, g_dart_tune.speed_rpm);
-    } else if (g_dart_tune.seq != s_last_seq) {
-        s_last_seq = g_dart_tune.seq;
-        ok = Mech_Axis_Request_Move(axis, g_dart_tune.pos_target, g_dart_tune.pos_speed_limit, now);
-    } else {
-        /* 位置模式等待新的 seq */
-    }
-    if (!ok) {
-        g_dart_tune.deny = TUNE_DENY_REJECT;
-        g_dart_tune.enable = 0U;
-        Dart_Tune_Stop();
-        return false;
-    }
-    g_dart_tune.deny = 0U;
-    g_dart_tune.active = 1U;
-    return true;
+    return (g_dart_tune.active != 0U);
 #else
     (void)manual_mode;
     (void)loader_safe;

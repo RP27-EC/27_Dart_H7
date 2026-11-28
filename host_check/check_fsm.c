@@ -236,37 +236,46 @@ static void Check_Auto_Zero_And_Tone(void)
 
 static void Check_Tune(void)
 {
-    printf("6. PID 调参接口\n");
+    printf("6. 调参接口(状态机侧)\n");
     Boot();
-    g_dart_tune.enable = 1U;
     g_dart_tune.axis = TUNE_AXIS_YAW;
-    g_dart_tune.mode = TUNE_MODE_SPEED;
-    g_dart_tune.speed_rpm = 300.0f;
+    g_dart_tune.jog_rpm = 300.0f;
+    g_dart_tune.jog_out_max = 2000.0f;
+    g_dart_tune.jog_ms = 5000U;
+    g_dart_tune.cmd = TUNE_CMD_JOG;
     Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
-    CHECK((g_dart_tune.enable == 0U) && ((g_dart_tune.deny & TUNE_DENY_NOT_MANUAL) != 0U),
-          "非手动模式写入 enable 应被拒并清除");
+    CHECK((g_dart_tune.cmd == 0U) && (g_dart_tune.cmd_ok == 0U) &&
+          ((g_dart_tune.deny & TUNE_DENY_NOT_MANUAL) != 0U) && (g_dart_tune.active == 0U),
+          "非手动模式命令应被拒并清零");
 
-    g_dart_tune.enable = 1U;
+    g_dart_tune.cmd = TUNE_CMD_JOG;
     Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
-    CHECK((g_dart_tune.active == 1U) && (Yaw_Axis()->status == MECH_AXIS_TUNE_SPEED) &&
-          (Yaw_Axis()->tune_speed == 300.0f), "手动模式下应接管 Yaw 速度环");
+    CHECK((g_dart_tune.active == 1U) && (g_dart_tune.cmd_ok == 1U) &&
+          (Yaw_Axis()->status == MECH_AXIS_TUNE_SPEED) && (Yaw_Axis()->tune_speed == 300.0f),
+          "手动模式下点动应接管 Yaw");
     Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_DOWN, 10U);
     CHECK((g_dart_tune.active == 0U) && (Yaw_Axis()->status == MECH_AXIS_HOLD),
           "拨轮下拨应退出调参并原地保持");
 
-    g_dart_tune.enable = 1U;
+    g_dart_tune.cmd = TUNE_CMD_JOG;
     Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
     Tick(RC_LEVER_DOWN, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
-    CHECK((g_dart_tune.active == 0U) && (g_dart_tune.enable == 0U), "拨回安全位应退出调参");
+    CHECK((g_dart_tune.active == 0U) && (g_dart_tune.job == 0U), "拨回安全位应退出调参");
 
     /* 上膛：储能未确认时拒绝 */
     Boot();
-    g_dart_tune.enable = 1U;
     g_dart_tune.axis = TUNE_AXIS_LOADER;
-    g_dart_tune.mode = TUNE_MODE_SPEED;
+    g_dart_tune.cmd = TUNE_CMD_JOG;
     Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
-    CHECK((g_dart_tune.deny & TUNE_DENY_ENERGY) != 0U, "储能未确认时不允许调上膛");
+    CHECK(((g_dart_tune.deny & TUNE_DENY_ENERGY) != 0U) && (g_dart_tune.active == 0U),
+          "储能未确认时不允许调上膛");
     g_dart_tune.axis = TUNE_AXIS_YAW;
+    g_dart_tune.par[TUNE_AXIS_YAW].spd_kp = 500.0f;
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 2U);
+    CHECK((g_dart_tune.par[TUNE_AXIS_YAW].spd_kp == 100.0f) && (Yaw_Axis()->spd_pid.kp == 100.0f) &&
+          (g_dart_tune.par_clamped > 0U), "非手动模式参数也截断下发");
+    g_dart_tune.par[TUNE_AXIS_YAW].spd_kp = YAW_SPD_KP;
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 1U);
 }
 
 static void Check_Single_Side(void)

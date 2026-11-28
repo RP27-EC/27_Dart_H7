@@ -1,0 +1,291 @@
+{
+  "groups": [
+    {
+      "label": "01 上膛 结论（先看这组）",
+      "comment": "L 闭环 R 镜像；8192 count=转子1圈",
+      "items": [
+        {
+          "name": "s_loader_axis.status",
+          "comment": "0失能 1找零 2保持 3运动 4到位 5调速 6故障"
+        },
+        {
+          "name": "s_loader_axis.err",
+          "comment": "0无 1找零超时 2运动超时 3堵转 4离线"
+        },
+        {
+          "name": "s_loader_axis.zeroed",
+          "comment": "1 零点有效"
+        },
+        {
+          "name": "s_loader_axis.pos",
+          "comment": "逻辑实际位置 count",
+          "curve": "上膛 实际位置 count",
+          "visible": true
+        },
+        {
+          "name": "s_loader_axis.target",
+          "comment": "逻辑目标位置 count",
+          "curve": "上膛 目标位置 count",
+          "visible": true
+        },
+        {
+          "name": "s_loader_axis.speed",
+          "comment": "逻辑实际转速 rpm",
+          "curve": "上膛 实际转速 rpm",
+          "visible": true
+        },
+        {
+          "name": "s_loader_axis.spd_pid.target",
+          "comment": "速度环目标 rpm(位置环输出或点动值)",
+          "curve": "上膛 速度目标 rpm",
+          "visible": true
+        },
+        {
+          "name": "s_loader_axis.output",
+          "comment": "逻辑电流指令 raw(不是安培)",
+          "curve": "上膛 电流指令 raw",
+          "visible": true
+        },
+        {
+          "name": "s_loader_axis.spd_pid.iout",
+          "comment": "速度环积分输出 raw",
+          "curve": "上膛 积分输出 raw",
+          "visible": false
+        },
+        {
+          "name": "s_rx[0].torque_current_raw",
+          "comment": "电调反馈电流 raw，电机方向",
+          "curve": "上膛 反馈电流 raw",
+          "visible": false
+        },
+        {
+          "name": "s_rx[1].torque_current_raw",
+          "comment": "上膛R 反馈电流 raw，应≈ -L",
+          "curve": "上膛R 反馈电流 raw",
+          "visible": false
+        }
+      ]
+    },
+    {
+      "label": "02 上膛 本次运动统计（只读）",
+      "items": [
+        {
+          "name": "s_loader_axis.stat",
+          "comment": "每次运动到位/故障时刷新",
+          "comments": {
+            "move_cnt": "到位完成次数",
+            "fail_cnt": "运动中故障次数",
+            "last_ok": "1 上次到位 0 上次故障",
+            "last_dist": "上次距离 count，带符号",
+            "last_ms": "受理到到位 ms(含到位持续)",
+            "last_in_ms": "受理到首次进到位带 ms",
+            "last_over": "冲过目标 count，0=没冲过",
+            "last_spd_peak": "|转速|峰值 rpm，看是否到限速",
+            "last_out_peak": "|电流指令|峰值 raw",
+            "last_sat_ms": "电流顶限幅时长 ms，>0 说明出力到头",
+            "last_end_err": "到位时 目标-实际 count",
+            "hold_err_max": "到位后 |误差| 峰值 count，看保持抖动",
+            "zero_cnt": "找零成功次数",
+            "zero_raw": "最近零点原始累计 count，比重复性",
+            "spd_rise_ms": "点动到 90% 目标转速 ms，0=没到",
+            "spd_peak": "点动同向转速峰值 rpm，算超调",
+            "spd_out_peak": "点动 |电流| 峰值 raw",
+            "spd_sat_ms": "点动电流顶限幅 ms"
+          }
+        }
+      ]
+    },
+    {
+      "label": "03 命令（写）：先写参数，最后写 cmd",
+      "items": [
+        {
+          "name": "g_dart_tune.axis",
+          "comment": "命令对象：0上膛 1变力 2Yaw"
+        },
+        {
+          "name": "g_dart_tune.cmd",
+          "comment": "最后写：1找零 2GOTO 3停 4点动 5往返 6卸力；执行后清零"
+        },
+        {
+          "name": "g_dart_tune.cmd_ok",
+          "comment": "1 已执行 0 被拒(看 deny)"
+        },
+        {
+          "name": "g_dart_tune.deny",
+          "comment": "1非手动 2轴号 4未找零 8储能 16轴拒绝 32命令号 64参数 128越限"
+        },
+        {
+          "name": "g_dart_tune.cmd_last",
+          "comment": "最近处理的命令号"
+        },
+        {
+          "name": "g_dart_tune.cmd_cnt",
+          "comment": "已处理命令数，每写一次 cmd +1"
+        },
+        {
+          "name": "g_dart_tune.goto_pos",
+          "comment": "GOTO 目标 count(相对零点)"
+        },
+        {
+          "name": "g_dart_tune.move_rpm",
+          "comment": "GOTO/往返限速 rpm，0=默认最大"
+        },
+        {
+          "name": "g_dart_tune.jog_rpm",
+          "comment": "点动转速 rpm，逻辑方向；未找零也可"
+        },
+        {
+          "name": "g_dart_tune.jog_out_max",
+          "comment": "点动电流限幅 raw，>0；先用小值"
+        },
+        {
+          "name": "g_dart_tune.jog_ms",
+          "comment": "点动时长 ms，1~10000"
+        },
+        {
+          "name": "g_dart_tune.pp_a",
+          "comment": "往返端点 A count"
+        },
+        {
+          "name": "g_dart_tune.pp_b",
+          "comment": "往返端点 B count；上膛两端都 ≤ MID"
+        },
+        {
+          "name": "g_dart_tune.pp_dwell_ms",
+          "comment": "端点停留 ms"
+        },
+        {
+          "name": "g_dart_tune.active",
+          "comment": "1 已接管手动(遥控手动失效)"
+        },
+        {
+          "name": "g_dart_tune.enable",
+          "comment": "写 0 退出接管；拨轮下拨也退出"
+        },
+        {
+          "name": "g_dart_tune.job",
+          "comment": "0 无 4 点动中 5 往返中"
+        },
+        {
+          "name": "g_dart_tune.job_axis",
+          "comment": "任务所在轴"
+        },
+        {
+          "name": "g_dart_tune.pp_to_b",
+          "comment": "1 正去 B 0 正去 A"
+        },
+        {
+          "name": "g_dart_tune.pp_count",
+          "comment": "往返已到位单程数"
+        }
+      ]
+    },
+    {
+      "label": "04 上膛 参数（写即生效，截断后下发）",
+      "items": [
+        {
+          "name": "g_dart_tune.par[0]",
+          "comment": "掉电恢复宏值，调好写回 dart_config.h",
+          "comments": {
+            "pos_kp": "位置环 rpm/count，0~5",
+            "spd_kp": "速度环 raw/rpm，0~100",
+            "spd_ki": "速度环积分系数，0~10；iout≤ki×imax",
+            "spd_imax": "积分累计限幅，0~100000",
+            "arrive_err": "到位误差 count，1~200000",
+            "arrive_speed": "到位转速 rpm，1~2000",
+            "arrive_hold_ms": "到位持续 ms，0~5000",
+            "zero_speed": "找零转速 rpm；只改大小，方向固定",
+            "zero_out_max": "找零电流限幅 raw，须 > 堵转门限",
+            "zero_kp": "找零速度环 Kp，0~20",
+            "zero_ki": "找零速度环 Ki，0~5",
+            "zero_imax": "找零积分限幅，0~100000",
+            "stall_out_min": "堵转电流门限 raw，须 < 找零限幅",
+            "stall_speed_max": "堵转转速门限 rpm，0~500"
+          }
+        },
+        {
+          "name": "g_dart_tune.par_clamped",
+          "comment": "越界截断次数，涨了说明写的值超范围"
+        }
+      ]
+    },
+    {
+      "label": "05 上膛 其他观测",
+      "items": [
+        {
+          "name": "s_loader_axis.speed_limit",
+          "comment": "本次运动限速 rpm"
+        },
+        {
+          "name": "s_loader_axis.move_timeout",
+          "comment": "本次运动超时 ms(按距离算)"
+        },
+        {
+          "name": "s_loader_axis.home_pos",
+          "comment": "找零后回转位 count，可写"
+        },
+        {
+          "name": "s_loader_axis.pos_min",
+          "comment": "软限位下限 count，可写"
+        },
+        {
+          "name": "s_loader_axis.pos_max",
+          "comment": "软限位上限 count，可写"
+        },
+        {
+          "name": "s_loader_axis.zero_ref",
+          "comment": "零点处原始累计 count"
+        },
+        {
+          "name": "s_loader_axis.tune_out_max",
+          "comment": "本次点动电流限幅 raw"
+        },
+        {
+          "name": "s_loader_axis.spd_pid.integral",
+          "comment": "速度环积分累计"
+        },
+        {
+          "name": "s_loader_axis.pos_pid.out",
+          "comment": "位置环输出 rpm(被限速截断)"
+        },
+        {
+          "name": "s_rx[0].temperature",
+          "comment": "电机温度 ℃"
+        },
+        {
+          "name": "s_rx[0].encoder_sum",
+          "comment": "原始累计 count，电机方向"
+        }
+      ]
+    },
+    {
+      "label": "06 整机与故障（只读）",
+      "items": [
+        {
+          "name": "s_fsm.mode",
+          "comment": "0安全 1手动 2半自动；调参只在手动"
+        },
+        {
+          "name": "s_fsm.energy",
+          "comment": "0未知 1已释放 2已储能；调上膛须为 1"
+        },
+        {
+          "name": "s_fsm.unload_step",
+          "comment": "0 空闲；非 0 卸力中"
+        },
+        {
+          "name": "s_fsm.output_enabled",
+          "comment": "1 允许电机输出"
+        },
+        {
+          "name": "s_fault_mask",
+          "comment": "故障位：1遥控 2/4上膛L/R 8变力 16Yaw 离线；32/64/128 三轴超时堵转"
+        },
+        {
+          "name": "s_rc_cmd.online",
+          "comment": "1 遥控在线"
+        }
+      ]
+    }
+  ]
+}
