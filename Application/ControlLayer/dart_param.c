@@ -3,12 +3,12 @@
  * @file    dart_param.c
  * @author  RobotPilots 镖架电控
  * @brief   Flash 参数保存实现
- * @version V1.2
- * @date    2026-11-17
+ * @version V1.6
+ * @date    2026-11-29
  ******************************************************************************
  * @attention
  *  载荷结构变化时必须递增 DART_PARAM_VERSION，旧记录随即失效(用默认值)；
- *  V3 例外地兼容载入 V2 记录的测力/力闭环部分。
+ *  V4 例外地兼容载入 V3、V2 记录中已有的部分。
  *  掉电发生在写一半时，该槽 CRC 不对被跳过，读到的是上一条有效记录。
  *  s_stored 始终等于 Flash 中最新记录的载荷(无记录时为上电默认值)：
  *  手动保存用 RAM 中的测力/力闭环参数更新它；自动保存只改其中的计数，
@@ -20,6 +20,8 @@
  *  V1.0 2026-11-16 测力标定与力闭环配置
  *  V1.2 2026-11-17 增加累计测试次数与自动保存，布局版本 3，兼容载入 V2
  *  V1.4 2026-11-28 看门狗超时短于擦扇区停顿时禁止写 Flash；比赛配置不自动保存计数
+ *  V1.6 2026-11-29 加入 Yaw/变力每发预设表，布局版本 4，兼容载入 V3/V2；
+ *                  串口屏保存入口 Dart_Param_Request_Save
  ******************************************************************************
  */
 
@@ -29,12 +31,15 @@
 #include "drv_flash.h"
 #include "loadcell.h"
 #include "tension.h"
+#include "yaw.h"
 #include "tf_log.h"
 #include <string.h>
 
 /* Private macro -------------------------------------------------------------*/
 #define DART_PARAM_SLOT_NUM   (DRV_FLASH_PARAM_SIZE / PARAM_SLOT_SIZE)  /* 512 槽 */
-#define DART_PARAM_VERSION_V2 (2U)                                      /* 上一版布局 */
+#define DART_PARAM_VERSION_V3 (3U)                                      /* 上一版布局 */
+#define DART_PARAM_VERSION_V2 (2U)                                      /* 上上版布局 */
+#define DART_PARAM_YAW_ABS_MAX_DEG (360.0f)  /* 预设角粗检上限 deg */
 
 /* Private types -------------------------------------------------------------*/
 /**
@@ -46,12 +51,32 @@ typedef struct {
 } dart_param_payload_v2_t;
 
 /**
- * @brief  保存的载荷(V3)
+ * @brief  V3 载荷(只用于兼容载入)
  */
 typedef struct {
     loadcell_param_t lc;         /* 测力标定与反馈来源 */
     force_cfg_t      force;      /* 力闭环配置 */
     uint32_t         shot_total; /* 累计释放次数 */
+} dart_param_payload_v3_t;
+
+/**
+ * @brief  每发预设表(V4 新增)
+ */
+typedef struct {
+    float   yaw_deg[DART_SHOT_MAX];  /* 第 1~4 发 Yaw 角 deg */
+    float   yaw_all_deg;             /* Yaw 整体偏置 deg */
+    int32_t ten_pos[DART_SHOT_MAX];  /* 第 1~4 发变力位置 count */
+    int32_t ten_all_pos;             /* 变力整体偏置 count */
+} dart_preset_t;
+
+/**
+ * @brief  保存的载荷(V4)
+ */
+typedef struct {
+    loadcell_param_t lc;         /* 测力标定与反馈来源 */
+    force_cfg_t      force;      /* 力闭环配置 */
+    uint32_t         shot_total; /* 累计释放次数 */
+    dart_preset_t    preset;     /* 每发预设表 */
 } dart_param_payload_t;
 
 /* 载荷超过槽容量时编译报错(数组长度为负) */
@@ -76,6 +101,45 @@ static const uint8_t *Dart_Param_Base(void)
 }
 
 /**
+ * @brief  读取 RAM 中当前的预设表
+ */
+static void Dart_Param_Get_Preset(dart_preset_t *pr)
+{
+    Yaw_Get_Shot_Table(pr->yaw_deg, &pr->yaw_all_deg);
+    Tension_Get_Shot_Table(pr->ten_pos, &pr->ten_all_pos);
+}
+
+/**
+ * @brief  Yaw 角是否为有限且量级合理的数(防 NaN/溢出)
+ */
+static bool Dart_Param_Deg_Ok(float v)
+{
+    return (v == v) && (v <= DART_PARAM_YAW_ABS_MAX_DEG) && (v >= -DART_PARAM_YAW_ABS_MAX_DEG);
+}
+
+/**
+ * @brief  载入预设表；任一项不合格则整组保持配置表默认值
+ * @retval true 已载入
+ */
+static bool Dart_Param_Apply_Preset(const dart_preset_t *pr)
+{
+    uint8_t i;
+    bool ok = Dart_Param_Deg_Ok(pr->yaw_all_deg);
+
+    for (i = 0U; i < DART_SHOT_MAX; i++) {
+        ok = ok && Dart_Param_Deg_Ok(pr->yaw_deg[i]);
+    }
+    /* 两张表都通过软限位检查才一起写 */
+    ok = ok && Yaw_Check_Shot_Table(pr->yaw_deg, pr->yaw_all_deg) &&
+         Tension_Check_Shot_Table(pr->ten_pos, pr->ten_all_pos);
+    if (ok) {
+        (void)Yaw_Set_Shot_Table(pr->yaw_deg, pr->yaw_all_deg);
+        (void)Tension_Set_Shot_Table(pr->ten_pos, pr->ten_all_pos);
+    }
+    return ok;
+}
+
+/**
  * @brief  执行一次保存
  * @param  full true：测力/力闭环取 RAM 当前值(手动保存)；
  *              false：沿用 Flash 中已有内容，只更新计数(自动保存)
@@ -92,6 +156,7 @@ static uint8_t Dart_Param_Save(bool full)
     if (full) {
         Loadcell_Get_Param(&payload.lc);
         Tension_Get_Force_Cfg(&payload.force);
+        Dart_Param_Get_Preset(&payload.preset);
     }
     payload.shot_total = g_shot_total.total;
 
@@ -125,7 +190,33 @@ static uint8_t Dart_Param_Save(bool full)
 
 #if DART_PARAM_STORE_ENABLE
 /**
- * @brief  载入 V2 记录的测力/力闭环部分(V3 记录不存在时)
+ * @brief  载入 V3 记录的测力/力闭环/计数部分(V4 记录不存在时)
+ * @retval true 已载入；预设表保持默认
+ */
+static bool Dart_Param_Load_V3(void)
+{
+    param_scan_t scan;
+    dart_param_payload_v3_t old;
+
+    Param_Scan(Dart_Param_Base(), DART_PARAM_SLOT_NUM, (uint16_t)DART_PARAM_VERSION_V3,
+               (uint16_t)sizeof(old), &scan);
+    if (scan.last_valid < 0) {
+        return false;
+    }
+    memcpy(&old, Dart_Param_Base() + ((uint32_t)scan.last_valid * PARAM_SLOT_SIZE) + PARAM_HEAD_SIZE,
+           sizeof(old));
+    memcpy(&s_stored.lc, &old.lc, sizeof(s_stored.lc));
+    memcpy(&s_stored.force, &old.force, sizeof(s_stored.force));
+    s_stored.shot_total = old.shot_total;
+    Loadcell_Apply_Param(&s_stored.lc);
+    Tension_Apply_Force_Cfg(&s_stored.force);
+    g_shot_total.total = old.shot_total;
+    g_shot_total.saved = old.shot_total;
+    return true;
+}
+
+/**
+ * @brief  载入 V2 记录的测力/力闭环部分(V4、V3 记录都不存在时)
  * @retval true 已载入
  */
 static bool Dart_Param_Load_V2(void)
@@ -162,9 +253,11 @@ void Dart_Param_Init(void)
     memset(&s_stored, 0, sizeof(s_stored));
     Loadcell_Get_Param(&s_stored.lc);
     Tension_Get_Force_Cfg(&s_stored.force);
+    Dart_Param_Get_Preset(&s_stored.preset);
     g_shot_total.total = 0U;
     g_shot_total.saved = 0U;
     g_dart_param.slot = -1;
+    g_dart_param.preset_load = 0U;
 #if DART_PARAM_STORE_ENABLE
     Param_Scan(Dart_Param_Base(), DART_PARAM_SLOT_NUM, (uint16_t)DART_PARAM_VERSION,
                (uint16_t)sizeof(s_stored), &scan);
@@ -174,12 +267,14 @@ void Dart_Param_Init(void)
                sizeof(s_stored));
         Loadcell_Apply_Param(&s_stored.lc);
         Tension_Apply_Force_Cfg(&s_stored.force);
+        /* 越界时保留 s_stored 原样(与 Flash 一致)，RAM 用默认表 */
+        g_dart_param.preset_load = Dart_Param_Apply_Preset(&s_stored.preset) ? 1U : 2U;
         g_shot_total.total = s_stored.shot_total;
         g_shot_total.saved = s_stored.shot_total;
         g_dart_param.seq = scan.last_seq;
         g_dart_param.slot = scan.last_valid;
         g_dart_param.load_result = (uint8_t)DART_PARAM_RES_OK;
-    } else if (Dart_Param_Load_V2()) {
+    } else if (Dart_Param_Load_V3() || Dart_Param_Load_V2()) {
         g_dart_param.load_result = (uint8_t)DART_PARAM_RES_OLD_OK;
     } else {
         g_dart_param.load_result = (scan.next_free == 0) ? (uint8_t)DART_PARAM_RES_EMPTY :
@@ -190,6 +285,15 @@ void Dart_Param_Init(void)
 #endif
     s_seen_total = g_shot_total.total;
     s_change_ms = HAL_GetTick();
+}
+
+/**
+ * @brief  请求一次手动保存(串口屏)，下一周期 Dart_Param_Poll 执行
+ * @note   结果见 g_dart_param.last_result，done_cnt 递增表示已处理
+ */
+void Dart_Param_Request_Save(void)
+{
+    g_dart_param.save_req = 1U;
 }
 
 /**
@@ -206,9 +310,17 @@ void Dart_Param_Shot_Inc(void)
  */
 void Dart_Param_Poll(bool save_allowed)
 {
+    static bool s_load_logged = false;   /* 载入结果已写日志 */
     uint32_t now = HAL_GetTick();
     uint32_t total = g_shot_total.total;
     uint8_t res;
+
+    if (!s_load_logged) {
+        s_load_logged = true;
+        (void)Log_Printf((g_dart_param.preset_load == 2U) ? LOG_LVL_WARN : LOG_LVL_INFO,
+                         "PARAM load res=%u preset=%u", g_dart_param.load_result,
+                         g_dart_param.preset_load);
+    }
 
     /* 计数变化(释放或调试器写初值)后重新计静置时间 */
     if (total != s_seen_total) {
@@ -239,6 +351,7 @@ void Dart_Param_Poll(bool save_allowed)
         res = (uint8_t)DART_PARAM_RES_DISABLED;
 #endif
         g_dart_param.last_result = res;
+        g_dart_param.done_cnt++;
         (void)Log_Printf((res == (uint8_t)DART_PARAM_RES_OK) ? LOG_LVL_INFO : LOG_LVL_WARN,
                          "PARAM save res=%u seq=%lu slot=%ld", res,
                          (unsigned long)g_dart_param.seq, (long)g_dart_param.slot);

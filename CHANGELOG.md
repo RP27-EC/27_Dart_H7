@@ -2,6 +2,13 @@
 
 标定、调参的结果也记在这里：写明日期、镖架编号或版本、测量人、对应的机构状态。
 
+- 2026-11-29 V1.6（用户 2026-11-29 同意“把屏上的保存接进 Flash”方案）：
+  - `dart_param` 布局版本 3→4：载荷追加四发 Yaw 角、Yaw ALL、四发变力位置、变力 ALL。找不到 V4 记录时依次载入 V3、V2 记录已有的部分（`OLD_OK`），预设表用 `dart_config.h` 默认表。
+  - 上电载入预设表时做有限值与 ±360° 粗检，再过 Yaw/变力软限位检查，任一不合格整组用默认表，`g_dart_param.preset_load=2` 并在首个周期写日志。
+  - 串口屏 sys 页“保存到 Flash”（0x20 动作 1）接入，走与调试器相同的保存条件（安全档、无输出、不在回退）；新增 sys 页版本、载入、最近保存、保存次数的推送。去皮（动作 2）仍未接。
+  - `g_dart_param` 末尾新增 `done_cnt`、`preset_load`；新增 `Dart_Param_Request_Save()`。
+  - 不做遥控软复位：改完即生效，复位反而需要重新找零与卸力确认。
+  - 验证：Keil 0 Error 0 Warning，Code=85300；host_check 全部通过（dart_param 依赖 Flash，未做上位机检查）。未烧录，保存/复位读回需上板验证。
 - 2026-11-28 V1.5（按笔记"LED 和蜂鸣器可以去掉，只需要开机上电有声音"与用户 2026-11-28 答复）：
   - 蜂鸣器只保留上电提示音（短响 2 声），删除 ZERO_DONE / ARMED / DENY / FAULT 及 `Buzzer_Play`。
   - 板载灯改为心跳灯：无故障绿色闪、有故障红色闪，1 Hz（`DART_LED_BLINK_MS`）；删除 8 级灯语 `led_rule.c/.h` 与 `check_led_rule`。

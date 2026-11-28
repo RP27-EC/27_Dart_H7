@@ -56,7 +56,7 @@ static const mech_axis_cfg_t s_tension_cfg = {
     .spd_imax            = TENSION_SPD_IMAX,
 };
 
-/* 每发基准位置 count，下标 0~3 对应第 1~4 发；上电取配置表，串口屏可改(仅 RAM) */
+/* 每发基准位置 count，下标 0~3 对应第 1~4 发；上电取配置表或 Flash，屏可改 */
 static int32_t s_tension_shot_pos[DART_SHOT_MAX] = TENSION_SHOT_POS_TABLE;
 static int32_t s_tension_all_pos;   /* 四发整体偏置 count */
 
@@ -382,7 +382,7 @@ bool Tension_Check_Shot_Table(const int32_t pos[DART_SHOT_MAX], int32_t all_pos)
 }
 
 /**
- * @brief  改写每发基准位置与整体偏置(仅 RAM，掉电恢复配置表)
+ * @brief  改写每发基准位置与整体偏置(RAM；存 Flash 见 dart_param)
  * @param  pos     第 1~4 发基准位置 count
  * @param  all_pos 整体偏置 count
  * @retval false 任一发 基准+偏置 超出当前软限位，整组不改

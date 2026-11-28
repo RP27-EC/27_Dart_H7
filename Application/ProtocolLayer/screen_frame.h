@@ -47,7 +47,7 @@ typedef enum {
     SCREEN_CMD_MECH   = 0x11,   /* 上膛参数(主控暂未接) */
     SCREEN_CMD_FEED   = 0x12,   /* 舵机脉宽(主控暂未接) */
     SCREEN_CMD_FORCE  = 0x13,   /* 力控设置(主控暂未接) */
-    SCREEN_CMD_ACTION = 0x20,   /* 动作：1 保存 2 去皮(主控暂未接) */
+    SCREEN_CMD_ACTION = 0x20,   /* 动作：1 保存 2 去皮(未接) */
 } screen_cmd_e;
 
 /**

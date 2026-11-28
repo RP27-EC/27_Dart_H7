@@ -3,8 +3,8 @@
  * @file    screen_protocol.c
  * @author  RobotPilots 镖架电控
  * @brief   串口屏接口实现
- * @version V1.1
- * @date    2026-11-18
+ * @version V1.6
+ * @date    2026-11-29
  ******************************************************************************
  * @attention
  *  1. Screen_Rx 在 USART10 空闲中断中被调用，只把字节放进环形缓冲。
@@ -13,6 +13,8 @@
  *  3. 发送内容为 TJC 文本指令，GB2312 编码，每条以 FF FF FF 结尾；
  *     写入的都是屏上全局控件，屏不在该页时也能写入。
  *  4. 中文字符串以 GB2312 字节转义写出(源文件为 UTF-8)，注释给出原文。
+ *  5. V1.6：sys 页"保存到 Flash"(0x20 动作 1)转给 dart_param，下一周期
+ *     执行；结果显示在 sys 页 t_msg 与 t_save。保存条件与调试器保存相同。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -74,6 +76,8 @@ static uint32_t s_last_status_ms;         /* 上次状态推送 ms */
 static uint8_t  s_page;                   /* 屏当前页面 */
 static uint8_t  s_msg_page;               /* 提示信息所在页 */
 static const char *s_msg;                 /* 待推送提示(GB2312) */
+static bool     s_save_wait;              /* 已转交保存，等结果 */
+static uint32_t s_save_seen;              /* 转交时的 done_cnt */
 
 /* 提示信息(GB2312) */
 static const char s_msg_ok[]     = "\xD2\xD1\xD3\xA6\xD3\xC3";                 /* 已应用 */
@@ -82,6 +86,17 @@ static const char s_msg_busy[]   = "\xC1\xF7\xB3\xCC\xD6\xD0\xBE\xDC\xBE\xF8"; /
 static const char s_msg_unsup[]  = "\xD4\xDD\xB2\xBB\xD6\xA7\xB3\xD6";         /* 暂不支持 */
 static const char s_msg_read[]   = "\xD2\xD1\xBB\xD8\xB6\xC1";                 /* 已回读 */
 static const char s_msg_len[]    = "\xD6\xA1\xB3\xA4\xB6\xC8\xB4\xED\xCE\xF3"; /* 帧长度错误 */
+static const char s_msg_saving[] = "\xB1\xA3\xB4\xE6\xD6\xD0";                 /* 保存中 */
+static const char s_msg_saved[]  = "\xD2\xD1\xB1\xA3\xB4\xE6";                 /* 已保存 */
+static const char s_msg_safe[]   = "\xD0\xE8\xB0\xB2\xC8\xAB\xB5\xB5";         /* 需安全档 */
+static const char s_msg_sfail[]  = "\xB1\xA3\xB4\xE6\xCA\xA7\xB0\xDC";         /* 保存失败 */
+static const char s_msg_wdg[]    = "\xBF\xB4\xC3\xC5\xB9\xB7\xBD\xFB\xD0\xB4"; /* 看门狗禁写 */
+static const char s_msg_off[]    = "\xCE\xB4\xC6\xF4\xD3\xC3";                 /* 未启用 */
+static const char s_msg_loaded[] = "\xD2\xD1\xD4\xD8\xC8\xEB";                 /* 已载入 */
+static const char s_msg_oldld[]  = "\xBE\xC9\xB0\xE6\xD4\xD8\xC8\xEB";         /* 旧版载入 */
+static const char s_msg_empty[]  = "\xCE\xDE\xBC\xC7\xC2\xBC";                 /* 无记录 */
+static const char s_msg_novld[]  = "\xCE\xDE\xD3\xD0\xD0\xA7";                 /* 无有效 */
+static const char s_msg_pbad[]   = "\xD4\xA4\xC9\xE8\xD4\xBD\xBD\xE7";         /* 预设越界 */
 
 /* 模式名(GB2312)，下标 dart_mode_e */
 static const char *const s_mode_name[] = {
@@ -225,6 +240,98 @@ static void Screen_Build_Main(void)
 }
 
 /**
+ * @brief  保存结果 -> 提示文字
+ */
+static const char *Screen_Save_Text(uint8_t res)
+{
+    switch (res) {
+    case DART_PARAM_RES_NONE:     return "--";
+    case DART_PARAM_RES_OK:       return s_msg_saved;
+    case DART_PARAM_RES_DENIED:   return s_msg_safe;
+    case DART_PARAM_RES_WDG_ON:   return s_msg_wdg;
+    case DART_PARAM_RES_DISABLED: return s_msg_off;
+    default:                      return s_msg_sfail;
+    }
+}
+
+/**
+ * @brief  上电载入结果 -> 提示文字(预设表越界优先显示)
+ */
+static const char *Screen_Load_Text(void)
+{
+    if (g_dart_param.preset_load == 2U) {
+        return s_msg_pbad;
+    }
+    switch (g_dart_param.load_result) {
+    case DART_PARAM_RES_OK:       return s_msg_loaded;
+    case DART_PARAM_RES_OLD_OK:   return s_msg_oldld;
+    case DART_PARAM_RES_EMPTY:    return s_msg_empty;
+    case DART_PARAM_RES_NO_VALID: return s_msg_novld;
+    case DART_PARAM_RES_DISABLED: return s_msg_off;
+    default:                      return "--";
+    }
+}
+
+/**
+ * @brief  组：系统页(版本、载入、保存)
+ */
+static void Screen_Build_Sys(void)
+{
+    (void)Screen_Cmd("sys.t_fw.txt=\"V%lu.%lu.%lu\"",
+                     (unsigned long)((DART_FW_VERSION >> 16) & 0xFFU),
+                     (unsigned long)((DART_FW_VERSION >> 8) & 0xFFU),
+                     (unsigned long)(DART_FW_VERSION & 0xFFU));
+    (void)Screen_Cmd("sys.n_pv.val=%u", (unsigned)DART_PARAM_VERSION);
+    (void)Screen_Cmd("sys.t_load.txt=\"%s\"", Screen_Load_Text());
+    (void)Screen_Cmd("sys.t_save.txt=\"%s\"", Screen_Save_Text(g_dart_param.last_result));
+    (void)Screen_Cmd("sys.n_sc.val=%lu", (unsigned long)g_dart_param.save_cnt);
+}
+
+/**
+ * @brief  处理 0x20 动作：1 保存 Flash；2 去皮暂未接
+ */
+static void Screen_Handle_Action(const screen_frame_t *fr)
+{
+    int32_t act;
+
+    if (fr->len != 4U) {
+        g_screen_stat.last_result = (uint8_t)SCREEN_RES_LEN;
+        Screen_Set_Msg(s_page, s_msg_len);
+        return;
+    }
+    act = Screen_Get_I32(fr->payload);
+    if (act != 1) {
+        /* 去皮在 force 页，提示发到当前页 */
+        g_screen_stat.last_result = (uint8_t)SCREEN_RES_UNSUPPORTED;
+        Screen_Set_Msg(s_page, s_msg_unsup);
+        return;
+    }
+#if DART_PARAM_STORE_ENABLE
+    Dart_Param_Request_Save();
+    s_save_wait = true;
+    s_save_seen = g_dart_param.done_cnt;
+    g_screen_stat.last_result = (uint8_t)SCREEN_RES_OK;
+    Screen_Set_Msg((uint8_t)SCREEN_PAGE_SYS, s_msg_saving);
+#else
+    g_screen_stat.last_result = (uint8_t)SCREEN_RES_UNSUPPORTED;
+    Screen_Set_Msg((uint8_t)SCREEN_PAGE_SYS, s_msg_off);
+#endif
+}
+
+/**
+ * @brief  转交的保存已处理时提示结果
+ */
+static void Screen_Check_Save(void)
+{
+    if (!s_save_wait || (g_dart_param.done_cnt == s_save_seen)) {
+        return;
+    }
+    s_save_wait = false;
+    Screen_Set_Msg((uint8_t)SCREEN_PAGE_SYS, Screen_Save_Text(g_dart_param.last_result));
+    s_pending |= PUSH_STATUS;
+}
+
+/**
  * @brief  组：周期状态(按当前页面)
  */
 static void Screen_Build_Status(void)
@@ -235,6 +342,8 @@ static void Screen_Build_Status(void)
         (void)Screen_Cmd("shot.n_tr.val=%ld", (long)Tension_Axis()->pos);
     } else if (s_page == (uint8_t)SCREEN_PAGE_MAIN) {
         Screen_Build_Main();
+    } else if (s_page == (uint8_t)SCREEN_PAGE_SYS) {
+        Screen_Build_Sys();
     } else if (s_page == (uint8_t)SCREEN_PAGE_COVER) {
         /* 屏端按 v_tot 拆位显示，见 build_hmi.py */
         (void)Screen_Cmd("cover.v_tot.val=%lu", (unsigned long)g_shot_total.total);
@@ -332,9 +441,7 @@ static void Screen_Handle_Frame(const screen_frame_t *fr, uint32_t now)
         g_screen_stat.last_result = (uint8_t)SCREEN_RES_UNSUPPORTED;
         break;
     case SCREEN_CMD_ACTION:
-        /* 保存在 sys 页、去皮在 force 页，提示发到当前页 */
-        Screen_Set_Msg(s_page, s_msg_unsup);
-        g_screen_stat.last_result = (uint8_t)SCREEN_RES_UNSUPPORTED;
+        Screen_Handle_Action(fr);
         break;
     default:
         break;
@@ -416,6 +523,8 @@ void Screen_Init(void)
     s_page = (uint8_t)SCREEN_PAGE_MAIN;
     s_msg_page = (uint8_t)SCREEN_PAGE_MAIN;
     s_msg = NULL;
+    s_save_wait = false;
+    s_save_seen = 0U;
     g_screen_stat.page = s_page;
 #endif
 }
@@ -455,6 +564,7 @@ void Screen_Poll(uint32_t now)
 {
 #if DART_SCREEN_ENABLE
     Screen_Drain_Rx(now);
+    Screen_Check_Save();
     Screen_Tx(now);
 #else
     (void)now;

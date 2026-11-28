@@ -1,6 +1,6 @@
 # RP27_Dart_H7：2027 镖架电控（妙板 DM-MC02 / STM32H723VGT6）
 
-- 版本：固件版本宏 0.2.0 / Flash 参数布局 v3；文档对应 V1.5（2026-11-28，V1.4 新供弹勾镖流程、比赛降级、看门狗与 Flash 互斥、视觉接口预留；V1.5 灯与蜂鸣器精简），详见 [CHANGELOG](CHANGELOG.md)。
+- 版本：固件版本宏 0.2.0 / Flash 参数布局 v4；文档对应 V1.6（2026-11-29，V1.4 新供弹勾镖流程、比赛降级、看门狗与 Flash 互斥、视觉接口预留；V1.5 灯与蜂鸣器精简；V1.6 每发预设表可从串口屏存 Flash），详见 [CHANGELOG](CHANGELOG.md)。
 - 来源：上层逻辑（Control / Module / Protocol / Device 的业务部分）原样来自 C 板工程 `code\C_BORAD\RP27_Dart` V0.7；底座是妙板模板 `code\RP27-Train_Template-DM-MC02`（模板本身没有改动）。C 板工程保留作对照；基地移动靶 `RP27_DartBase` 仍用 C 板。
 - 状态：**已静态回读，Keil 全量编译 0 Error，host_check 通过（只能说明逻辑符合预期）。尚未烧录，没有任何实机验证。** 所有标"待标定"的参数都必须人工确认后才能上机。
 
@@ -161,7 +161,7 @@ docs/            文档（工具配置已改为 H7）
 - [ ] **供弹标定**：剪叉/限位脉宽、`FEEDER_DROP_OPEN_MS`（每次只放一枚）、勾镖位置 `LOADER_POS_HOOK_PASS/HOOK_BACK` 都是占位值，标定后把 `DART_FEEDER_CALIBRATED` 置 1。开局剪叉槽是否预装第 2 发由 `DART_FEED_SLOT_PRELOAD` 决定（当前按用户 2026-11-28 答复为 1）。
 - [ ] **视觉协议**：帧格式 V0 是电控侧预留，需与视觉组按同一版代码约定（单位、正方向、CRC 位置）后再启用 `DART_VISION_ENABLE`。
 - [ ] 比赛 AUTO 模式（裁判开闸后自动释放）未实现；现在的四发是“连续上膛 + 每发人工释放”。
-- [ ] 视觉精瞄已预留（V1.4）。串口屏已接通变力/Yaw 调参与状态显示（只存 RAM，未实机联调），上膛/舵机/力控/保存页主控回“暂不支持”；协议与测试步骤见 `Screen\README.md`。
+- [ ] 视觉精瞄已预留（V1.4）。串口屏已接通变力/Yaw 调参、状态显示与 sys 页保存到 Flash（V1.6，未实机联调），上膛/舵机/力控/去皮主控回“暂不支持”；协议与测试步骤见 `Screen\README.md`。
 - [ ] D-Cache 保持关闭；以后打开时，DMA 缓冲区要放进 MPU 非缓存区或做 Cache 维护。
 - [ ] 用 CubeMX 按第 3 节同步 ioc 并比对。
 - [ ] C 板工程第 3 节中的机械、四发等待办仍然有效，见 `code\C_BORAD\RP27_Dart\Readme.md`。

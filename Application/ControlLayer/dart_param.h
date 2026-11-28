@@ -2,16 +2,20 @@
  ******************************************************************************
  * @file    dart_param.h
  * @author  RobotPilots 镖架电控
- * @brief   Flash 参数保存：测力标定、力闭环配置、累计测试次数
- * @version V1.0
- * @date    2026-11-16
+ * @brief   Flash 参数保存：测力标定、力闭环配置、累计测试次数、每发预设表
+ * @version V1.6
+ * @date    2026-11-29
  ******************************************************************************
  * @attention
  *  1. 保存内容：两路测力标定(offset/scale/sign)、反馈来源与一致性阈值、
- *     力闭环配置 g_force_cfg。其余参数仍以 dart_config.h 为准。
+ *     力闭环配置 g_force_cfg、Yaw/变力每发预设表(含 ALL 偏置，V1.6)。
+ *     其余参数仍以 dart_config.h 为准。
  *  2. 上电 Dart_Param_Init 读取最新有效记录并覆盖默认值；无记录或版本
  *     (DART_PARAM_VERSION)不符时保持默认值，load_result 说明原因。
- *  3. 保存：调试器写 g_dart_param.save_req=1，CommunityTask 执行。
+ *     预设表载入时再过一次软限位检查，不合格整组用配置表默认值，
+ *     preset_load=2 并写日志。
+ *  3. 保存：调试器写 g_dart_param.save_req=1，或串口屏 sys 页二次确认
+ *     保存(Dart_Param_Request_Save)，CommunityTask 执行。
  *     只在 SAFE 且电机无输出、未在受控回退时允许，否则拒绝(结果 2)。
  *     WARNING: 扇区满时先擦除，CPU 停顿典型 1.1 s、最大 2.2 s(见 drv_flash.h)。
  *  4. 累计测试次数 g_shot_total.total：每次释放 +1(Dart_Param_Shot_Inc)，
@@ -20,8 +24,9 @@
  *     自动保存只更新计数，测力/力闭环部分沿用 Flash 中已有内容，
  *     不会把 RAM 中未保存的调参结果写进去。没回到 SAFE 就断电，
  *     这段时间的计数会丢。
- *  5. 布局版本 3 在 2 的载荷后加了计数。上电找不到 V3 记录时载入 V2
- *     记录的测力/力闭环部分(load_result=OLD_OK)，计数从 0 开始。
+ *  5. 布局版本 3 在 2 的载荷后加了计数，版本 4 再加预设表。上电找不到
+ *     V4 记录时依次尝试 V3、V2 记录(load_result=OLD_OK)：已有部分照常
+ *     载入，缺的部分(V3 缺预设表，V2 还缺计数)用默认值。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -46,7 +51,7 @@ typedef enum {
     DART_PARAM_RES_DISABLED,     /* 编译开关关闭 */
     DART_PARAM_RES_EMPTY,        /* 载入：扇区为空，用默认值 */
     DART_PARAM_RES_NO_VALID,     /* 载入：无本版本有效记录 */
-    DART_PARAM_RES_OLD_OK,       /* 载入：V2 记录，计数从 0 起 */
+    DART_PARAM_RES_OLD_OK,       /* 载入：旧版记录，缺项用默认 */
     DART_PARAM_RES_WDG_ON,       /* 看门狗超时短，禁止写 */
 } dart_param_res_e;
 
@@ -63,6 +68,9 @@ typedef struct {
     int32_t  slot;           /* 只读 当前记录槽号，-1 无 */
     uint32_t bad_slots;      /* 只读 校验失败槽数 */
     uint32_t erase_cnt;      /* 只读 本次上电擦除次数 */
+    uint32_t done_cnt;       /* 只读 手动保存已处理次数 */
+    uint8_t  preset_load;    /* 只读 0默认 1载入 2越界用默认 */
+    uint8_t  reserved[3];    /* 对齐保留 */
 } dart_param_cmd_t;
 
 /**
@@ -83,5 +91,6 @@ extern volatile dart_shot_total_t g_shot_total;
 void Dart_Param_Init(void);
 void Dart_Param_Poll(bool save_allowed);
 void Dart_Param_Shot_Inc(void);
+void Dart_Param_Request_Save(void);
 
 #endif /* __DART_PARAM_H */

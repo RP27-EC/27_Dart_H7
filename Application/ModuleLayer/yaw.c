@@ -66,7 +66,7 @@ static const mech_axis_cfg_t s_yaw_cfg = {
     .spd_imax            = YAW_SPD_IMAX,
 };
 
-/* 每发目标角 deg，下标 0~3 对应第 1~4 发；上电取配置表，串口屏可改(仅 RAM) */
+/* 每发目标角 deg，下标 0~3 对应第 1~4 发；上电取配置表或 Flash，屏可改 */
 static float s_yaw_shot_deg[DART_SHOT_MAX] = YAW_SHOT_DEG_TABLE;
 static float s_yaw_all_deg;     /* 四发整体偏置 deg */
 
@@ -264,7 +264,7 @@ bool Yaw_Check_Shot_Table(const float deg[DART_SHOT_MAX], float all_deg)
 }
 
 /**
- * @brief  改写每发预设角与整体偏置(仅 RAM，掉电恢复配置表)
+ * @brief  改写每发预设角与整体偏置(RAM；存 Flash 见 dart_param)
  * @param  deg     第 1~4 发预设角 deg
  * @param  all_deg 整体偏置 deg
  * @retval false 任一发 预设+偏置 超出当前软限位，整组不改
