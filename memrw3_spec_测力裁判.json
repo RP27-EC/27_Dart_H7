@@ -1,55 +1,29 @@
 {
   "groups": [
     {
-      "label": "01 测力结论（先看这组）",
-      "source": "g_loadcell_fb",
+      "label": "01 测力观察（先看这组）",
       "items": [
-        {"name": "g_loadcell_fb.valid", "comment": "1=力环反馈可用；0 看 reason", "curve": "反馈有效", "visible": false},
+        {"name": "g_loadcell_fb.valid", "comment": "1=力环反馈可用；0 看 reason"},
         {"name": "g_loadcell_fb.reason", "comment": "0 正常 1 第1路坏 2 第2路坏 3 两路差超限 4 来源非法"},
         {"name": "g_loadcell_fb.force_n", "comment": "力环反馈 N（双路均值或单路）", "curve": "反馈力 N", "visible": true},
         {"name": "g_loadcell_fb.f1_n", "comment": "第1路 N（PC10/PC11）", "curve": "第1路 N", "visible": true},
         {"name": "g_loadcell_fb.f2_n", "comment": "第2路 N（PE14/PB9）", "curve": "第2路 N", "visible": true},
-        {"name": "g_loadcell_fb.diff_n", "comment": "F1-F2 N，测同一根绳，理论应接近 0", "curve": "两路差 N", "visible": false},
-        {"name": "g_loadcell_fb.mismatch_cnt", "comment": "两路差超限累计次数"}
+        {"name": "g_loadcell_fb.diff_n", "comment": "F1-F2 N，测同一根绳，应接近 0"},
+        {"name": "g_loadcell[0].online", "comment": "第1路 1=200ms 内有样本"},
+        {"name": "g_loadcell[0].stuck", "comment": "第1路 1=DOUT 卡低：没上电或对地短路"},
+        {"name": "g_loadcell[0].saturated", "comment": "第1路 1=饱和或超 490N 量程"},
+        {"name": "g_loadcell[0].tared", "comment": "第1路 1=已去皮或已从 Flash 载入零点"},
+        {"name": "g_loadcell[0].net", "comment": "第1路净码，空载应接近 0，受拉应为正"},
+        {"name": "g_loadcell[1].online", "comment": "第2路 1=有样本；未接时为 0 属正常"},
+        {"name": "g_loadcell[1].stuck", "comment": "第2路 1=DOUT 卡低"},
+        {"name": "g_loadcell[1].saturated", "comment": "第2路 1=饱和或超量程"},
+        {"name": "g_loadcell[1].tared", "comment": "第2路 1=已去皮"},
+        {"name": "g_loadcell[1].net", "comment": "第2路净码"}
       ]
     },
     {
-      "label": "02 第1路 HX711",
-      "source": "g_loadcell",
-      "items": [
-        {"name": "g_loadcell[0].online", "comment": "1=200ms 内有样本"},
-        {"name": "g_loadcell[0].stuck", "comment": "1=DOUT 卡低：没上电或对地短路"},
-        {"name": "g_loadcell[0].saturated", "comment": "1=饱和或超 490N 量程"},
-        {"name": "g_loadcell[0].tared", "comment": "1=已去皮或已从 Flash 载入零点"},
-        {"name": "g_loadcell[0].raw", "comment": "原始码，24 位补码"},
-        {"name": "g_loadcell[0].net", "comment": "(raw-offset)*sign，空载应接近 0", "curve": "第1路净码", "visible": false},
-        {"name": "g_loadcell[0].seq", "comment": "样本序号，每秒约 +80（模块 80Hz 档）"},
-        {"name": "g_loadcell[0].cal.offset", "comment": "零点原始码（去皮写入）"},
-        {"name": "g_loadcell[0].cal.scale_cnt_per_n", "comment": "每牛码值；台面实测约 8886，0=未标定"},
-        {"name": "g_loadcell[0].cal.sign", "comment": "+1/-1；受拉读数为负时改 -1 再去皮"},
-        {"name": "g_loadcell[0].timeout_cnt", "comment": "断线次数"}
-      ]
-    },
-    {
-      "label": "03 第2路 HX711",
-      "source": "g_loadcell",
-      "items": [
-        {"name": "g_loadcell[1].online", "comment": "1=200ms 内有样本；未接时为 0 属正常"},
-        {"name": "g_loadcell[1].stuck", "comment": "1=DOUT 卡低"},
-        {"name": "g_loadcell[1].saturated", "comment": "1=饱和或超量程"},
-        {"name": "g_loadcell[1].tared", "comment": "1=已去皮"},
-        {"name": "g_loadcell[1].raw", "comment": "原始码"},
-        {"name": "g_loadcell[1].net", "comment": "净码"},
-        {"name": "g_loadcell[1].seq", "comment": "样本序号"},
-        {"name": "g_loadcell[1].cal.offset", "comment": "零点原始码"},
-        {"name": "g_loadcell[1].cal.scale_cnt_per_n", "comment": "每牛码值，0=未标定"},
-        {"name": "g_loadcell[1].cal.sign", "comment": "+1/-1"},
-        {"name": "g_loadcell[1].timeout_cnt", "comment": "断线次数"}
-      ]
-    },
-    {
-      "label": "04 测力命令（写）",
-      "source": "g_loadcell_cmd",
+      "label": "02 测力命令与标定（写）",
+      "comment": "先写 cal_load_n，再写 cal_req",
       "items": [
         {"name": "g_loadcell_cmd.tare_req", "comment": "写 1/2/3 去皮第1/2/两路；绳上必须无张力"},
         {"name": "g_loadcell_cmd.cal_load_n", "comment": "标定载荷 N（kg×9.8），先写这个"},
@@ -58,28 +32,33 @@
         {"name": "g_loadcell_cmd.last_result", "comment": "1 成功 2 载荷无效 3 断线 4 未去皮 5 方向反 6 储能中禁止"},
         {"name": "g_loadcell_cmd.fb_sel", "comment": "反馈来源：0 双路均值 1 仅第1路 2 仅第2路"},
         {"name": "g_loadcell_cmd.cons_abs_n", "comment": "双路差绝对允许 N"},
-        {"name": "g_loadcell_cmd.cons_rel", "comment": "双路差相对允许（0.05=5%）"}
+        {"name": "g_loadcell_cmd.cons_rel", "comment": "双路差相对允许（0.05=5%）"},
+        {"name": "g_loadcell[0].cal.scale_cnt_per_n", "comment": "第1路每牛码值；台面实测约 8886，0=未标定"},
+        {"name": "g_loadcell[0].cal.sign", "comment": "第1路 +1/-1；受拉 net 为负时改 -1 再去皮"},
+        {"name": "g_loadcell[1].cal.scale_cnt_per_n", "comment": "第2路每牛码值，0=未标定"},
+        {"name": "g_loadcell[1].cal.sign", "comment": "第2路 +1/-1"}
       ]
     },
     {
-      "label": "05 力闭环状态",
-      "source": "g_force_ctrl",
+      "label": "03 力闭环观察与逐发记录",
       "items": [
-        {"name": "g_force_ctrl.state", "comment": "0空闲 1等到位 2调节 3稳定计时 4就绪 5冻结 6失败", "curve": "力环状态", "visible": false},
+        {"name": "g_force_ctrl.state", "comment": "0空闲 1等到位 2调节 3稳定计时 4就绪 5冻结 6失败"},
         {"name": "g_force_ctrl.err", "comment": "0无 1参数 2测力 3超时 4修正超限 5回退超限 6重调超限 7轴被接管 8取消"},
         {"name": "g_force_ctrl.target_n", "comment": "本发目标力 N", "curve": "目标力 N", "visible": true},
-        {"name": "g_force_ctrl.last_n", "comment": "最近处理的力 N"},
         {"name": "g_force_ctrl.last_err_n", "comment": "目标-实测 N"},
         {"name": "g_force_ctrl.trim", "comment": "累计位置修正 count", "curve": "修正量 count", "visible": false},
         {"name": "g_force_ctrl.f0_n", "comment": "微调前 F大0 N"},
-        {"name": "g_force_ctrl.backoffs", "comment": "超调回退次数"},
-        {"name": "g_force_ctrl.relocks", "comment": "就绪后重调次数"},
-        {"name": "g_force_ctrl.moves", "comment": "已下发修正次数"}
+        {"name": "g_force_ctrl.moves", "comment": "已下发修正次数，应少"},
+        {"name": "g_force_ctrl.backoffs", "comment": "超调回退次数，应基本为 0"},
+        {"name": "g_force_rec.shot_no", "comment": "上一发发序（释放时生成）"},
+        {"name": "g_force_rec.f_end_n", "comment": "释放时反馈力 N"},
+        {"name": "g_force_rec.end_valid", "comment": "1=释放时反馈有效"},
+        {"name": "g_force_rec.ready_to_fire_ms", "comment": "力就绪到释放的间隔 ms"}
       ]
     },
     {
-      "label": "06 力闭环参数（写，可存 Flash）",
-      "source": "g_force_cfg",
+      "label": "04 力闭环参数（写，可存 Flash）",
+      "comment": "每发开始时冻结，改完下一发生效",
       "items": [
         {"name": "g_force_cfg.mode", "comment": "0 位置模式 1 力闭环；每发开始时生效"},
         {"name": "g_force_cfg.target_n[0]", "comment": "第1发目标力 N，0=未配置"},
@@ -99,60 +78,33 @@
       ]
     },
     {
-      "label": "07 逐发记录（释放时生成）",
-      "source": "g_force_rec",
-      "items": [
-        {"name": "g_force_rec.shot_no", "comment": "发序"},
-        {"name": "g_force_rec.mode", "comment": "本发模式"},
-        {"name": "g_force_rec.f_small_n", "comment": "上膛前 F小 N（只记录）"},
-        {"name": "g_force_rec.f_end_n", "comment": "释放时反馈力 N"},
-        {"name": "g_force_rec.end_valid", "comment": "1=释放时反馈有效"},
-        {"name": "g_force_rec.ready_to_fire_ms", "comment": "力就绪到释放的间隔 ms"}
-      ]
-    },
-    {
-      "label": "08 裁判系统 USART1",
-      "source": "g_judge",
+      "label": "05 裁判系统 USART1",
       "items": [
         {"name": "g_judge.online", "comment": "1=1s 内有校验通过的帧"},
         {"name": "g_judge.deny", "comment": "拒绝原因位，0=允许；1离线 2无状态 4非比赛中 8无0x020A 16舱门未全开 32无0x0105 64剩余时间0"},
         {"name": "g_judge.test_bypass", "comment": "1=测试模式旁路，许可恒允许"},
         {"name": "g_judge.data.game_progress", "comment": "比赛阶段：4=比赛中"},
-        {"name": "g_judge.data.stage_remain_s", "comment": "当前阶段剩余 s"},
         {"name": "g_judge.data.gate_raw", "comment": "发射站：0 已开启 1 关闭 2 开关中"},
         {"name": "g_judge.data.dart_remain_s", "comment": "己方飞镖发射剩余时间 s"},
         {"name": "g_judge.data.target_sel", "comment": "选定目标：0前哨 1基地固定 2随机固定 3随机移动 4末端移动"},
         {"name": "g_judge.data.robot_id", "comment": "8=红方飞镖 108=蓝方飞镖"},
         {"name": "g_judge.frames_ok", "comment": "校验通过帧数，接上后持续增长"},
-        {"name": "g_judge.crc8_err", "comment": "帧头错误，应为 0 或极少"},
         {"name": "g_judge.crc16_err", "comment": "整包错误，应为 0 或极少"},
         {"name": "g_usart1_stat.rx_bytes", "comment": "USART1 收到字节；不涨=线没接或接反"}
       ]
     },
     {
-      "label": "09 日志与参数保存",
-      "source": "g_log_stat",
+      "label": "06 参数保存与日志",
       "items": [
-        {"name": "g_log_stat.queued", "comment": "已入队日志条数"},
-        {"name": "g_log_stat.dropped", "comment": "队满丢弃条数，涨得快说明日志太密"},
-        {"name": "g_log_stat.pending", "comment": "待发送条数，长期不降=UART7 不通"},
-        {"name": "g_log_stat.total_shot", "comment": "本次上电释放命令次数"},
         {"name": "g_dart_param.save_req", "comment": "写 1 保存；只在 SAFE（S1 下）时执行"},
         {"name": "g_dart_param.last_result", "comment": "1 成功 2 非 SAFE 拒绝 3 擦除失败 4 写失败 5 校验失败"},
-        {"name": "g_dart_param.load_result", "comment": "上电载入：1 已载入 7 空扇区用默认 8 无本版本记录 9 载入旧版(V2)记录、累计次数从 0 起"},
-        {"name": "g_dart_param.seq", "comment": "当前记录序号"},
-        {"name": "g_dart_param.slot", "comment": "当前记录槽号，-1=无"},
-        {"name": "g_uart8_stat.rx_bytes", "comment": "UART8（2.4G）收到字节"}
-      ]
-    },
-    {
-      "label": "10 累计测试次数（屏总览页 xxx/7000）",
-      "source": "g_shot_total",
-      "items": [
-        {"name": "g_shot_total.total", "comment": "累计释放次数，每释放一发 +1；可直接写入初值（如之前已测的次数）"},
-        {"name": "g_shot_total.saved", "comment": "Flash 中的值；拨回 SAFE、电机无输出、静置 3 s 后自动存，存完应等于 total"},
-        {"name": "g_shot_total.last_result", "comment": "最近自动保存：1 成功 3 擦除失败 4 写失败 5 校验失败（失败 30 s 后重试）"},
-        {"name": "g_shot_total.auto_save_cnt", "comment": "本次上电自动保存成功次数"}
+        {"name": "g_dart_param.load_result", "comment": "上电载入：1 已载入 7 空扇区用默认 8 无本版本记录 9 载入旧版(V2)记录"},
+        {"name": "g_shot_total.total", "comment": "累计释放次数（屏封面 xxx/7000），可直接写初值"},
+        {"name": "g_shot_total.saved", "comment": "Flash 中的值；SAFE 静置 3 s 自动存，存完应等于 total"},
+        {"name": "g_shot_total.last_result", "comment": "最近自动保存：1 成功 3 擦除失败 4 写失败 5 校验失败"},
+        {"name": "g_log_stat.queued", "comment": "已入队日志条数"},
+        {"name": "g_log_stat.dropped", "comment": "队满丢弃条数，涨得快说明日志太密"},
+        {"name": "g_log_stat.pending", "comment": "待发送条数，长期不降=UART7 不通"}
       ]
     }
   ]
