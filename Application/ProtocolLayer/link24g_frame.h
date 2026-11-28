@@ -59,7 +59,9 @@ typedef enum {
     LINK24G_CMD_SYNC_SHOT,     /* 镖架已释放，arg0=发序 1~4 */
     LINK24G_CMD_SET_MODE,      /* 设置靶型，arg0=link24g_target_mode_e，arg1=固定位 mm */
     LINK24G_CMD_ZERO,          /* 堵转找零，完成后回到 0 mm */
-    LINK24G_CMD_RELOCATE,      /* 随机换位(随机固定靶开闸/命中后) */
+    LINK24G_CMD_RELOCATE,      /* 随机换位(人工，随机固定靶) */
+    LINK24G_CMD_GATE_OPEN,     /* 闸门开启：开始窗口期(游走可选) */
+    LINK24G_CMD_HIT,           /* 命中(镖架/人工下发)，按靶型换位或重新游走 */
     LINK24G_CMD_NUM,           /* 命令总数 */
 } link24g_cmd_e;
 
@@ -67,8 +69,8 @@ typedef enum {
  * @brief  靶型(对应 2027 规则四种基地检测模块行为)
  */
 typedef enum {
-    LINK24G_MODE_FIXED = 0,      /* 固定：停在固定位，出镖不动 */
-    LINK24G_MODE_RANDOM_FIXED,   /* 随机固定：收到 RELOCATE 才换位 */
+    LINK24G_MODE_FIXED = 0,      /* 固定：停在固定位不动 */
+    LINK24G_MODE_RANDOM_FIXED,   /* 随机固定：开闸/命中换位 */
     LINK24G_MODE_RANDOM_MOVE,    /* 随机移动：出镖即换位 */
     LINK24G_MODE_END_MOVE,       /* 末端移动：出镖 1.2 s 后换位 */
     LINK24G_MODE_NUM,            /* 靶型总数 */
@@ -84,6 +86,7 @@ typedef enum {
     LINK24G_BASE_WAIT_START,     /* 已收到出镖，等待开始换位 */
     LINK24G_BASE_MOVING,         /* 换位中 */
     LINK24G_BASE_FAULT,          /* 故障，见 fault */
+    LINK24G_BASE_WANDER,         /* 开闸后游走中(开关默认关) */
 } link24g_base_state_e;
 
 /**
@@ -94,6 +97,7 @@ typedef enum {
     LINK24G_FLAG_LAST_IN_TIME = (1U << 1),  /* 上次换位在时限内静止 */
     LINK24G_FLAG_PLAN_OVER    = (1U << 2),  /* 规划时间已超时限 */
     LINK24G_FLAG_SYNC_LATE    = (1U << 3),  /* 出镖同步到达已晚于开始时刻 */
+    LINK24G_FLAG_GATE         = (1U << 4),  /* 窗口期进行中 */
 } link24g_flag_e;
 
 /**
