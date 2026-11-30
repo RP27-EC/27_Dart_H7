@@ -1,0 +1,891 @@
+{
+  "workspace": {
+    "chart_on_top": true,
+    "primary_ratio": 0.55,
+    "secondary_ratio": 0.65,
+    "order": [
+      "chart",
+      "table",
+      "debug"
+    ]
+  },
+  "elf_path": "G:\\STM32_ALL\\RM\\code\\damiao_board\\RP27_Dart_H7\\MDK-ARM\\DM-MC02\\DM-MC02.axf",
+  "probe_chip": "STM32H723VGTx",
+  "probe_protocol": "SWD",
+  "probe_speed_khz": 1000,
+  "variables": [
+    {
+      "name": "uwTick",
+      "address": 603979920,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_screen_stat.frames",
+      "address": 604020328,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_screen_stat.last_rx_ms",
+      "address": 604020356,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_screen_stat.page",
+      "address": 604020360,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_screen_stat.crc_err",
+      "address": 604020332,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_screen_stat.tx_frames",
+      "address": 604020348,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_usart10_stat.rx_bytes",
+      "address": 604017044,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_link24g_base.online",
+      "address": 604019820,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_link24g_base.rx_tick",
+      "address": 604019816,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_link24g_base.tx_frames",
+      "address": 604019824,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_link24g_base.acked",
+      "address": 604019828,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_link24g_base.dropped",
+      "address": 604019832,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_link24g_base.crc_err",
+      "address": 604019840,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_uart8_stat.rx_bytes",
+      "address": 604017028,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_link24g_base.st.state",
+      "address": 604019802,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_link24g_base.st.pos_mm",
+      "address": 604019806,
+      "ext_type": "I16",
+      "size": 2
+    },
+    {
+      "name": "g_link24g_ctrl.req",
+      "address": 603985208,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_log_stat.queued",
+      "address": 604016464,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_log_stat.pending",
+      "address": 604016476,
+      "ext_type": "U16",
+      "size": 2
+    },
+    {
+      "name": "g_log_stat.dropped",
+      "address": 604016468,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "huart7.gState",
+      "address": 603986840,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_loadcell[0].online",
+      "address": 604016068,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell[0].seq",
+      "address": 604016048,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_loadcell[0].raw",
+      "address": 604016036,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "g_loadcell[0].force_n",
+      "address": 604016044,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_loadcell[0].timeout_cnt",
+      "address": 604016056,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_loadcell[0].stuck",
+      "address": 604016069,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell[0].saturated",
+      "address": 604016070,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell[1].online",
+      "address": 604016116,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_servo_debug.enable",
+      "address": 603985048,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_servo_debug.angle_deg[2]",
+      "address": 603985060,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_servo_debug.pulse_us[2]",
+      "address": 603985072,
+      "ext_type": "U16",
+      "size": 2
+    }
+  ],
+  "plugins": [
+    {
+      "plugin_id": "chart",
+      "payload": {
+        "legends": [
+          {
+            "variable_name": "g_screen_stat.frames",
+            "variable_address": 604020328,
+            "variable_type": "U32",
+            "variable_size": 4,
+            "curve_name": "屏有效帧",
+            "comment": "有效帧；屏在总览/封面页每秒+1",
+            "color": [
+              240,
+              100,
+              140,
+              255
+            ],
+            "visible": true,
+            "buffer_size": 0,
+            "retain_all": true
+          },
+          {
+            "variable_name": "g_loadcell[0].seq",
+            "variable_address": 604016048,
+            "variable_type": "U32",
+            "variable_size": 4,
+            "curve_name": "测力1 序号",
+            "comment": "样本序号，约每秒+80",
+            "color": [
+              50,
+              170,
+              230,
+              255
+            ],
+            "visible": true,
+            "buffer_size": 0,
+            "retain_all": true
+          },
+          {
+            "variable_name": "g_loadcell[0].raw",
+            "variable_address": 604016036,
+            "variable_type": "I32",
+            "variable_size": 4,
+            "curve_name": "测力1 原始码",
+            "comment": "原始码；用手拉会变",
+            "color": [
+              230,
+              150,
+              40,
+              255
+            ],
+            "visible": true,
+            "buffer_size": 0,
+            "retain_all": true
+          },
+          {
+            "variable_name": "g_servo_debug.pulse_us[2]",
+            "variable_address": 603985072,
+            "variable_type": "U16",
+            "variable_size": 2,
+            "curve_name": "PA0 脉宽 us",
+            "comment": "PA0 实际脉宽 us",
+            "color": [
+              160,
+              100,
+              220,
+              255
+            ],
+            "visible": true,
+            "buffer_size": 0,
+            "retain_all": true
+          }
+        ],
+        "legend_open": true,
+        "x_mode": "Auto",
+        "y_mode": "Auto",
+        "show_sparse_points": false
+      }
+    },
+    {
+      "plugin_id": "table",
+      "payload": {
+        "roots": [
+          {
+            "label": "01 串口屏（USART10）",
+            "comment": "在线：frames 每秒+1 且 uwTick-last_rx_ms<1000",
+            "source_name": "",
+            "source_address": 0,
+            "expanded": true,
+            "variable": null,
+            "children": [
+              {
+                "label": "uwTick",
+                "comment": "运行时间 ms；归零=妙板复位",
+                "source_name": "uwTick",
+                "source_address": 603979920,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "uwTick",
+                  "variable_address": 603979920,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_screen_stat.frames",
+                "comment": "有效帧；屏在总览/封面页每秒+1",
+                "source_name": "g_screen_stat.frames",
+                "source_address": 604020328,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_screen_stat.frames",
+                  "variable_address": 604020328,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_screen_stat.last_rx_ms",
+                "comment": "最近有效帧 ms，和 uwTick 比",
+                "source_name": "g_screen_stat.last_rx_ms",
+                "source_address": 604020356,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_screen_stat.last_rx_ms",
+                  "variable_address": 604020356,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_screen_stat.page",
+                "comment": "0开机 1总览 2变力Yaw…8封面",
+                "source_name": "g_screen_stat.page",
+                "source_address": 604020360,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_screen_stat.page",
+                  "variable_address": 604020360,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_screen_stat.crc_err",
+                "comment": "CRC 错帧；应为 0",
+                "source_name": "g_screen_stat.crc_err",
+                "source_address": 604020332,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_screen_stat.crc_err",
+                  "variable_address": 604020332,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_screen_stat.tx_frames",
+                "comment": "主控→屏发送组数，每200ms+1",
+                "source_name": "g_screen_stat.tx_frames",
+                "source_address": 604020348,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_screen_stat.tx_frames",
+                  "variable_address": 604020348,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_usart10_stat.rx_bytes",
+                "comment": "底层收字节；不涨=屏TX→PE2没通",
+                "source_name": "g_usart10_stat.rx_bytes",
+                "source_address": 604017044,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_usart10_stat.rx_bytes",
+                  "variable_address": 604017044,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "label": "02 2.4G（UART8，需基地或对端在线）",
+            "comment": "在线：online=1；只看本端收字节用 g_uart8_stat",
+            "source_name": "",
+            "source_address": 0,
+            "expanded": true,
+            "variable": null,
+            "children": [
+              {
+                "label": "g_link24g_base.online",
+                "comment": "1 基地状态未超时(500ms)",
+                "source_name": "g_link24g_base.online",
+                "source_address": 604019820,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_link24g_base.online",
+                  "variable_address": 604019820,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_link24g_base.rx_tick",
+                "comment": "最近收到基地状态 ms",
+                "source_name": "g_link24g_base.rx_tick",
+                "source_address": 604019816,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_link24g_base.rx_tick",
+                  "variable_address": 604019816,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_link24g_base.tx_frames",
+                "comment": "已发命令帧(含重发)",
+                "source_name": "g_link24g_base.tx_frames",
+                "source_address": 604019824,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_link24g_base.tx_frames",
+                  "variable_address": 604019824,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_link24g_base.acked",
+                "comment": "收到回执的命令数",
+                "source_name": "g_link24g_base.acked",
+                "source_address": 604019828,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_link24g_base.acked",
+                  "variable_address": 604019828,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_link24g_base.dropped",
+                "comment": "重发超限丢弃数；应为 0",
+                "source_name": "g_link24g_base.dropped",
+                "source_address": 604019832,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_link24g_base.dropped",
+                  "variable_address": 604019832,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_link24g_base.crc_err",
+                "comment": "收 CRC 错帧；应为 0",
+                "source_name": "g_link24g_base.crc_err",
+                "source_address": 604019840,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_link24g_base.crc_err",
+                  "variable_address": 604019840,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_uart8_stat.rx_bytes",
+                "comment": "底层收字节；不涨=没收到对端",
+                "source_name": "g_uart8_stat.rx_bytes",
+                "source_address": 604017028,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_uart8_stat.rx_bytes",
+                  "variable_address": 604017028,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_link24g_base.st.state",
+                "comment": "基地状态 link24g_base_state_e",
+                "source_name": "g_link24g_base.st.state",
+                "source_address": 604019802,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_link24g_base.st.state",
+                  "variable_address": 604019802,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_link24g_base.st.pos_mm",
+                "comment": "基地当前位置 mm",
+                "source_name": "g_link24g_base.st.pos_mm",
+                "source_address": 604019806,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_link24g_base.st.pos_mm",
+                  "variable_address": 604019806,
+                  "variable_type": "I16",
+                  "variable_size": 2,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_link24g_ctrl.req",
+                "comment": "写2找零 5停止 6同步测试；执行后清0",
+                "source_name": "g_link24g_ctrl.req",
+                "source_address": 603985208,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_link24g_ctrl.req",
+                  "variable_address": 603985208,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "label": "03 日志板（UART7 只发）",
+            "comment": "主控收不到日志板回复，能否写卡只能看 TF 卡文件",
+            "source_name": "",
+            "source_address": 0,
+            "expanded": true,
+            "variable": null,
+            "children": [
+              {
+                "label": "g_log_stat.queued",
+                "comment": "入队条数；上电有 BOOT，开关遥控会涨",
+                "source_name": "g_log_stat.queued",
+                "source_address": 604016464,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_log_stat.queued",
+                  "variable_address": 604016464,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_log_stat.pending",
+                "comment": "待发条数；应很快回 0",
+                "source_name": "g_log_stat.pending",
+                "source_address": 604016476,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_log_stat.pending",
+                  "variable_address": 604016476,
+                  "variable_type": "U16",
+                  "variable_size": 2,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_log_stat.dropped",
+                "comment": "丢弃条数；应为 0",
+                "source_name": "g_log_stat.dropped",
+                "source_address": 604016468,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_log_stat.dropped",
+                  "variable_address": 604016468,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "huart7.gState",
+                "comment": "32 空闲 33 发送中；长期33=发送卡住",
+                "source_name": "huart7.gState",
+                "source_address": 603986840,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "huart7.gState",
+                  "variable_address": 603986840,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "label": "04 测力第1路（SCK PC10 / DOUT PC11）",
+            "comment": "在线：online=1 且 seq 持续涨(约80Hz)",
+            "source_name": "",
+            "source_address": 0,
+            "expanded": true,
+            "variable": null,
+            "children": [
+              {
+                "label": "g_loadcell[0].online",
+                "comment": "1 超时内有样本",
+                "source_name": "g_loadcell[0].online",
+                "source_address": 604016068,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_loadcell[0].online",
+                  "variable_address": 604016068,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_loadcell[0].seq",
+                "comment": "样本序号，约每秒+80",
+                "source_name": "g_loadcell[0].seq",
+                "source_address": 604016048,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_loadcell[0].seq",
+                  "variable_address": 604016048,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_loadcell[0].raw",
+                "comment": "原始码；用手拉会变",
+                "source_name": "g_loadcell[0].raw",
+                "source_address": 604016036,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_loadcell[0].raw",
+                  "variable_address": 604016036,
+                  "variable_type": "I32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_loadcell[0].force_n",
+                "comment": "力 N；未标定为 0",
+                "source_name": "g_loadcell[0].force_n",
+                "source_address": 604016044,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_loadcell[0].force_n",
+                  "variable_address": 604016044,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_loadcell[0].timeout_cnt",
+                "comment": "断线次数；接好后不应再涨",
+                "source_name": "g_loadcell[0].timeout_cnt",
+                "source_address": 604016056,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_loadcell[0].timeout_cnt",
+                  "variable_address": 604016056,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_loadcell[0].stuck",
+                "comment": "1 DOUT 卡低",
+                "source_name": "g_loadcell[0].stuck",
+                "source_address": 604016069,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_loadcell[0].stuck",
+                  "variable_address": 604016069,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_loadcell[0].saturated",
+                "comment": "1 饱和/超量程",
+                "source_name": "g_loadcell[0].saturated",
+                "source_address": 604016070,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_loadcell[0].saturated",
+                  "variable_address": 604016070,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_loadcell[1].online",
+                "comment": "第2路未接，为0属正常",
+                "source_name": "g_loadcell[1].online",
+                "source_address": 604016116,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_loadcell[1].online",
+                  "variable_address": 604016116,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "label": "05 舵机 PA0（固件 [2] 升降B）",
+            "comment": "先写角度再写 enable=1；enable=1 时4路一起接管",
+            "source_name": "",
+            "source_address": 0,
+            "expanded": true,
+            "variable": null,
+            "children": [
+              {
+                "label": "g_servo_debug.enable",
+                "comment": "写1接管，写0回状态机脉宽",
+                "source_name": "g_servo_debug.enable",
+                "source_address": 603985048,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_servo_debug.enable",
+                  "variable_address": 603985048,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_servo_debug.angle_deg[2]",
+                "comment": "PA0 目标角；上电1500us=135°",
+                "source_name": "g_servo_debug.angle_deg[2]",
+                "source_address": 603985060,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_servo_debug.angle_deg[2]",
+                  "variable_address": 603985060,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_servo_debug.pulse_us[2]",
+                "comment": "PA0 实际脉宽 us",
+                "source_name": "g_servo_debug.pulse_us[2]",
+                "source_address": 603985072,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_servo_debug.pulse_us[2]",
+                  "variable_address": 603985072,
+                  "variable_type": "U16",
+                  "variable_size": 2,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "show_svd": false,
+        "main_widths": [
+          44,
+          220,
+          410,
+          80,
+          120,
+          180,
+          90,
+          120,
+          210
+        ],
+        "popout_widths": [
+          44,
+          220,
+          410,
+          80,
+          120,
+          180,
+          90,
+          120,
+          210
+        ]
+      }
+    },
+    {
+      "plugin_id": "debug",
+      "payload": {
+        "breakpoints": [],
+        "source_root_override": "G:\\STM32_ALL\\RM\\code\\damiao_board\\RP27_Dart_H7",
+        "start_mode": "Attach"
+      }
+    }
+  ]
+}

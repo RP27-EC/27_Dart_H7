@@ -1,0 +1,66 @@
+{
+  "groups": [
+    {
+      "label": "01 串口屏（USART10）",
+      "comment": "在线：frames 每秒+1 且 uwTick-last_rx_ms<1000",
+      "items": [
+        {"name": "uwTick", "comment": "运行时间 ms；归零=妙板复位"},
+        {"name": "g_screen_stat.frames", "comment": "有效帧；屏在总览/封面页每秒+1", "curve": "屏有效帧", "visible": true},
+        {"name": "g_screen_stat.last_rx_ms", "comment": "最近有效帧 ms，和 uwTick 比"},
+        {"name": "g_screen_stat.page", "comment": "0开机 1总览 2变力Yaw…8封面"},
+        {"name": "g_screen_stat.crc_err", "comment": "CRC 错帧；应为 0"},
+        {"name": "g_screen_stat.tx_frames", "comment": "主控→屏发送组数，每200ms+1"},
+        {"name": "g_usart10_stat.rx_bytes", "comment": "底层收字节；不涨=屏TX→PE2没通"}
+      ]
+    },
+    {
+      "label": "02 2.4G（UART8，需基地或对端在线）",
+      "comment": "在线：online=1；只看本端收字节用 g_uart8_stat",
+      "items": [
+        {"name": "g_link24g_base.online", "comment": "1 基地状态未超时(500ms)"},
+        {"name": "g_link24g_base.rx_tick", "comment": "最近收到基地状态 ms"},
+        {"name": "g_link24g_base.tx_frames", "comment": "已发命令帧(含重发)"},
+        {"name": "g_link24g_base.acked", "comment": "收到回执的命令数"},
+        {"name": "g_link24g_base.dropped", "comment": "重发超限丢弃数；应为 0"},
+        {"name": "g_link24g_base.crc_err", "comment": "收 CRC 错帧；应为 0"},
+        {"name": "g_uart8_stat.rx_bytes", "comment": "底层收字节；不涨=没收到对端"},
+        {"name": "g_link24g_base.st.state", "comment": "基地状态 link24g_base_state_e"},
+        {"name": "g_link24g_base.st.pos_mm", "comment": "基地当前位置 mm"},
+        {"name": "g_link24g_ctrl.req", "comment": "写2找零 5停止 6同步测试；执行后清0"}
+      ]
+    },
+    {
+      "label": "03 日志板（UART7 只发）",
+      "comment": "主控收不到日志板回复，能否写卡只能看 TF 卡文件",
+      "items": [
+        {"name": "g_log_stat.queued", "comment": "入队条数；上电有 BOOT，开关遥控会涨"},
+        {"name": "g_log_stat.pending", "comment": "待发条数；应很快回 0"},
+        {"name": "g_log_stat.dropped", "comment": "丢弃条数；应为 0"},
+        {"name": "huart7.gState", "comment": "32 空闲 33 发送中；长期33=发送卡住"}
+      ]
+    },
+    {
+      "label": "04 测力第1路（SCK PC10 / DOUT PC11）",
+      "comment": "在线：online=1 且 seq 持续涨(约80Hz)",
+      "items": [
+        {"name": "g_loadcell[0].online", "comment": "1 超时内有样本"},
+        {"name": "g_loadcell[0].seq", "comment": "样本序号，约每秒+80", "curve": "测力1 序号", "visible": true},
+        {"name": "g_loadcell[0].raw", "comment": "原始码；用手拉会变", "curve": "测力1 原始码", "visible": true},
+        {"name": "g_loadcell[0].force_n", "comment": "力 N；未标定为 0"},
+        {"name": "g_loadcell[0].timeout_cnt", "comment": "断线次数；接好后不应再涨"},
+        {"name": "g_loadcell[0].stuck", "comment": "1 DOUT 卡低"},
+        {"name": "g_loadcell[0].saturated", "comment": "1 饱和/超量程"},
+        {"name": "g_loadcell[1].online", "comment": "第2路未接，为0属正常"}
+      ]
+    },
+    {
+      "label": "05 舵机 PA0（固件 [2] 升降B）",
+      "comment": "先写角度再写 enable=1；enable=1 时4路一起接管",
+      "items": [
+        {"name": "g_servo_debug.enable", "comment": "写1接管，写0回状态机脉宽"},
+        {"name": "g_servo_debug.angle_deg[2]", "comment": "PA0 目标角；上电1500us=135°"},
+        {"name": "g_servo_debug.pulse_us[2]", "comment": "PA0 实际脉宽 us", "curve": "PA0 脉宽 us", "visible": true}
+      ]
+    }
+  ]
+}
