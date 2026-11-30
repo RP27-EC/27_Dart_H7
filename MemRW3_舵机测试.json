@@ -1,0 +1,409 @@
+{
+  "workspace": {
+    "chart_on_top": true,
+    "primary_ratio": 0.55,
+    "secondary_ratio": 0.65,
+    "order": [
+      "chart",
+      "table",
+      "debug"
+    ]
+  },
+  "elf_path": "G:\\STM32_ALL\\RM\\code\\damiao_board\\RP27_Dart_H7\\MDK-ARM\\DM-MC02\\DM-MC02.axf",
+  "probe_chip": "STM32H723VGTx",
+  "probe_protocol": "SWD",
+  "probe_speed_khz": 1000,
+  "variables": [
+    {
+      "name": "g_servo_debug.enable",
+      "address": 603985048,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_servo_debug.angle_deg[0]",
+      "address": 603985052,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_servo_debug.angle_deg[1]",
+      "address": 603985056,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_servo_debug.angle_deg[2]",
+      "address": 603985060,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_servo_debug.angle_deg[3]",
+      "address": 603985064,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_servo_debug.pulse_us[0]",
+      "address": 603985068,
+      "ext_type": "U16",
+      "size": 2
+    },
+    {
+      "name": "g_servo_debug.pulse_us[1]",
+      "address": 603985070,
+      "ext_type": "U16",
+      "size": 2
+    },
+    {
+      "name": "g_servo_debug.pulse_us[2]",
+      "address": 603985072,
+      "ext_type": "U16",
+      "size": 2
+    },
+    {
+      "name": "g_servo_debug.pulse_us[3]",
+      "address": 603985074,
+      "ext_type": "U16",
+      "size": 2
+    },
+    {
+      "name": "uwTick",
+      "address": 603979920,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "s_fsm.mode",
+      "address": 604014720,
+      "ext_type": "U8",
+      "size": 1
+    }
+  ],
+  "plugins": [
+    {
+      "plugin_id": "chart",
+      "payload": {
+        "legends": [
+          {
+            "variable_name": "g_servo_debug.pulse_us[0]",
+            "variable_address": 603985068,
+            "variable_type": "U16",
+            "variable_size": 2,
+            "curve_name": "撒放器 us",
+            "comment": "撒放器 实际脉宽 us",
+            "color": [
+              240,
+              100,
+              140,
+              255
+            ],
+            "visible": true,
+            "buffer_size": 0,
+            "retain_all": true
+          },
+          {
+            "variable_name": "g_servo_debug.pulse_us[1]",
+            "variable_address": 603985070,
+            "variable_type": "U16",
+            "variable_size": 2,
+            "curve_name": "升降A us",
+            "comment": "升降A 实际脉宽 us",
+            "color": [
+              50,
+              170,
+              230,
+              255
+            ],
+            "visible": true,
+            "buffer_size": 0,
+            "retain_all": true
+          },
+          {
+            "variable_name": "g_servo_debug.pulse_us[2]",
+            "variable_address": 603985072,
+            "variable_type": "U16",
+            "variable_size": 2,
+            "curve_name": "升降B us",
+            "comment": "升降B 实际脉宽 us",
+            "color": [
+              230,
+              150,
+              40,
+              255
+            ],
+            "visible": true,
+            "buffer_size": 0,
+            "retain_all": true
+          },
+          {
+            "variable_name": "g_servo_debug.pulse_us[3]",
+            "variable_address": 603985074,
+            "variable_type": "U16",
+            "variable_size": 2,
+            "curve_name": "限位 us",
+            "comment": "限位 实际脉宽 us",
+            "color": [
+              160,
+              100,
+              220,
+              255
+            ],
+            "visible": true,
+            "buffer_size": 0,
+            "retain_all": true
+          }
+        ],
+        "legend_open": true,
+        "x_mode": "Auto",
+        "y_mode": "Auto",
+        "show_sparse_points": false
+      }
+    },
+    {
+      "plugin_id": "table",
+      "payload": {
+        "roots": [
+          {
+            "label": "01 舵机接管（测试模式）",
+            "comment": "先写好角度再写 enable=1；角度按 270° 换算，以 pulse_us 为准",
+            "source_name": "",
+            "source_address": 0,
+            "expanded": true,
+            "variable": null,
+            "children": [
+              {
+                "label": "g_servo_debug.enable",
+                "comment": "写1接管4路，写0回状态机脉宽",
+                "source_name": "g_servo_debug.enable",
+                "source_address": 603985048,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_servo_debug.enable",
+                  "variable_address": 603985048,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_servo_debug.angle_deg[0]",
+                "comment": "撒放器 板①1路；上电500us=0°",
+                "source_name": "g_servo_debug.angle_deg[0]",
+                "source_address": 603985052,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_servo_debug.angle_deg[0]",
+                  "variable_address": 603985052,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_servo_debug.angle_deg[1]",
+                "comment": "升降A 板②1路；上电1500us=135°",
+                "source_name": "g_servo_debug.angle_deg[1]",
+                "source_address": 603985056,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_servo_debug.angle_deg[1]",
+                  "variable_address": 603985056,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_servo_debug.angle_deg[2]",
+                "comment": "升降B 板②2路；上电1500us=135°",
+                "source_name": "g_servo_debug.angle_deg[2]",
+                "source_address": 603985060,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_servo_debug.angle_deg[2]",
+                  "variable_address": 603985060,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_servo_debug.angle_deg[3]",
+                "comment": "限位 板②3路；上电1500us=135°",
+                "source_name": "g_servo_debug.angle_deg[3]",
+                "source_address": 603985064,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_servo_debug.angle_deg[3]",
+                  "variable_address": 603985064,
+                  "variable_type": "Float",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "label": "02 实际输出脉宽（只读）",
+            "comment": "脉宽=500+角度/270×2000 us",
+            "source_name": "",
+            "source_address": 0,
+            "expanded": true,
+            "variable": null,
+            "children": [
+              {
+                "label": "g_servo_debug.pulse_us[0]",
+                "comment": "撒放器 实际脉宽 us",
+                "source_name": "g_servo_debug.pulse_us[0]",
+                "source_address": 603985068,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_servo_debug.pulse_us[0]",
+                  "variable_address": 603985068,
+                  "variable_type": "U16",
+                  "variable_size": 2,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_servo_debug.pulse_us[1]",
+                "comment": "升降A 实际脉宽 us",
+                "source_name": "g_servo_debug.pulse_us[1]",
+                "source_address": 603985070,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_servo_debug.pulse_us[1]",
+                  "variable_address": 603985070,
+                  "variable_type": "U16",
+                  "variable_size": 2,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_servo_debug.pulse_us[2]",
+                "comment": "升降B 实际脉宽 us",
+                "source_name": "g_servo_debug.pulse_us[2]",
+                "source_address": 603985072,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_servo_debug.pulse_us[2]",
+                  "variable_address": 603985072,
+                  "variable_type": "U16",
+                  "variable_size": 2,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_servo_debug.pulse_us[3]",
+                "comment": "限位 实际脉宽 us",
+                "source_name": "g_servo_debug.pulse_us[3]",
+                "source_address": 603985074,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "g_servo_debug.pulse_us[3]",
+                  "variable_address": 603985074,
+                  "variable_type": "U16",
+                  "variable_size": 2,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "label": "03 运行状态",
+            "comment": "",
+            "source_name": "",
+            "source_address": 0,
+            "expanded": true,
+            "variable": null,
+            "children": [
+              {
+                "label": "uwTick",
+                "comment": "运行时间 ms；归零说明妙板复位",
+                "source_name": "uwTick",
+                "source_address": 603979920,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "uwTick",
+                  "variable_address": 603979920,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "s_fsm.mode",
+                "comment": "0安全 1手动 2半自动 3自动；测试保持0",
+                "source_name": "s_fsm.mode",
+                "source_address": 604014720,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_fsm.mode",
+                  "variable_address": 604014720,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "show_svd": false,
+        "main_widths": [
+          44,
+          220,
+          410,
+          80,
+          120,
+          180,
+          90,
+          120,
+          210
+        ],
+        "popout_widths": [
+          44,
+          220,
+          410,
+          80,
+          120,
+          180,
+          90,
+          120,
+          210
+        ]
+      }
+    },
+    {
+      "plugin_id": "debug",
+      "payload": {
+        "breakpoints": [],
+        "source_root_override": "G:\\STM32_ALL\\RM\\code\\damiao_board\\RP27_Dart_H7",
+        "start_mode": "Attach"
+      }
+    }
+  ]
+}

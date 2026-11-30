@@ -1,0 +1,32 @@
+{
+  "groups": [
+    {
+      "label": "01 舵机接管（测试模式）",
+      "comment": "先写好角度再写 enable=1；角度按 270° 换算，以 pulse_us 为准",
+      "items": [
+        {"name": "g_servo_debug.enable", "comment": "写1接管4路，写0回状态机脉宽"},
+        {"name": "g_servo_debug.angle_deg[0]", "comment": "撒放器 板①1路；上电500us=0°"},
+        {"name": "g_servo_debug.angle_deg[1]", "comment": "升降A 板②1路；上电1500us=135°"},
+        {"name": "g_servo_debug.angle_deg[2]", "comment": "升降B 板②2路；上电1500us=135°"},
+        {"name": "g_servo_debug.angle_deg[3]", "comment": "限位 板②3路；上电1500us=135°"}
+      ]
+    },
+    {
+      "label": "02 实际输出脉宽（只读）",
+      "comment": "脉宽=500+角度/270×2000 us",
+      "items": [
+        {"name": "g_servo_debug.pulse_us[0]", "comment": "撒放器 实际脉宽 us", "curve": "撒放器 us", "visible": true},
+        {"name": "g_servo_debug.pulse_us[1]", "comment": "升降A 实际脉宽 us", "curve": "升降A us", "visible": true},
+        {"name": "g_servo_debug.pulse_us[2]", "comment": "升降B 实际脉宽 us", "curve": "升降B us", "visible": true},
+        {"name": "g_servo_debug.pulse_us[3]", "comment": "限位 实际脉宽 us", "curve": "限位 us", "visible": true}
+      ]
+    },
+    {
+      "label": "03 运行状态",
+      "items": [
+        {"name": "uwTick", "comment": "运行时间 ms；归零说明妙板复位"},
+        {"name": "s_fsm.mode", "comment": "0安全 1手动 2半自动 3自动；测试保持0"}
+      ]
+    }
+  ]
+}
