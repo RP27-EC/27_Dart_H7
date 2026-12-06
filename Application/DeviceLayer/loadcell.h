@@ -3,8 +3,8 @@
  * @file    loadcell.h
  * @author  RobotPilots 镖架电控
  * @brief   双路 HX711 测力设备(采样、去皮、标定、力环反馈)
- * @version V1.0
- * @date    2026-11-16
+ * @version V1.1
+ * @date    2026-12-06
  ******************************************************************************
  * @attention
  *  硬件：S 型 50kg 拉压传感器 x2 测同一根拉绳两端，各配一块 HX711；
@@ -12,9 +12,13 @@
  *  驱动与台面标定流程来自 HX711_Test_H7(2026-11-16 第 1 路台面标定通过)。
  *  1. Loadcell_Poll 只在 CommunityTask(10ms)调用；读一次关中断约 50us。
  *  2. 去皮/标定由调试器写 g_loadcell_cmd 触发，取 LOADCELL_AVG_NUM 个样本
- *     平均；去皮前必须确认绳上无张力，储能或单发流程中拒绝去皮。
- *  3. 标定与反馈来源随 Flash 参数保存(dart_param)，零点每次上电建议
- *     重新去皮；载入的零点只作初值。
+ *     平均；储能或单发流程中拒绝去皮。
+ *  3. 零点、标定与反馈来源随 Flash 参数保存(dart_param)，上电载入即用。
+ *     WARNING: 装机后绳上始终有预紧力，没有无张力状态，不能再去皮；
+ *     去皮会把预紧力当零点，之后读数整体偏小。零点只在台面(传感器
+ *     未挂绳)标定时确定。已标定通道去皮/标定前须写 unlock=0xA5，
+ *     且去皮时按现有标定算出的力须 ≤LOADCELL_TARE_MAX_N；换传感器时
+ *     先把该路 scale 写 0，再按首次标定流程做。
  *  4. Loadcell_Get_Feedback 可在 ControlTask 调用，内部临界区拷贝。
  *
  * Copyright 2026 RobotPilots
@@ -63,7 +67,8 @@ typedef struct {
     uint8_t last_result;    /* 只读 lc_cal_result_e，0 无 */
     float   cal_load_n;     /* 标定载荷 N，须 >0 */
     uint8_t fb_sel;         /* 反馈来源 lc_fb_sel_e */
-    uint8_t reserved[3];    /* 对齐保留 */
+    uint8_t unlock;         /* 写 0xA5 解锁一次，用后清零 */
+    uint8_t reserved[2];    /* 对齐保留 */
     float   cons_abs_n;     /* 双路差绝对允许 N */
     float   cons_rel;       /* 双路差相对允许 */
 } loadcell_cmd_t;

@@ -12,7 +12,7 @@
   "elf_path": "G:\\STM32_ALL\\RM\\code\\damiao_board\\RP27_Dart_H7\\MDK-ARM\\DM-MC02\\DM-MC02.axf",
   "probe_chip": "STM32H723VGTx",
   "probe_protocol": "SWD",
-  "probe_speed_khz": 1000,
+  "probe_speed_khz": 10000,
   "variables": [
     {
       "name": "uwTick",
@@ -22,91 +22,91 @@
     },
     {
       "name": "g_screen_stat.frames",
-      "address": 604020328,
+      "address": 604020392,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_screen_stat.last_rx_ms",
-      "address": 604020356,
+      "address": 604020420,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_screen_stat.page",
-      "address": 604020360,
+      "address": 604020424,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_screen_stat.crc_err",
-      "address": 604020332,
+      "address": 604020396,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_screen_stat.tx_frames",
-      "address": 604020348,
+      "address": 604020412,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_usart10_stat.rx_bytes",
-      "address": 604017044,
+      "address": 604017108,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_link24g_base.online",
-      "address": 604019820,
+      "address": 604019884,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_link24g_base.rx_tick",
-      "address": 604019816,
+      "address": 604019880,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_link24g_base.tx_frames",
-      "address": 604019824,
+      "address": 604019888,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_link24g_base.acked",
-      "address": 604019828,
+      "address": 604019892,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_link24g_base.dropped",
-      "address": 604019832,
+      "address": 604019896,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_link24g_base.crc_err",
-      "address": 604019840,
+      "address": 604019904,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_uart8_stat.rx_bytes",
-      "address": 604017028,
+      "address": 604017092,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_link24g_base.st.state",
-      "address": 604019802,
+      "address": 604019866,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_link24g_base.st.pos_mm",
-      "address": 604019806,
+      "address": 604019870,
       "ext_type": "I16",
       "size": 2
     },
@@ -118,19 +118,19 @@
     },
     {
       "name": "g_log_stat.queued",
-      "address": 604016464,
+      "address": 604016512,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_log_stat.pending",
-      "address": 604016476,
+      "address": 604016524,
       "ext_type": "U16",
       "size": 2
     },
     {
       "name": "g_log_stat.dropped",
-      "address": 604016468,
+      "address": 604016516,
       "ext_type": "U32",
       "size": 4
     },
@@ -184,7 +184,7 @@
     },
     {
       "name": "g_loadcell[1].online",
-      "address": 604016116,
+      "address": 604016140,
       "ext_type": "U8",
       "size": 1
     },
@@ -214,7 +214,7 @@
         "legends": [
           {
             "variable_name": "g_screen_stat.frames",
-            "variable_address": 604020328,
+            "variable_address": 604020392,
             "variable_type": "U32",
             "variable_size": 4,
             "curve_name": "屏有效帧",
@@ -319,11 +319,11 @@
                 "label": "g_screen_stat.frames",
                 "comment": "有效帧；屏在总览/封面页每秒+1",
                 "source_name": "g_screen_stat.frames",
-                "source_address": 604020328,
+                "source_address": 604020392,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_screen_stat.frames",
-                  "variable_address": 604020328,
+                  "variable_address": 604020392,
                   "variable_type": "U32",
                   "variable_size": 4,
                   "enabled": true,
@@ -335,11 +335,11 @@
                 "label": "g_screen_stat.last_rx_ms",
                 "comment": "最近有效帧 ms，和 uwTick 比",
                 "source_name": "g_screen_stat.last_rx_ms",
-                "source_address": 604020356,
+                "source_address": 604020420,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_screen_stat.last_rx_ms",
-                  "variable_address": 604020356,
+                  "variable_address": 604020420,
                   "variable_type": "U32",
                   "variable_size": 4,
                   "enabled": true,
@@ -351,11 +351,11 @@
                 "label": "g_screen_stat.page",
                 "comment": "0开机 1总览 2变力Yaw…8封面",
                 "source_name": "g_screen_stat.page",
-                "source_address": 604020360,
+                "source_address": 604020424,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_screen_stat.page",
-                  "variable_address": 604020360,
+                  "variable_address": 604020424,
                   "variable_type": "U8",
                   "variable_size": 1,
                   "enabled": true,
@@ -367,11 +367,11 @@
                 "label": "g_screen_stat.crc_err",
                 "comment": "CRC 错帧；应为 0",
                 "source_name": "g_screen_stat.crc_err",
-                "source_address": 604020332,
+                "source_address": 604020396,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_screen_stat.crc_err",
-                  "variable_address": 604020332,
+                  "variable_address": 604020396,
                   "variable_type": "U32",
                   "variable_size": 4,
                   "enabled": true,
@@ -383,11 +383,11 @@
                 "label": "g_screen_stat.tx_frames",
                 "comment": "主控→屏发送组数，每200ms+1",
                 "source_name": "g_screen_stat.tx_frames",
-                "source_address": 604020348,
+                "source_address": 604020412,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_screen_stat.tx_frames",
-                  "variable_address": 604020348,
+                  "variable_address": 604020412,
                   "variable_type": "U32",
                   "variable_size": 4,
                   "enabled": true,
@@ -399,11 +399,11 @@
                 "label": "g_usart10_stat.rx_bytes",
                 "comment": "底层收字节；不涨=屏TX→PE2没通",
                 "source_name": "g_usart10_stat.rx_bytes",
-                "source_address": 604017044,
+                "source_address": 604017108,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_usart10_stat.rx_bytes",
-                  "variable_address": 604017044,
+                  "variable_address": 604017108,
                   "variable_type": "U32",
                   "variable_size": 4,
                   "enabled": true,
@@ -425,11 +425,11 @@
                 "label": "g_link24g_base.online",
                 "comment": "1 基地状态未超时(500ms)",
                 "source_name": "g_link24g_base.online",
-                "source_address": 604019820,
+                "source_address": 604019884,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_link24g_base.online",
-                  "variable_address": 604019820,
+                  "variable_address": 604019884,
                   "variable_type": "U8",
                   "variable_size": 1,
                   "enabled": true,
@@ -441,11 +441,11 @@
                 "label": "g_link24g_base.rx_tick",
                 "comment": "最近收到基地状态 ms",
                 "source_name": "g_link24g_base.rx_tick",
-                "source_address": 604019816,
+                "source_address": 604019880,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_link24g_base.rx_tick",
-                  "variable_address": 604019816,
+                  "variable_address": 604019880,
                   "variable_type": "U32",
                   "variable_size": 4,
                   "enabled": true,
@@ -457,11 +457,11 @@
                 "label": "g_link24g_base.tx_frames",
                 "comment": "已发命令帧(含重发)",
                 "source_name": "g_link24g_base.tx_frames",
-                "source_address": 604019824,
+                "source_address": 604019888,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_link24g_base.tx_frames",
-                  "variable_address": 604019824,
+                  "variable_address": 604019888,
                   "variable_type": "U32",
                   "variable_size": 4,
                   "enabled": true,
@@ -473,11 +473,11 @@
                 "label": "g_link24g_base.acked",
                 "comment": "收到回执的命令数",
                 "source_name": "g_link24g_base.acked",
-                "source_address": 604019828,
+                "source_address": 604019892,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_link24g_base.acked",
-                  "variable_address": 604019828,
+                  "variable_address": 604019892,
                   "variable_type": "U32",
                   "variable_size": 4,
                   "enabled": true,
@@ -489,11 +489,11 @@
                 "label": "g_link24g_base.dropped",
                 "comment": "重发超限丢弃数；应为 0",
                 "source_name": "g_link24g_base.dropped",
-                "source_address": 604019832,
+                "source_address": 604019896,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_link24g_base.dropped",
-                  "variable_address": 604019832,
+                  "variable_address": 604019896,
                   "variable_type": "U32",
                   "variable_size": 4,
                   "enabled": true,
@@ -505,11 +505,11 @@
                 "label": "g_link24g_base.crc_err",
                 "comment": "收 CRC 错帧；应为 0",
                 "source_name": "g_link24g_base.crc_err",
-                "source_address": 604019840,
+                "source_address": 604019904,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_link24g_base.crc_err",
-                  "variable_address": 604019840,
+                  "variable_address": 604019904,
                   "variable_type": "U32",
                   "variable_size": 4,
                   "enabled": true,
@@ -521,11 +521,11 @@
                 "label": "g_uart8_stat.rx_bytes",
                 "comment": "底层收字节；不涨=没收到对端",
                 "source_name": "g_uart8_stat.rx_bytes",
-                "source_address": 604017028,
+                "source_address": 604017092,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_uart8_stat.rx_bytes",
-                  "variable_address": 604017028,
+                  "variable_address": 604017092,
                   "variable_type": "U32",
                   "variable_size": 4,
                   "enabled": true,
@@ -537,11 +537,11 @@
                 "label": "g_link24g_base.st.state",
                 "comment": "基地状态 link24g_base_state_e",
                 "source_name": "g_link24g_base.st.state",
-                "source_address": 604019802,
+                "source_address": 604019866,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_link24g_base.st.state",
-                  "variable_address": 604019802,
+                  "variable_address": 604019866,
                   "variable_type": "U8",
                   "variable_size": 1,
                   "enabled": true,
@@ -553,11 +553,11 @@
                 "label": "g_link24g_base.st.pos_mm",
                 "comment": "基地当前位置 mm",
                 "source_name": "g_link24g_base.st.pos_mm",
-                "source_address": 604019806,
+                "source_address": 604019870,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_link24g_base.st.pos_mm",
-                  "variable_address": 604019806,
+                  "variable_address": 604019870,
                   "variable_type": "I16",
                   "variable_size": 2,
                   "enabled": true,
@@ -595,11 +595,11 @@
                 "label": "g_log_stat.queued",
                 "comment": "入队条数；上电有 BOOT，开关遥控会涨",
                 "source_name": "g_log_stat.queued",
-                "source_address": 604016464,
+                "source_address": 604016512,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_log_stat.queued",
-                  "variable_address": 604016464,
+                  "variable_address": 604016512,
                   "variable_type": "U32",
                   "variable_size": 4,
                   "enabled": true,
@@ -611,11 +611,11 @@
                 "label": "g_log_stat.pending",
                 "comment": "待发条数；应很快回 0",
                 "source_name": "g_log_stat.pending",
-                "source_address": 604016476,
+                "source_address": 604016524,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_log_stat.pending",
-                  "variable_address": 604016476,
+                  "variable_address": 604016524,
                   "variable_type": "U16",
                   "variable_size": 2,
                   "enabled": true,
@@ -627,11 +627,11 @@
                 "label": "g_log_stat.dropped",
                 "comment": "丢弃条数；应为 0",
                 "source_name": "g_log_stat.dropped",
-                "source_address": 604016468,
+                "source_address": 604016516,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_log_stat.dropped",
-                  "variable_address": 604016468,
+                  "variable_address": 604016516,
                   "variable_type": "U32",
                   "variable_size": 4,
                   "enabled": true,
@@ -781,11 +781,11 @@
                 "label": "g_loadcell[1].online",
                 "comment": "第2路未接，为0属正常",
                 "source_name": "g_loadcell[1].online",
-                "source_address": 604016116,
+                "source_address": 604016140,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_loadcell[1].online",
-                  "variable_address": 604016116,
+                  "variable_address": 604016140,
                   "variable_type": "U8",
                   "variable_size": 1,
                   "enabled": true,

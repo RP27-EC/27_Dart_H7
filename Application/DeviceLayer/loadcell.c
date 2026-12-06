@@ -3,11 +3,12 @@
  * @file    loadcell.c
  * @author  RobotPilots 镖架电控
  * @brief   双路 HX711 测力设备实现
- * @version V1.0
- * @date    2026-11-16
+ * @version V1.1
+ * @date    2026-12-06
  ******************************************************************************
  * @attention
  *  DART_LOADCELL_ENABLE=0 时不配置引脚，两路保持离线，反馈恒无效。
+ *  V1.1：已标定通道的去皮/标定须先写解锁码，去皮另查受力阈值。
  *  WARNING: PB9 同时引到摄像头接口(DCMI SDA)，不要同时插摄像头；
  *  板上该脚是否有上拉未查到原理图，HX711 建议用扩展 IO 的 3.3V 供电。
  *
@@ -127,20 +128,53 @@ static void Loadcell_Avg_Check(void)
 }
 
 /**
+ * @brief  按通道掩码逐路做加锁检查
+ * @param  is_tare true 去皮检查，false 标定检查
+ * @retval LC_CAL_OK 全部允许，否则为首个拒绝原因
+ */
+static uint8_t Loadcell_Lock_Check(uint8_t mask, bool is_tare, bool unlocked)
+{
+    uint8_t i;
+    uint8_t res;
+
+    for (i = 0U; i < LC_CH_NUM; i++) {
+        if ((mask & (1U << i)) == 0U) {
+            continue;
+        }
+        res = is_tare ? Lc_Tare_Check(&g_loadcell[i], unlocked, LOADCELL_TARE_MAX_N)
+                      : Lc_Cal_Check(&g_loadcell[i], unlocked);
+        if (res != (uint8_t)LC_CAL_OK) {
+            return res;
+        }
+    }
+    return (uint8_t)LC_CAL_OK;
+}
+
+/**
  * @brief  处理调试器命令
+ * @note   解锁码只对紧接着的一条去皮或标定命令有效，处理后清零
  */
 static void Loadcell_Handle_Cmd(void)
 {
     uint8_t req;
+    uint8_t res;
+    bool unlocked;
 
     if (s_avg_mode != LC_AVG_IDLE) {
         return;
     }
+    unlocked = (g_loadcell_cmd.unlock == LOADCELL_UNLOCK_KEY);
     req = g_loadcell_cmd.tare_req;
     if (req != 0U) {
         g_loadcell_cmd.tare_req = 0U;
+        g_loadcell_cmd.unlock = 0U;
         if (!s_tare_allowed) {
             g_loadcell_cmd.last_result = (uint8_t)LC_CAL_BUSY;
+            return;
+        }
+        res = Loadcell_Lock_Check(req, true, unlocked);
+        if (res != (uint8_t)LC_CAL_OK) {
+            g_loadcell_cmd.last_result = res;
             return;
         }
         Loadcell_Avg_Start(LC_AVG_TARE, req);
@@ -149,6 +183,7 @@ static void Loadcell_Handle_Cmd(void)
     req = g_loadcell_cmd.cal_req;
     if (req != 0U) {
         g_loadcell_cmd.cal_req = 0U;
+        g_loadcell_cmd.unlock = 0U;
         if (!(g_loadcell_cmd.cal_load_n > 0.0f)) {
             g_loadcell_cmd.last_result = (uint8_t)LC_CAL_BAD_LOAD;
             return;
@@ -156,6 +191,11 @@ static void Loadcell_Handle_Cmd(void)
         if ((((req & 1U) != 0U) && (g_loadcell[0].tared == 0U)) ||
             (((req & 2U) != 0U) && (g_loadcell[1].tared == 0U))) {
             g_loadcell_cmd.last_result = (uint8_t)LC_CAL_NOT_TARED;
+            return;
+        }
+        res = Loadcell_Lock_Check(req, false, unlocked);
+        if (res != (uint8_t)LC_CAL_OK) {
+            g_loadcell_cmd.last_result = res;
             return;
         }
         s_avg_load_n = g_loadcell_cmd.cal_load_n;

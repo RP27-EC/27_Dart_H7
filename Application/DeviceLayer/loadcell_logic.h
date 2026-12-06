@@ -3,11 +3,14 @@
  * @file    loadcell_logic.h
  * @author  RobotPilots 镖架电控
  * @brief   测力纯逻辑：样本换算、断线/饱和判定、双路一致性、标定计算
- * @version V1.0
- * @date    2026-11-16
+ * @version V1.1
+ * @date    2026-12-06
  ******************************************************************************
  * @attention
  *  本文件不依赖 HAL，可在 host_check 中单独编译检查。
+ *  V1.1：每路按约 1 s 窗统计原始码峰峰值 pp_cnt 与采样率 rate_hz，
+ *  只供观察，不参与判定；断线或卡低时两者清零。已标定通道的去皮/
+ *  标定加锁(见第 4 条)。
  *  1. 换算：net = (raw - offset) * sign，force = net / scale_cnt_per_n。
  *     sign 使受拉为正；scale 为 0 表示未标定，此时样本不可用于力环。
  *  2. 两路测同一根绳两端，用于互校与冗余，不相加、不乘滑轮倍率。
@@ -15,6 +18,9 @@
  *     任一路缺失不按零力处理。
  *  3. 未去皮(tared=0)的通道不可用：去皮只能由操作手在无张力时触发，
  *     本模块不在受载状态自动清零。
+ *  4. 装机后绳上始终有预紧力，零点只在台面标定时确定并存 Flash，
+ *     上电载入后不再去皮。已标定通道的去皮/标定须先解锁，去皮还要求
+ *     按现有标定算出的力不超过阈值(Lc_Tare_Check / Lc_Cal_Check)。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -30,6 +36,7 @@
 #define LC_RAW_MAX          (0x7FFFFF)    /* HX711 正向饱和码 */
 #define LC_RAW_MIN          (-0x800000)   /* HX711 负向饱和码 */
 #define LC_CH_NUM           (2U)          /* 测力通道数 */
+#define LC_STAT_WIN_MS      (1000U)       /* 噪声/采样率统计窗 ms */
 
 /* Exported types ------------------------------------------------------------*/
 /**
@@ -59,6 +66,12 @@ typedef struct {
     uint8_t  stuck;            /* 1:读后 DOUT 仍低 */
     uint8_t  saturated;        /* 1:最近样本饱和/超量程 */
     uint8_t  tared;            /* 1:已去皮或已载入零点 */
+    uint32_t pp_cnt;           /* 近 1s 原始码峰峰值 */
+    uint32_t rate_hz;          /* 近 1s 实测采样率 Hz */
+    uint32_t win_start_ms;     /* 统计窗起点 ms */
+    int32_t  win_min;          /* 窗内最小原始码 */
+    int32_t  win_max;          /* 窗内最大原始码 */
+    uint32_t win_cnt;          /* 窗内样本数 */
 } lc_ch_t;
 
 /**
@@ -109,6 +122,8 @@ typedef enum {
     LC_CAL_NOT_TARED,          /* 未去皮 */
     LC_CAL_BAD_SIGN,           /* 净值<=0，方向反或未挂载 */
     LC_CAL_BUSY,               /* 正在平均或禁止操作 */
+    LC_CAL_LOCKED,             /* 已标定通道未解锁 */
+    LC_CAL_LOADED,             /* 受力超限，禁止去皮 */
 } lc_cal_result_e;
 
 /**
@@ -131,5 +146,7 @@ void     Lc_Avg_Reset(lc_avg_t *avg);
 void     Lc_Avg_Add(lc_avg_t *avg, int32_t raw);
 int32_t  Lc_Avg_Mean(const lc_avg_t *avg);
 uint8_t  Lc_Cal_Compute(const lc_calib_t *cal, int32_t mean_raw, float load_n, float *scale_out);
+uint8_t  Lc_Tare_Check(const lc_ch_t *ch, bool unlocked, float max_n);
+uint8_t  Lc_Cal_Check(const lc_ch_t *ch, bool unlocked);
 
 #endif /* __LOADCELL_LOGIC_H */

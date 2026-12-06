@@ -25,16 +25,17 @@
       "label": "02 测力命令与标定（写）",
       "comment": "先写 cal_load_n，再写 cal_req",
       "items": [
-        {"name": "g_loadcell_cmd.tare_req", "comment": "写 1/2/3 去皮第1/2/两路；绳上必须无张力"},
+        {"name": "g_loadcell_cmd.unlock", "comment": "写 0xA5(165) 解锁一次；已标定通道去皮/标定前写"},
+        {"name": "g_loadcell_cmd.tare_req", "comment": "写 1/2/3 去皮第1/2/两路；装机后禁止，只在台面"},
         {"name": "g_loadcell_cmd.cal_load_n", "comment": "标定载荷 N（kg×9.8），先写这个"},
         {"name": "g_loadcell_cmd.cal_req", "comment": "写 1/2/3 标定第1/2/两路"},
         {"name": "g_loadcell_cmd.busy", "comment": "1=正在取 80 个样本平均，约 1s"},
-        {"name": "g_loadcell_cmd.last_result", "comment": "1 成功 2 载荷无效 3 断线 4 未去皮 5 方向反 6 储能中禁止"},
+        {"name": "g_loadcell_cmd.last_result", "comment": "1成功 2载荷无效 3断线 4未去皮 5净值≤0 6流程中 7未解锁 8受力禁止去皮"},
         {"name": "g_loadcell_cmd.fb_sel", "comment": "反馈来源：0 双路均值 1 仅第1路 2 仅第2路"},
         {"name": "g_loadcell_cmd.cons_abs_n", "comment": "双路差绝对允许 N"},
         {"name": "g_loadcell_cmd.cons_rel", "comment": "双路差相对允许（0.05=5%）"},
         {"name": "g_loadcell[0].cal.scale_cnt_per_n", "comment": "第1路每牛码值；台面实测约 8886，0=未标定"},
-        {"name": "g_loadcell[0].cal.sign", "comment": "第1路 +1/-1；受拉 net 为负时改 -1 再去皮"},
+        {"name": "g_loadcell[0].cal.sign", "comment": "第1路 +1/-1；受拉 net 为负时改 -1（台面）"},
         {"name": "g_loadcell[1].cal.scale_cnt_per_n", "comment": "第2路每牛码值，0=未标定"},
         {"name": "g_loadcell[1].cal.sign", "comment": "第2路 +1/-1"}
       ]

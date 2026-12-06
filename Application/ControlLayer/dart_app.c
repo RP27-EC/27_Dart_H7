@@ -117,7 +117,8 @@ void Dart_App_Monitor_Step(uint32_t now)
 
 /**
  * @brief  外设轮询周期，CommunityTask 每 10ms 调用
- * @note   去皮只在未储能且无单发流程时允许；参数保存只在 SAFE、无输出、
+ * @note   去皮只在未储能且无单发流程时允许(已标定通道另需解锁，
+ *         装机后不再去皮)；参数保存只在 SAFE、无输出、
  *         未回退时允许(擦扇区会让 CPU 停顿约 1~2 s)
  */
 void Dart_App_Community_Step(uint32_t now)

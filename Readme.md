@@ -176,7 +176,7 @@ docs/            文档（工具配置已改为 H7）
 1. 只接 J-Link 和 USB：烧录（Erase Sectors），看 USB 枚举；`g_dart_param.load_result` 为 7（空扇区）。
 2. 遥控、四台电机在线（24 V 上电即开，机构脱开）。
 3. 舵机先拆舵臂，量 PE9 / PE13 / PA0 / PA2 的脉宽。
-4. HX711 两路 `online=1`（采样率核对时在变量树里加 `seq`，每秒约 +80）；去皮、标定。
+4. HX711 两路 `online=1`、`rate_hz` 约 88；标定已在台面完成并存 Flash（2026-12-06），**装机后不再去皮**（绳上始终有预紧力），见教程 6.1。
 5. USART1 接裁判看 `g_judge.frames_ok`；UART8 接 DL20 与基地联调；UART7 接 RP_Log 看 TF 卡文件；USART10 接串口屏。
 6. 方向、零点、PID（见教程第 4、5 节）。
 7. 位置模式空跑单发，再按教程第 6 节打开力闭环。

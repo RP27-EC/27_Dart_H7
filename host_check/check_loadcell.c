@@ -96,6 +96,41 @@ int main(void)
     CHECK(Lc_Cal_Compute(&c1.cal, 29486 + 435432, 0.0f, &scale) == LC_CAL_BAD_LOAD, "载荷 0 拒绝");
     CHECK(Lc_Cal_Compute(&c1.cal, 29486 - 435432, 49.0f, &scale) == LC_CAL_BAD_SIGN, "净值为负提示方向反");
 
+    printf("5. 峰峰值与采样率统计\n");
+    Setup(&c1);
+    for (i = 0; i <= 80; i++) {   /* 80 Hz：每 12.5 ms 一个样本，共 1 s */
+        Lc_Ch_Sample(&c1, 30000 + ((i % 2) ? 200 : -150), false,
+                     (uint32_t)(1000 + (i * 25) / 2), 490.0f);
+    }
+    CHECK(c1.pp_cnt == 350U, "1 s 窗峰峰值应为 350 码");
+    CHECK(c1.rate_hz == 80U, "80 Hz 输入应统计为 80 Hz");
+    CHECK(c1.win_cnt == 0U, "结算后统计窗应清空");
+    Lc_Ch_Sample(&c1, 0, true, 2100U, 490.0f);
+    CHECK((c1.pp_cnt == 0U) && (c1.rate_hz == 0U), "卡低时统计清零");
+    Setup(&c2);
+    for (i = 0; i <= 80; i++) {
+        Lc_Ch_Sample(&c2, 30000, false, (uint32_t)(1000 + (i * 25) / 2), 490.0f);
+    }
+    Lc_Ch_Timeout(&c2, 2300U, 200U);
+    CHECK((c2.rate_hz == 0U) && (c2.pp_cnt == 0U) && !c2.online, "断线时统计清零");
+
+    printf("6. 已标定通道去皮/标定加锁\n");
+    Lc_Ch_Init(&c1);
+    CHECK(Lc_Tare_Check(&c1, false, 5.0f) == LC_CAL_OK, "未标定通道去皮不加锁");
+    CHECK(Lc_Cal_Check(&c1, false) == LC_CAL_OK, "未标定通道标定不加锁");
+    Setup(&c1);
+    Lc_Ch_Sample(&c1, 29486 + 8886, false, 100U, 490.0f);          /* 1 N */
+    CHECK(Lc_Tare_Check(&c1, false, 5.0f) == LC_CAL_LOCKED, "已标定未解锁拒绝去皮");
+    CHECK(Lc_Tare_Check(&c1, true, 5.0f) == LC_CAL_OK, "解锁且 1 N 允许去皮");
+    CHECK(Lc_Cal_Check(&c1, false) == LC_CAL_LOCKED, "已标定未解锁拒绝标定");
+    CHECK(Lc_Cal_Check(&c1, true) == LC_CAL_OK, "解锁后允许标定");
+    Lc_Ch_Sample(&c1, 29486 + 8886 * 150, false, 112U, 490.0f);    /* 150 N 预紧 */
+    CHECK(Lc_Tare_Check(&c1, true, 5.0f) == LC_CAL_LOADED, "受预紧 150 N 解锁也拒绝去皮");
+    Lc_Ch_Sample(&c1, 29486 - 8886 * 6, false, 124U, 490.0f);      /* -6 N */
+    CHECK(Lc_Tare_Check(&c1, true, 5.0f) == LC_CAL_LOADED, "负向超阈值同样拒绝");
+    c1.cal.scale_cnt_per_n = 0.0f;
+    CHECK(Lc_Tare_Check(&c1, false, 5.0f) == LC_CAL_OK, "scale 写 0 后按首次标定放行");
+
     printf("\n结果：通过 %d，失败 %d\n", s_pass, s_fail);
     return (s_fail == 0) ? 0 : 1;
 }

@@ -94,7 +94,7 @@ gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application
 | check_axis | 13 | 通用轴 |
 | check_link24g | 全部通过 | 2.4G 帧 |
 | check_force_ctrl | 33 | 单向逼近、超调回退、稳定计时、漂移重调、各类失败、参数拒绝、NaN；V1.7 去极值均值、尖峰注入（调节/稳定/就绪三阶段）、出带确认、持续偏离仍修正 |
-| check_loadcell | 22 | 换算与方向、未标定/未去皮、饱和、卡低、超时、双路一致性、平均与标定 |
+| check_loadcell | 36 | 换算与方向、未标定/未去皮、饱和、卡低、超时、双路一致性、平均与标定、峰峰值与采样率统计、已标定通道去皮/标定加锁 |
 | check_judge | 16 | 粘包半包、CRC 错误重同步、0x0001/0x020A/0x0105/0x0201 解码、许可判定 |
 | check_param | 21 | CRC32、槽封装、版本/长度校验、半写槽跳过、写满、位翻转回退；V1.2 V2 记录后追加 V3（布局升级兼容）、自动保存时机（静置、失败退避、tick 回绕） |
 | check_screen | 20（2026-11-17） | CRC16-Modbus 标准值、与屏端字节一致、0x10 往返（含负数）、CRC/长度错误、粘包与垃圾字节、半截帧重同步 |

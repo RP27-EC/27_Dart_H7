@@ -94,7 +94,7 @@
 #define DART_FLASH_WRITE_SAFE        ((DART_IWDG_ENABLE == 0) || \
                                       (DART_IWDG_TIMEOUT_MS > (DART_FLASH_STALL_MAX_MS + 500U)))
 #define DART_AUTO_ZERO_ENABLE        (1)    /* 1:首次离开安全位自动找零 */
-#define DART_BUZZER_ENABLE           (1)    /* 1:板载蜂鸣器提示音 */
+#define DART_BUZZER_ENABLE           (0)    /* 1:板载蜂鸣器提示音，暂关 */
 
 /* 模块开关：视觉帧格式与视觉组约定前保持 0 */
 #define DART_JUDGE_ENABLE            (1)    /* 裁判解析 USART1 */
@@ -120,6 +120,8 @@
 #define LOADCELL_FB_SEL_DEFAULT      (0U)      /* 0双路均值 1仅CH1 2仅CH2 */
 #define LOADCELL_CONS_ABS_N          (5.0f)    /* 双路差绝对允许 N，待标定 */
 #define LOADCELL_CONS_REL            (0.05f)   /* 双路差相对允许，待标定 */
+#define LOADCELL_UNLOCK_KEY          (0xA5U)   /* 已标定通道去皮/标定解锁码 */
+#define LOADCELL_TARE_MAX_N          (5.0f)    /* 去皮时允许最大力 N，占位 */
 
 /* 力闭环：锁止后微调预紧，全部待标定 ---------------------------------------
  * NOTE: 目标力或增益为 0 视为未配置，力闭环拒绝启动，单发停在 AIM_TENSION

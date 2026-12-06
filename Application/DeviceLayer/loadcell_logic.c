@@ -3,8 +3,8 @@
  * @file    loadcell_logic.c
  * @author  RobotPilots 镖架电控
  * @brief   测力纯逻辑实现
- * @version V1.0
- * @date    2026-11-16
+ * @version V1.1
+ * @date    2026-12-06
  ******************************************************************************
  * @attention
  *  不依赖 HAL；所有时间参数为 ms，所有力为 N。
@@ -21,6 +21,45 @@
 static float Lc_Abs(float v)
 {
     return (v < 0.0f) ? -v : v;
+}
+
+/**
+ * @brief  清空噪声与采样率统计(断线或卡低时)
+ */
+static void Lc_Stat_Clear(lc_ch_t *ch)
+{
+    ch->pp_cnt = 0U;
+    ch->rate_hz = 0U;
+    ch->win_cnt = 0U;
+}
+
+/**
+ * @brief  有效样本计入统计窗；满 LC_STAT_WIN_MS 时结算
+ * @note   采样率按窗内首末样本间隔计算
+ */
+static void Lc_Stat_Add(lc_ch_t *ch, int32_t raw, uint32_t now)
+{
+    uint32_t span;
+
+    if (ch->win_cnt == 0U) {
+        ch->win_start_ms = now;
+        ch->win_min = raw;
+        ch->win_max = raw;
+    } else {
+        if (raw < ch->win_min) {
+            ch->win_min = raw;
+        }
+        if (raw > ch->win_max) {
+            ch->win_max = raw;
+        }
+    }
+    ch->win_cnt++;
+    span = now - ch->win_start_ms;
+    if (span >= LC_STAT_WIN_MS) {
+        ch->pp_cnt = (uint32_t)(ch->win_max - ch->win_min);
+        ch->rate_hz = ((ch->win_cnt - 1U) * 1000U + (span / 2U)) / span;
+        ch->win_cnt = 0U;
+    }
 }
 
 /* Exported functions --------------------------------------------------------*/
@@ -59,6 +98,7 @@ void Lc_Ch_Sample(lc_ch_t *ch, int32_t raw, bool stuck, uint32_t now, float forc
         }
         ch->stuck = 1U;
         ch->online = 0U;
+        Lc_Stat_Clear(ch);
         return;
     }
     ch->stuck = 0U;
@@ -74,6 +114,7 @@ void Lc_Ch_Sample(lc_ch_t *ch, int32_t raw, bool stuck, uint32_t now, float forc
     ch->seq++;
     ch->stamp_ms = now;
     ch->online = 1U;
+    Lc_Stat_Add(ch, raw, now);
 }
 
 /**
@@ -84,6 +125,7 @@ void Lc_Ch_Timeout(lc_ch_t *ch, uint32_t now, uint32_t timeout_ms)
     if ((ch->online != 0U) && ((uint32_t)(now - ch->stamp_ms) > timeout_ms)) {
         ch->online = 0U;
         ch->timeout_cnt++;
+        Lc_Stat_Clear(ch);
     }
 }
 
@@ -214,5 +256,38 @@ uint8_t Lc_Cal_Compute(const lc_calib_t *cal, int32_t mean_raw, float load_n, fl
         return (uint8_t)LC_CAL_BAD_SIGN;
     }
     *scale_out = net / load_n;
+    return (uint8_t)LC_CAL_OK;
+}
+
+/**
+ * @brief  去皮前检查：已标定通道须解锁，且按现有标定算出的力不超阈值
+ * @param  unlocked 本次是否已写解锁码
+ * @param  max_n    允许去皮的最大绝对力 N
+ * @retval LC_CAL_OK 允许；LC_CAL_LOCKED / LC_CAL_LOADED 拒绝
+ * @note   未标定或未去皮的通道(首次台面标定)不加锁
+ */
+uint8_t Lc_Tare_Check(const lc_ch_t *ch, bool unlocked, float max_n)
+{
+    if (!Lc_Calib_Valid(&ch->cal) || (ch->tared == 0U)) {
+        return (uint8_t)LC_CAL_OK;
+    }
+    if (!unlocked) {
+        return (uint8_t)LC_CAL_LOCKED;
+    }
+    if (!(Lc_Abs(ch->force_n) <= max_n)) {
+        return (uint8_t)LC_CAL_LOADED;
+    }
+    return (uint8_t)LC_CAL_OK;
+}
+
+/**
+ * @brief  标定前检查：已标定通道须解锁
+ * @retval LC_CAL_OK 允许；LC_CAL_LOCKED 拒绝
+ */
+uint8_t Lc_Cal_Check(const lc_ch_t *ch, bool unlocked)
+{
+    if (Lc_Calib_Valid(&ch->cal) && !unlocked) {
+        return (uint8_t)LC_CAL_LOCKED;
+    }
     return (uint8_t)LC_CAL_OK;
 }
