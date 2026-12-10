@@ -221,9 +221,9 @@ int main(void)
     g_dart_tune.par[TUNE_AXIS_YAW].zero_speed = YAW_ZERO_SPEED;
     Run(1U);
     CHECK(g_dart_tune.par_dirty[TUNE_AXIS_YAW] == 0U, "改回宏值后未写回计数归 0");
-    g_dart_tune.par[TUNE_AXIS_TENSION].speed_max = 8000.0f;
+    g_dart_tune.par[TUNE_AXIS_TENSION].speed_max = 8500.0f;
     Run(1U);
-    CHECK((s_ax_t.speed_max == 8000.0f) && (g_dart_tune.par_dirty[TUNE_AXIS_TENSION] == 1U),
+    CHECK((s_ax_t.speed_max == 8500.0f) && (g_dart_tune.par_dirty[TUNE_AXIS_TENSION] == 1U),
           "变力最高转速可在线提到硬上限内");
     g_dart_tune.par[TUNE_AXIS_TENSION].speed_max = TENSION_SPEED_HARD_MAX + 5000.0f;
     g_dart_tune.par[TUNE_AXIS_LOADER].speed_max = LOADER_SPEED_FAST + 1000.0f;

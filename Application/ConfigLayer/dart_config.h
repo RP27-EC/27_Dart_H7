@@ -276,7 +276,7 @@
 #define TENSION_ZERO_BACKOFF         (650000)  /* 实调，零点下 5.9 mm */
 #define TENSION_POS_MIN              (0)       /* 软限位下限 */
 #define TENSION_POS_MAX              (18323680)/* 实调，零点下 16.6 cm */
-#define TENSION_SPEED_MAX            (6000.0f) /* 最大转速 rpm */
+#define TENSION_SPEED_MAX            (8000.0f) /* 实调：2.25s，9000冲过 */
 /* NOTE: 机械确认丝杆可提速；3508 24V 空载转子约 9000 rpm */
 #define TENSION_SPEED_HARD_MAX       (9000.0f) /* 调参最高速上限 rpm */
 #define TENSION_ARRIVE_ERR           (3000.0f) /* 到位误差 count */
