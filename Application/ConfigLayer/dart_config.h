@@ -251,24 +251,28 @@
 #define LOADER_JOG_LEAD_MAX          (50000)   /* 点动最大超前 count，待确认 */
 #define LOADER_JOG_GAIN              (0.5f)    /* 点动增益，满杆≈2400rpm */
 
-/* 变力 3508 丝杆(CAN1 0x203) ----------------------------------------------*/
-#define TENSION_DIR_SIGN             (1)       /* 逻辑正向 ±1，待标定 */
-#define TENSION_ZERO_SPEED           (-1500.0f)/* 26 实际下发 -1500 rpm */
-#define TENSION_ZERO_OUT_MAX         (16000.0f)/* 26 值，实际受 PID 限制 */
+/* 变力 3508 丝杆(CAN1 0x201) ----------------------------------------------*/
+/* NOTE: 2026-12-10 实测：1:27 减速、导程 2 mm，221184 count/输出圈，
+ *       110592 count/mm。零点为上端硬限位(放松端)，往下为逻辑正向(拉紧)。
+ *       找零转速越快零点越深(500→1500 rpm 约深 0.35 mm)，
+ *       故找零转速与推力定下后不要再改，改了须重测零点和行程。 */
+#define TENSION_DIR_SIGN             (1)       /* 实测：往下拉紧为正 */
+#define TENSION_ZERO_SPEED           (-1500.0f)/* 实调，往上撞硬限位 */
+#define TENSION_ZERO_OUT_MAX         (2500.0f) /* 实调，须 > 堵转门限 */
 #define TENSION_ZERO_SPD_KP          (1.0f)    /* 找零速度环，26 值 */
 #define TENSION_ZERO_SPD_KI          (0.1f)
-#define TENSION_ZERO_SPD_IMAX        (10000.0f)
+#define TENSION_ZERO_SPD_IMAX        (20000.0f)/* 实调，ki×imax>门限 */
 #define TENSION_STALL_OUT_MIN        (2000.0f) /* 26：|指令|≥2000 */
 #define TENSION_STALL_SPEED_MAX      (10.0f)   /* 26：转速≤10 rpm */
-#define TENSION_POS_HOME             (4786247) /* 26 找零后偏移 count */
-#define TENSION_ZERO_BACKOFF         (TENSION_POS_HOME) /* 找零后回转量 count，待确认 */
+#define TENSION_POS_HOME             (4786247) /* 26 值，发射位占位 */
+#define TENSION_ZERO_BACKOFF         (650000)  /* 实调，零点下 5.9 mm */
 #define TENSION_POS_MIN              (0)       /* 软限位下限 */
-#define TENSION_POS_MAX              (9000000) /* 软限位上限，待标定 */
+#define TENSION_POS_MAX              (18323680)/* 实调，零点下 16.6 cm */
 #define TENSION_SPEED_MAX            (6000.0f) /* 最大转速 rpm */
 #define TENSION_ARRIVE_ERR           (3000.0f) /* 到位误差 count */
 #define TENSION_ARRIVE_SPEED         (100.0f)  /* 到位转速 rpm */
 #define TENSION_ARRIVE_HOLD_MS       (50U)     /* 到位持续 */
-#define TENSION_ZERO_TIMEOUT_MS      (15000U)  /* 找零超时 */
+#define TENSION_ZERO_TIMEOUT_MS      (120000U) /* 底到顶 1500rpm 约 90 s */
 #define TENSION_MOVE_TIMEOUT_MS      (8000U)   /* 运动超时下限，实际按距离放大 */
 #define TENSION_HOLD_STALL_ERR       (20000)   /* 保持卡死判定误差 count，待确认 */
 #define TENSION_JOG_LEAD_MAX         (50000)   /* 点动最大超前 count，待确认 */
