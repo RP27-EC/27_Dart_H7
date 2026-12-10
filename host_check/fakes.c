@@ -168,7 +168,7 @@ bool Loader_Request_Pos(loader_pos_e pos, uint32_t now)
 {
     static const int32_t pos_tab[] = { LOADER_POS_UP, LOADER_POS_MID, LOADER_POS_DOWN, LOADER_POS_CATCH,
                                        LOADER_POS_HOOK_PASS, LOADER_POS_HOOK_BACK };
-    static const float spd_tab[] = { LOADER_SPEED_FAST, LOADER_SPEED_FAST, LOADER_SPEED_SLOW, LOADER_SPEED_SLOW,
+    static const float spd_tab[] = { LOADER_SPEED_FAST, LOADER_SPEED_FAST, LOADER_SPEED_PULL, LOADER_SPEED_SLOW,
                                      LOADER_SPEED_HOOK, LOADER_SPEED_HOOK };
     if (!Mech_Axis_Request_Move(&g_loader_axis, pos_tab[pos], spd_tab[pos], now)) return false;
     g_loader_target = (int)pos;   /* 按预设编号记录，CATCH 与 DOWN 数值相同也能区分 */

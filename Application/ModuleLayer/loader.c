@@ -54,7 +54,7 @@ static const mech_axis_cfg_t s_loader_cfg = {
 /* 下标与 loader_pos_e 一一对应 */
 static const int32_t s_loader_pos[] = { LOADER_POS_UP, LOADER_POS_MID, LOADER_POS_DOWN, LOADER_POS_CATCH,
                                         LOADER_POS_HOOK_PASS, LOADER_POS_HOOK_BACK };
-static const float   s_loader_speed[] = { LOADER_SPEED_FAST, LOADER_SPEED_FAST, LOADER_SPEED_SLOW, LOADER_SPEED_SLOW,
+static const float   s_loader_speed[] = { LOADER_SPEED_FAST, LOADER_SPEED_FAST, LOADER_SPEED_PULL, LOADER_SPEED_SLOW,
                                           LOADER_SPEED_HOOK, LOADER_SPEED_HOOK };
 
 static mech_axis_t s_loader_axis;

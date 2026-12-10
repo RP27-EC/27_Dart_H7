@@ -127,6 +127,7 @@ static void Check_Retreat(void)
     Do_Unload();
     Run_Shot_Until(SHOT_LOAD_DOWN);
     CHECK(Dart_Fsm_Get()->step == SHOT_LOAD_DOWN, "应停在 LOAD_DOWN");
+    CHECK(g_loader_last_speed == LOADER_SPEED_PULL, "MID->DOWN 下拉应使用下拉限速");
     Tick(RC_LEVER_DOWN, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
     CHECK(Dart_Fsm_Get()->retreat_active, "下拉途中进入 SAFE 应回退");
     CHECK(Dart_Fsm_Get()->output_enabled, "回退期间应保持输出");

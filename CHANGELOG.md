@@ -2,6 +2,10 @@
 
 标定、调参的结果也记在这里：写明日期、镖架编号或版本、测量人、对应的机构状态。
 
+- 2026-12-10 上膛下拉提速：新增 `LOADER_SPEED_PULL` 4000 rpm，只用于正式流程 MID→DOWN；`LOADER_SPEED_SLOW` 1200 保留给卸力接住（`CATCH`，接近已锁止的滑台）和勾镖段，避免高速撞击。
+  - 带载试速（MID 430000 → DOWN 1240000，各 1 次）：1200 约 5 s；2000 3.10 s；3000 2.15 s；4000 **1.69 s**。各档冲过 0、越过目标 ≤70 count、运动电流峰值约 7400 不随速度变；起步电流顶满 0/9/16/24 ms、起步转速冲高 9%～17%、L/R 起步转速差最大 ±384、4000 刹车反向电流 -3215。用户选 4000。
+  - 验证：check_fsm 101（新增 MID→DOWN 用下拉限速）、降级版 104、check_tune 39；Keil 0 Error 0 Warning。未烧录。
+
 - 2026-12-10 调参：上膛越过 MID 的 GOTO 可在线试提速：
   - 新增 `LOADER_TUNE_SLOW_MAX` 4000 rpm；`dart_tune.c` 越过 MID 时 `move_rpm = 0` 仍用 `LOADER_SPEED_SLOW`，否则按 `move_rpm`、上限截到 4000。正式流程（`LOADER_SPEED_SLOW` 1200）不变。
   - 目的：带载慢速段逐档试速时不用每档重烧；试出合格值后再写回 `LOADER_SPEED_SLOW`。
