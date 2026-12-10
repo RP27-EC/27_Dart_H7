@@ -263,6 +263,16 @@ int main(void)
     CHECK((s_ax_l.status == MECH_AXIS_MOVING) && (s_ax_l.speed_limit == LOADER_SPEED_SLOW),
           "上膛 GOTO 越过 MID 限速降为慢速");
     Cmd(TUNE_AXIS_LOADER, TUNE_CMD_STOP);
+    g_dart_tune.move_rpm = 3000.0f;
+    Cmd(TUNE_AXIS_LOADER, TUNE_CMD_GOTO);
+    CHECK((s_ax_l.status == MECH_AXIS_MOVING) && (s_ax_l.speed_limit == 3000.0f),
+          "越过 MID 时 move_rpm 不超调参上限则按其限速(试提速)");
+    Cmd(TUNE_AXIS_LOADER, TUNE_CMD_STOP);
+    g_dart_tune.move_rpm = LOADER_TUNE_SLOW_MAX + 2000.0f;
+    Cmd(TUNE_AXIS_LOADER, TUNE_CMD_GOTO);
+    CHECK((s_ax_l.status == MECH_AXIS_MOVING) && (s_ax_l.speed_limit == LOADER_TUNE_SLOW_MAX),
+          "越过 MID 时 move_rpm 超调参上限截到上限");
+    Cmd(TUNE_AXIS_LOADER, TUNE_CMD_STOP);
     s_ax_l.zero_ref = Dart_Motor_Get_Encoder_Sum(DART_MOTOR_LOADER_L) - (LOADER_POS_MID - 5000);
     Run(1U);
     g_dart_tune.jog_rpm = 600.0f;

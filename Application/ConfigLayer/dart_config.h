@@ -245,6 +245,7 @@
 #define LOADER_POS_MAX               (1244000) /* 实测：手推到底处 */
 #define LOADER_SPEED_FAST            (7500.0f) /* 空程转速 rpm */
 #define LOADER_SPEED_SLOW            (1200.0f) /* 下拉末段 rpm */
+#define LOADER_TUNE_SLOW_MAX         (4000.0f) /* 调参越MID限速上限 rpm */
 #define LOADER_ARRIVE_ERR            (400.0f)  /* 到位误差 count */
 #define LOADER_ARRIVE_SPEED          (20.0f)   /* 到位转速 rpm */
 #define LOADER_ARRIVE_HOLD_MS        (20U)     /* 到位持续 */

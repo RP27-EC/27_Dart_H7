@@ -229,9 +229,13 @@ static uint32_t Tune_Exec(uint8_t cmd, mech_axis_t *axis, bool is_loader, uint32
                 return TUNE_DENY_RANGE;
             }
             rpm = g_dart_tune.move_rpm;
-            if (is_loader && (g_dart_tune.goto_pos > LOADER_POS_MID) &&
-                ((rpm <= 0.0f) || (rpm > LOADER_SPEED_SLOW))) {
-                rpm = LOADER_SPEED_SLOW;   /* 越过 MID 即拉簧 */
+            if (is_loader && (g_dart_tune.goto_pos > LOADER_POS_MID)) {
+                /* 越过 MID 即拉簧：默认慢速，试提速时不超调参上限 */
+                if (rpm <= 0.0f) {
+                    rpm = LOADER_SPEED_SLOW;
+                } else if (rpm > LOADER_TUNE_SLOW_MAX) {
+                    rpm = LOADER_TUNE_SLOW_MAX;
+                }
             }
             Tune_Wake(axis);
             return Mech_Axis_Request_Move(axis, g_dart_tune.goto_pos, rpm, now) ? 0U : TUNE_DENY_REJECT;

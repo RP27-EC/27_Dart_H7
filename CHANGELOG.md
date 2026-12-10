@@ -2,6 +2,11 @@
 
 标定、调参的结果也记在这里：写明日期、镖架编号或版本、测量人、对应的机构状态。
 
+- 2026-12-10 调参：上膛越过 MID 的 GOTO 可在线试提速：
+  - 新增 `LOADER_TUNE_SLOW_MAX` 4000 rpm；`dart_tune.c` 越过 MID 时 `move_rpm = 0` 仍用 `LOADER_SPEED_SLOW`，否则按 `move_rpm`、上限截到 4000。正式流程（`LOADER_SPEED_SLOW` 1200）不变。
+  - 目的：带载慢速段逐档试速时不用每档重烧；试出合格值后再写回 `LOADER_SPEED_SLOW`。
+  - 验证：check_tune 39（新增按 move_rpm 限速、超上限截断）、check_fsm 100；Keil 0 Error 0 Warning。未烧录。
+
 - 2026-12-10 上膛带载标定写回（`dart_config.h`）：
   - `LOADER_SPD_IMAX` 20000 → **100000**（调参接口上限；`ki` 0.1 时积分顶 10000 raw，满程运动峰值约 7670、到底保持约 3600～3700）。
   - `LOADER_POS_MID` 1150000 → **430000**（拉力/电流实测接触点约 455,000，留 25,000）；`LOADER_POS_DOWN` 1240000 维持，带载 111 N、扣位目视对齐。

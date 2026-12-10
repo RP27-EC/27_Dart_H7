@@ -16,7 +16,8 @@
  *  4. 同一时刻只有一个点动或往返任务；新命令先停掉旧任务。
  *  5. 上膛(L 闭环 R 镜像)：储能必须为 RELEASED 且不在卸力/单侧状态；
  *     往返两端都不得超过 LOADER_POS_MID(空行程)；GOTO 超过 MID 时
- *     限速降到 LOADER_SPEED_SLOW；已找零点动向下越过 MID 即停。
+ *     move_rpm=0 用 LOADER_SPEED_SLOW，否则按 move_rpm 但不超过
+ *     LOADER_TUNE_SLOW_MAX(用于带载试提速，正式流程不受影响)；已找零点动向下越过 MID 即停。
  *     上膛 RELEASE 只在已找零且位置不超过 MID 时受理：越过 MID 后滑台
  *     靠电机顶住拉簧，失能即空放；未找零时位置不可信，一律拒绝。
  *     要让上膛无输出，先 GOTO 回 UP 再 RELEASE，或拨到安全档走受控回退。
