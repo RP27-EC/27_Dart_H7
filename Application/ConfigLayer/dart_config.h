@@ -220,9 +220,12 @@
 #define FEEDER_DROP_OPEN_MS          (200U)   /* 限位放行保持 ms，占位 */
 #define FEEDER_DROP_CLOSE_MS         (300U)   /* 限位挡回等待 ms，占位 */
 
-/* 上膛双 3508(CAN1 0x201/0x202) -------------------------------------------*/
-#define LOADER_DIR_SIGN              (1)       /* 逻辑正向 ±1，待标定 */
-#define LOADER_R_MIRROR_SIGN         (-1.0f)   /* R 输出=-L，沿用26 */
+/* 上膛双 3508(CAN1 L 0x203 / R 0x202) -------------------------------------*/
+/* NOTE: 2026-12-10 空载实测：手推验证 R=-L 镜像正确，往下(锁止端)为正；
+ *       找零 3 次零点差 40 count；手推到底 1244619 count(已含余量)。
+ *       上膛断电可被反推，停住须靠电机拉住。MID/DOWN 须挂拉簧后标定。 */
+#define LOADER_DIR_SIGN              (1)       /* 实测：往下锁止端为正 */
+#define LOADER_R_MIRROR_SIGN         (-1.0f)   /* 实测：R 输出=-L */
 #define LOADER_ZERO_SPEED            (-1000.0f)/* 堵转找零转速 rpm */
 #define LOADER_ZERO_OUT_MAX          (4000.0f) /* 找零电流限幅 raw */
 #define LOADER_ZERO_SPD_KP           (1.0f)    /* 找零速度环，26 值 */
@@ -231,15 +234,15 @@
 #define LOADER_STALL_OUT_MIN         (1000.0f) /* 26：|指令|≥1000 */
 #define LOADER_STALL_SPEED_MAX       (10.0f)   /* 26：转速≤10 rpm */
 #define LOADER_POS_UP                (20000)   /* 回升位=找零后回转量 count，待确认 */
-#define LOADER_POS_MID               (1300000) /* 快速段终点(接触点前) count，待实测 */
-#define LOADER_POS_DOWN              (1340000) /* 下拉锁止位 count，待实测 */
+#define LOADER_POS_MID               (1150000) /* 临时，须<底，待带载标定 */
+#define LOADER_POS_DOWN              (1240000) /* 临时，须<底，待带载标定 */
 #define LOADER_POS_CATCH             (LOADER_POS_DOWN) /* 卸力接住位 count，待实测 */
 /* 勾镖：越过剪叉送下的镖再回勾；占位=UP(不动)，实测后填写 */
 #define LOADER_POS_HOOK_PASS         (LOADER_POS_UP)   /* 越过镖位 count，待实测 */
 #define LOADER_POS_HOOK_BACK         (LOADER_POS_UP)   /* 回勾位 count，待实测 */
 #define LOADER_SPEED_HOOK            (LOADER_SPEED_SLOW) /* 勾镖段限速 rpm */
 #define LOADER_POS_MIN               (0)       /* 软限位下限 */
-#define LOADER_POS_MAX               (1360000) /* 软限位上限，待标定 */
+#define LOADER_POS_MAX               (1244000) /* 实测：手推到底处 */
 #define LOADER_SPEED_FAST            (7500.0f) /* 空程转速 rpm */
 #define LOADER_SPEED_SLOW            (1200.0f) /* 下拉末段 rpm */
 #define LOADER_ARRIVE_ERR            (400.0f)  /* 到位误差 count */
