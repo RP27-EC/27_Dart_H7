@@ -308,8 +308,8 @@
 
 /* PID(26 源码初值：外环 位置->转速，内环 转速->电流) ---------------------*/
 #define LOADER_POS_KP                (0.4f)    /* 位置环 rpm/count */
-#define LOADER_SPD_KP                (18.0f)   /* 速度环 raw/rpm */
-#define LOADER_SPD_KI                (0.45f)   /* 速度环积分 */
+#define LOADER_SPD_KP                (12.0f)   /* 实调，26 值 18 停住抖 */
+#define LOADER_SPD_KI                (0.1f)    /* 实调，0.45 超调 45% */
 #define LOADER_SPD_IMAX              (20000.0f)/* 积分限幅 */
 #define TENSION_POS_KP               (0.3f)
 #define TENSION_SPD_KP               (10.0f)
