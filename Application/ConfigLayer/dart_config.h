@@ -93,7 +93,7 @@
 #define DART_FLASH_STALL_MAX_MS      (2200U)/* 擦扇区最长停顿 ms */
 #define DART_FLASH_WRITE_SAFE        ((DART_IWDG_ENABLE == 0) || \
                                       (DART_IWDG_TIMEOUT_MS > (DART_FLASH_STALL_MAX_MS + 500U)))
-#define DART_AUTO_ZERO_ENABLE        (0)    /* 首调 0，方向定后改回 1 */
+#define DART_AUTO_ZERO_ENABLE        (1)    /* 方向已实测，自动找零 */
 #define DART_BUZZER_ENABLE           (0)    /* 1:板载蜂鸣器提示音，暂关 */
 
 /* 模块开关：视觉帧格式与视觉组约定前保持 0 */
@@ -195,8 +195,8 @@
 #define DART_MOTOR_OFFLINE_CNT       (100U) /* 心跳计数上限，1ms/次 */
 
 /* 输出限幅(raw) -------------------------------------------------------------*/
-#define DART_3508_OUT_MAX            (3000.0f)   /* 首调 3000，正式 16000 */
-#define DART_2006_OUT_MAX            (2000.0f)   /* 首调 2000，正式 9000 */
+#define DART_3508_OUT_MAX            (16000.0f)  /* 正式值，首调用 3000 */
+#define DART_2006_OUT_MAX            (9000.0f)   /* 正式值，首调用 2000 */
 
 /* 舵机 PWM(µs)：TIM1/TIM2 1MHz 计数，周期 20ms ----------------------------*/
 #define DART_SERVO_PULSE_MIN         (500U)   /* 舵机绝对下限 */
