@@ -3,14 +3,15 @@
  * @file    mech_axis.c
  * @author  RobotPilots 镖架电控
  * @brief   单电机位置轴实现
- * @version V0.2
- * @date    2026-11-28
+ * @version V0.3
+ * @date    2026-12-10
  ******************************************************************************
  * @attention
  *  串级：位置误差 -> 位置环 -> 目标转速(限 speed_limit)
  *        -> 速度环 -> 电流指令(限 out_max)。
  *  PID 误差由本文件计算后写入 err，再调用 single_pid_ctrl。
  *  V0.2：到位/找零/堵转判定改用 RAM 参数；新增运动统计(只观测)。
+ *  V0.3：ARRIVED 加保持死区 hold_band(见 mech_axis.h 第 14 条)。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -67,6 +68,34 @@ static float Mech_Axis_Position_Loop(mech_axis_t *axis)
     axis->pos_pid.out_max = axis->speed_limit;
     single_pid_ctrl(&axis->pos_pid);
     return Mech_Axis_Speed_Loop(axis, &axis->spd_pid, axis->pos_pid.out, axis->cfg->out_max);
+}
+
+/**
+ * @brief  到位保持：死区内松开，超出 2 倍死区恢复位置闭环
+ * @retval 输出 raw
+ */
+static float Mech_Axis_Arrived_Loop(mech_axis_t *axis)
+{
+    float err_abs;
+
+    if (axis->hold_band <= 0) {
+        axis->hold_relaxed = false;
+        return Mech_Axis_Position_Loop(axis);
+    }
+    err_abs = Dart_Abs_F((float)(axis->target - axis->pos));
+    if (axis->hold_relaxed) {
+        if (err_abs > 2.0f * (float)axis->hold_band) {
+            axis->hold_relaxed = false;  /* 被拉偏，重新闭环 */
+        }
+    } else if ((err_abs <= (float)axis->hold_band) &&
+               (Dart_Abs_F(axis->speed) <= axis->arrive_speed)) {
+        axis->hold_relaxed = true;
+    }
+    if (axis->hold_relaxed) {
+        Mech_Axis_Reset_Pid(axis);
+        return 0.0f;
+    }
+    return Mech_Axis_Position_Loop(axis);
 }
 
 /**
@@ -259,6 +288,7 @@ void Mech_Axis_Init(mech_axis_t *axis, const mech_axis_cfg_t *cfg)
     axis->stall_out_min = cfg->stall_out_min;
     axis->stall_speed_max = cfg->stall_speed_max;
     axis->tune_out_max = cfg->out_max;
+    axis->hold_band = cfg->hold_band;
     axis->status = MECH_AXIS_DISABLED;
     axis->err = MECH_AXIS_ERR_NONE;
 }
@@ -335,7 +365,7 @@ void Mech_Axis_Step(mech_axis_t *axis, uint32_t now)
             break;
 
         case MECH_AXIS_ARRIVED:
-            axis->output = Mech_Axis_Position_Loop(axis);
+            axis->output = Mech_Axis_Arrived_Loop(axis);
             Mech_Axis_Stat_Hold(axis);
             break;
 
@@ -369,6 +399,9 @@ void Mech_Axis_Step(mech_axis_t *axis, uint32_t now)
             axis->target = axis->pos;
             axis->output = 0.0f;
             break;
+    }
+    if (axis->status != MECH_AXIS_ARRIVED) {
+        axis->hold_relaxed = false;
     }
 
     Dart_Motor_Set_Output(cfg->motor_id, (float)cfg->dir_sign * axis->output);

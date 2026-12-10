@@ -275,6 +275,8 @@
 #define TENSION_ZERO_TIMEOUT_MS      (120000U) /* 底到顶 1500rpm 约 90 s */
 #define TENSION_MOVE_TIMEOUT_MS      (8000U)   /* 运动超时下限，实际按距离放大 */
 #define TENSION_HOLD_STALL_ERR       (20000)   /* 保持卡死判定误差 count，待确认 */
+/* NOTE: 丝杆自锁，到位后误差≤死区即松开输出；2 倍死区须 < ARRIVE_ERR */
+#define TENSION_HOLD_BAND            (1000)    /* 松开死区 count≈9 µm */
 #define TENSION_JOG_LEAD_MAX         (50000)   /* 点动最大超前 count，待确认 */
 #define TENSION_JOG_GAIN             (0.5f)    /* 点动 count/ms 每摇杆原始量 */
 

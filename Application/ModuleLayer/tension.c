@@ -51,6 +51,7 @@ static const mech_axis_cfg_t s_tension_cfg = {
     .stall_hold_ms       = STALL_HOLD_MS,
     .hold_on_fault       = false,
     .pos_kp              = TENSION_POS_KP,
+    .hold_band           = TENSION_HOLD_BAND,
     .spd_kp              = TENSION_SPD_KP,
     .spd_ki              = TENSION_SPD_KI,
     .spd_imax            = TENSION_SPD_IMAX,

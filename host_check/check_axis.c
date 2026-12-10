@@ -1,6 +1,6 @@
 /**
  * @file    check_axis.c
- * @brief   上位机纯逻辑检查：mech_axis.c 的超时计算、软限位、保持卡死、点动超前、离线覆盖
+ * @brief   上位机纯逻辑检查：mech_axis.c 的超时计算、软限位、保持卡死、点动超前、离线覆盖、到位保持死区
  * @note    电机反馈与 PID 用本文件内的假实现；结论只表示"逻辑符合预期"。
  */
 #include <stdio.h>
@@ -79,18 +79,35 @@ static void Step_Moving(uint32_t n, int32_t delta, float rpm)
     }
 }
 
+/* 仿变力：到位带 3000、保持死区 1000 */
+static mech_axis_cfg_t s_cfg_band;
+
 /* 初始化并直接置为已找零、保持在 pos */
-static void Setup(int32_t pos)
+static void Setup_Cfg(int32_t pos, const mech_axis_cfg_t *cfg)
 {
     s_enc = pos;
     s_rpm = 0.0f;
     s_online = true;
-    Mech_Axis_Init(&s_axis, &s_cfg);
+    Mech_Axis_Init(&s_axis, cfg);
     Step_N(1U);
     Mech_Axis_Enable(&s_axis);
     s_axis.zeroed = true;
     s_axis.zero_ref = 0;
     Step_N(1U);
+}
+
+static void Setup(int32_t pos)
+{
+    Setup_Cfg(pos, &s_cfg);
+}
+
+/* 请求移动后直接让位置停在 target-err，等到 ARRIVED */
+static void Arrive_With_Err(int32_t target, int32_t err)
+{
+    (void)Mech_Axis_Request_Move(&s_axis, target, 0.0f, s_now);
+    s_enc = target - err;
+    s_rpm = 0.0f;
+    Step_N(40U);
 }
 
 int main(void)
@@ -142,6 +159,44 @@ int main(void)
     Mech_Axis_Force_Fault(&s_axis, MECH_AXIS_ERR_OFFLINE);
     Step_N(1U);
     CHECK((s_axis.err == MECH_AXIS_ERR_OFFLINE) && (s_out == 0.0f), "离线应覆盖超时故障并停止输出");
+
+    printf("6. 到位保持死区\n");
+    s_cfg_band = s_cfg;
+    s_cfg_band.arrive_err = 3000.0f;
+    s_cfg_band.hold_band = 1000;
+    Setup_Cfg(100000, &s_cfg_band);
+    Arrive_With_Err(150000, 200);
+    CHECK(s_axis.status == MECH_AXIS_ARRIVED, "误差 200 在到位带内应到位");
+    CHECK(s_axis.hold_relaxed && (s_out == 0.0f), "死区内应松开、输出 0");
+    Step_N(2000U);
+    CHECK(s_axis.hold_relaxed && (s_out == 0.0f) && (s_axis.spd_pid.integral == 0.0f),
+          "松开后长时间保持输出 0、积分不累积");
+    s_enc = 150000 - 1800;                   /* 被拉偏 1800 < 2 倍死区 */
+    Step_N(5U);
+    CHECK(s_axis.hold_relaxed && (s_out == 0.0f), "偏差未超 2 倍死区仍保持松开");
+    s_enc = 150000 - 2500;                   /* 超过 2 倍死区 */
+    Step_N(1U);
+    CHECK(!s_axis.hold_relaxed && (s_out > 0.0f), "超 2 倍死区应恢复闭环并往目标出力");
+    CHECK(s_axis.status == MECH_AXIS_ARRIVED, "恢复闭环时仍在到位带内，不掉出到位");
+    s_enc = 150000 - 100;
+    Step_N(1U);
+    CHECK(s_axis.hold_relaxed && (s_out == 0.0f), "回到死区内应再次松开");
+    s_rpm = 50.0f;                           /* 转速超过到位转速 */
+    s_axis.hold_relaxed = false;
+    Step_N(1U);
+    CHECK(!s_axis.hold_relaxed, "转速未降到到位转速以下不松开");
+    s_rpm = 0.0f;
+    Step_N(1U);
+    CHECK(Mech_Axis_Request_Move(&s_axis, 300000, 0.0f, s_now), "松开状态下可受理新运动");
+    Step_N(1U);
+    CHECK((s_axis.status == MECH_AXIS_MOVING) && !s_axis.hold_relaxed && (s_out > 0.0f),
+          "新运动退出松开并正常出力");
+
+    Setup(100000);                           /* 死区 0：保持旧行为 */
+    Arrive_With_Err(150000, 200);
+    Step_N(2000U);
+    CHECK((s_axis.status == MECH_AXIS_ARRIVED) && !s_axis.hold_relaxed && (s_out > 0.0f),
+          "死区 0 时到位仍闭环出力(与 V0.2 相同)");
 
     printf("\n结果：通过 %d，失败 %d\n", s_pass, s_fail);
     return (s_fail == 0) ? 0 : 1;
