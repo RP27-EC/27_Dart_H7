@@ -93,7 +93,7 @@
 #define DART_FLASH_STALL_MAX_MS      (2200U)/* 擦扇区最长停顿 ms */
 #define DART_FLASH_WRITE_SAFE        ((DART_IWDG_ENABLE == 0) || \
                                       (DART_IWDG_TIMEOUT_MS > (DART_FLASH_STALL_MAX_MS + 500U)))
-#define DART_AUTO_ZERO_ENABLE        (1)    /* 1:首次离开安全位自动找零 */
+#define DART_AUTO_ZERO_ENABLE        (0)    /* 首调 0，方向定后改回 1 */
 #define DART_BUZZER_ENABLE           (0)    /* 1:板载蜂鸣器提示音，暂关 */
 
 /* 模块开关：视觉帧格式与视觉组约定前保持 0 */
@@ -184,9 +184,10 @@
 
 /* CAN 映射 ------------------------------------------------------------------*/
 /* CAN1：上膛 L/R 与变力，控制帧 0x200 的 0~5 字节 */
-#define DART_CAN_ID_LOADER_L         (0x201U)
-#define DART_CAN_ID_LOADER_R         (0x202U)
-#define DART_CAN_ID_TENSION          (0x203U)
+/* NOTE: 2026-12-10 按实物电调 ID：变力 1、右 2、左 3 */
+#define DART_CAN_ID_LOADER_L         (0x203U)  /* 左侧电调 ID 3 */
+#define DART_CAN_ID_LOADER_R         (0x202U)  /* 右侧电调 ID 2 */
+#define DART_CAN_ID_TENSION          (0x201U)  /* 中间变力电调 ID 1 */
 /* CAN2：Yaw 2006，电调 ID 保持 4，控制帧 0x200 的 6~7 字节 */
 #define DART_CAN_ID_YAW              (0x204U)
 #define DART_CAN_TX_ID_GROUP_LOW     (0x200U)  /* ID1~4 控制帧 */
@@ -194,8 +195,8 @@
 #define DART_MOTOR_OFFLINE_CNT       (100U) /* 心跳计数上限，1ms/次 */
 
 /* 输出限幅(raw) -------------------------------------------------------------*/
-#define DART_3508_OUT_MAX            (16000.0f)  /* 电调上限 16384 */
-#define DART_2006_OUT_MAX            (9000.0f)   /* 电调上限 10000 */
+#define DART_3508_OUT_MAX            (3000.0f)   /* 首调 3000，正式 16000 */
+#define DART_2006_OUT_MAX            (2000.0f)   /* 首调 2000，正式 9000 */
 
 /* 舵机 PWM(µs)：TIM1/TIM2 1MHz 计数，周期 20ms ----------------------------*/
 #define DART_SERVO_PULSE_MIN         (500U)   /* 舵机绝对下限 */
