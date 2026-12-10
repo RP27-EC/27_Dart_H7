@@ -248,7 +248,7 @@
 #define LOADER_ARRIVE_ERR            (400.0f)  /* 到位误差 count */
 #define LOADER_ARRIVE_SPEED          (20.0f)   /* 到位转速 rpm */
 #define LOADER_ARRIVE_HOLD_MS        (20U)     /* 到位持续 */
-#define LOADER_ZERO_TIMEOUT_MS       (8000U)   /* 找零超时 */
+#define LOADER_ZERO_TIMEOUT_MS       (15000U)  /* 底到顶 1000rpm 约 9 s */
 #define LOADER_MOVE_TIMEOUT_MS       (6000U)   /* 运动超时下限，实际按距离放大 */
 #define LOADER_HOLD_STALL_ERR        (20000)   /* 保持卡死判定误差 count，待确认 */
 #define LOADER_JOG_LEAD_MAX          (50000)   /* 点动最大超前 count，待确认 */
