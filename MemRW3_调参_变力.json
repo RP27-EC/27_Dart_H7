@@ -75,6 +75,12 @@
       "size": 1
     },
     {
+      "name": "s_tension_axis.hold_relaxed",
+      "address": 604017904,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
       "name": "s_fsm.mode",
       "address": 604014752,
       "ext_type": "U8",
@@ -85,6 +91,144 @@
       "address": 603980468,
       "ext_type": "U32",
       "size": 4
+    },
+    {
+      "name": "g_loadcell_fb.force_n",
+      "address": 604016204,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_loadcell[0].force_n",
+      "address": 604016076,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_loadcell[1].force_n",
+      "address": 604016148,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_loadcell_fb.diff_n",
+      "address": 604016216,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_loadcell_fb.valid",
+      "address": 604016200,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell[0].pp_cnt",
+      "address": 604016104,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_loadcell[1].pp_cnt",
+      "address": 604016176,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_loadcell[0].saturated",
+      "address": 604016102,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell[1].saturated",
+      "address": 604016174,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_dart_tune.axis",
+      "address": 603980237,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_dart_tune.cmd",
+      "address": 603980238,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_dart_tune.cmd_ok",
+      "address": 603980240,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_dart_tune.deny",
+      "address": 603980248,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.goto_pos",
+      "address": 603980252,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.move_rpm",
+      "address": 603980256,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.jog_rpm",
+      "address": 603980260,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.jog_out_max",
+      "address": 603980264,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.jog_ms",
+      "address": 603980268,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.pp_a",
+      "address": 603980272,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.pp_b",
+      "address": 603980276,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.pp_dwell_ms",
+      "address": 603980280,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.pp_count",
+      "address": 603980288,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.enable",
+      "address": 603980236,
+      "ext_type": "U8",
+      "size": 1
     },
     {
       "name": "s_tension_axis.stat.move_cnt",
@@ -175,90 +319,6 @@
       "address": 604017976,
       "ext_type": "U32",
       "size": 4
-    },
-    {
-      "name": "g_dart_tune.axis",
-      "address": 603980237,
-      "ext_type": "U8",
-      "size": 1
-    },
-    {
-      "name": "g_dart_tune.cmd",
-      "address": 603980238,
-      "ext_type": "U8",
-      "size": 1
-    },
-    {
-      "name": "g_dart_tune.cmd_ok",
-      "address": 603980240,
-      "ext_type": "U8",
-      "size": 1
-    },
-    {
-      "name": "g_dart_tune.deny",
-      "address": 603980248,
-      "ext_type": "U32",
-      "size": 4
-    },
-    {
-      "name": "g_dart_tune.goto_pos",
-      "address": 603980252,
-      "ext_type": "I32",
-      "size": 4
-    },
-    {
-      "name": "g_dart_tune.move_rpm",
-      "address": 603980256,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "g_dart_tune.jog_rpm",
-      "address": 603980260,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "g_dart_tune.jog_out_max",
-      "address": 603980264,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "g_dart_tune.jog_ms",
-      "address": 603980268,
-      "ext_type": "U32",
-      "size": 4
-    },
-    {
-      "name": "g_dart_tune.pp_a",
-      "address": 603980272,
-      "ext_type": "I32",
-      "size": 4
-    },
-    {
-      "name": "g_dart_tune.pp_b",
-      "address": 603980276,
-      "ext_type": "I32",
-      "size": 4
-    },
-    {
-      "name": "g_dart_tune.pp_dwell_ms",
-      "address": 603980280,
-      "ext_type": "U32",
-      "size": 4
-    },
-    {
-      "name": "g_dart_tune.pp_count",
-      "address": 603980288,
-      "ext_type": "U32",
-      "size": 4
-    },
-    {
-      "name": "g_dart_tune.enable",
-      "address": 603980236,
-      "ext_type": "U8",
-      "size": 1
     },
     {
       "name": "g_dart_tune.par[1].pos_kp",
@@ -357,12 +417,6 @@
       "size": 4
     },
     {
-      "name": "s_tension_axis.hold_relaxed",
-      "address": 604017904,
-      "ext_type": "U8",
-      "size": 1
-    },
-    {
       "name": "g_dart_tune.par_clamped",
       "address": 603980460,
       "ext_type": "U32",
@@ -459,6 +513,40 @@
               50,
               170,
               120,
+              255
+            ],
+            "visible": true,
+            "buffer_size": 0,
+            "retain_all": true
+          },
+          {
+            "variable_name": "g_loadcell_fb.force_n",
+            "variable_address": 604016204,
+            "variable_type": "Float",
+            "variable_size": 4,
+            "curve_name": "双路均力 N",
+            "comment": "双路均力 N",
+            "color": [
+              190,
+              160,
+              60,
+              255
+            ],
+            "visible": true,
+            "buffer_size": 0,
+            "retain_all": true
+          },
+          {
+            "variable_name": "g_loadcell_fb.diff_n",
+            "variable_address": 604016216,
+            "variable_type": "Float",
+            "variable_size": 4,
+            "curve_name": "两路差 N",
+            "comment": "两路差 F1-F2 N",
+            "color": [
+              240,
+              100,
+              140,
               255
             ],
             "visible": true,
@@ -645,6 +733,22 @@
                       "refresh_hz": 20
                     },
                     "children": []
+                  },
+                  {
+                    "label": "hold_relaxed",
+                    "comment": "1=到位已松开(输出0)",
+                    "source_name": "s_tension_axis.hold_relaxed",
+                    "source_address": 604017904,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.hold_relaxed",
+                      "variable_address": 604017904,
+                      "variable_type": "U8",
+                      "variable_size": 1,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
                   }
                 ]
               },
@@ -729,7 +833,445 @@
             ]
           },
           {
-            "label": "02 变力 运动统计（每次到位/故障刷新）",
+            "label": "02 测力 观察（带载）",
+            "comment": "同一根绳两端，不相加；挂绳后禁止去皮",
+            "source_name": "",
+            "source_address": 0,
+            "expanded": true,
+            "variable": null,
+            "children": [
+              {
+                "label": "g_loadcell_fb",
+                "comment": "",
+                "source_name": "g_loadcell_fb",
+                "source_address": 604016200,
+                "expanded": true,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "force_n",
+                    "comment": "双路均力 N",
+                    "source_name": "g_loadcell_fb.force_n",
+                    "source_address": 604016204,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "g_loadcell_fb.force_n",
+                      "variable_address": 604016204,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "diff_n",
+                    "comment": "两路差 F1-F2 N",
+                    "source_name": "g_loadcell_fb.diff_n",
+                    "source_address": 604016216,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "g_loadcell_fb.diff_n",
+                      "variable_address": 604016216,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "valid",
+                    "comment": "1=测力有效",
+                    "source_name": "g_loadcell_fb.valid",
+                    "source_address": 604016200,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "g_loadcell_fb.valid",
+                      "variable_address": 604016200,
+                      "variable_type": "U8",
+                      "variable_size": 1,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "label": "g_loadcell",
+                "comment": "",
+                "source_name": "g_loadcell",
+                "source_address": 604016056,
+                "expanded": true,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "[0]",
+                    "comment": "",
+                    "source_name": "g_loadcell[0]",
+                    "source_address": 604016056,
+                    "expanded": true,
+                    "variable": null,
+                    "children": [
+                      {
+                        "label": "force_n",
+                        "comment": "第1路 N",
+                        "source_name": "g_loadcell[0].force_n",
+                        "source_address": 604016076,
+                        "expanded": true,
+                        "variable": {
+                          "variable_name": "g_loadcell[0].force_n",
+                          "variable_address": 604016076,
+                          "variable_type": "Float",
+                          "variable_size": 4,
+                          "enabled": true,
+                          "refresh_hz": 20
+                        },
+                        "children": []
+                      },
+                      {
+                        "label": "pp_cnt",
+                        "comment": "第1路近1s峰峰值",
+                        "source_name": "g_loadcell[0].pp_cnt",
+                        "source_address": 604016104,
+                        "expanded": true,
+                        "variable": {
+                          "variable_name": "g_loadcell[0].pp_cnt",
+                          "variable_address": 604016104,
+                          "variable_type": "U32",
+                          "variable_size": 4,
+                          "enabled": true,
+                          "refresh_hz": 20
+                        },
+                        "children": []
+                      },
+                      {
+                        "label": "saturated",
+                        "comment": "第1路 1=饱和/超量程",
+                        "source_name": "g_loadcell[0].saturated",
+                        "source_address": 604016102,
+                        "expanded": true,
+                        "variable": {
+                          "variable_name": "g_loadcell[0].saturated",
+                          "variable_address": 604016102,
+                          "variable_type": "U8",
+                          "variable_size": 1,
+                          "enabled": true,
+                          "refresh_hz": 20
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "label": "[1]",
+                    "comment": "",
+                    "source_name": "g_loadcell[1]",
+                    "source_address": 604016128,
+                    "expanded": true,
+                    "variable": null,
+                    "children": [
+                      {
+                        "label": "force_n",
+                        "comment": "第2路 N",
+                        "source_name": "g_loadcell[1].force_n",
+                        "source_address": 604016148,
+                        "expanded": true,
+                        "variable": {
+                          "variable_name": "g_loadcell[1].force_n",
+                          "variable_address": 604016148,
+                          "variable_type": "Float",
+                          "variable_size": 4,
+                          "enabled": true,
+                          "refresh_hz": 20
+                        },
+                        "children": []
+                      },
+                      {
+                        "label": "pp_cnt",
+                        "comment": "第2路近1s峰峰值",
+                        "source_name": "g_loadcell[1].pp_cnt",
+                        "source_address": 604016176,
+                        "expanded": true,
+                        "variable": {
+                          "variable_name": "g_loadcell[1].pp_cnt",
+                          "variable_address": 604016176,
+                          "variable_type": "U32",
+                          "variable_size": 4,
+                          "enabled": true,
+                          "refresh_hz": 20
+                        },
+                        "children": []
+                      },
+                      {
+                        "label": "saturated",
+                        "comment": "第2路 1=饱和/超量程",
+                        "source_name": "g_loadcell[1].saturated",
+                        "source_address": 604016174,
+                        "expanded": true,
+                        "variable": {
+                          "variable_name": "g_loadcell[1].saturated",
+                          "variable_address": 604016174,
+                          "variable_type": "U8",
+                          "variable_size": 1,
+                          "enabled": true,
+                          "refresh_hz": 20
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "label": "03 命令（写）：先写字段，最后写 cmd",
+            "comment": "",
+            "source_name": "",
+            "source_address": 0,
+            "expanded": true,
+            "variable": null,
+            "children": [
+              {
+                "label": "g_dart_tune",
+                "comment": "",
+                "source_name": "g_dart_tune",
+                "source_address": 603980236,
+                "expanded": true,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "axis",
+                    "comment": "命令对象：0上膛 1变力 2Yaw",
+                    "source_name": "g_dart_tune.axis",
+                    "source_address": 603980237,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "g_dart_tune.axis",
+                      "variable_address": 603980237,
+                      "variable_type": "U8",
+                      "variable_size": 1,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "cmd",
+                    "comment": "最后写：1找零 2GOTO 3停 4点动 5往返 6卸力",
+                    "source_name": "g_dart_tune.cmd",
+                    "source_address": 603980238,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "g_dart_tune.cmd",
+                      "variable_address": 603980238,
+                      "variable_type": "U8",
+                      "variable_size": 1,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "cmd_ok",
+                    "comment": "1 已执行 0 被拒(看 deny)",
+                    "source_name": "g_dart_tune.cmd_ok",
+                    "source_address": 603980240,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "g_dart_tune.cmd_ok",
+                      "variable_address": 603980240,
+                      "variable_type": "U8",
+                      "variable_size": 1,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "deny",
+                    "comment": "1非手动 2轴号 4未找零 8储能 16轴拒绝 32命令号 64参数 128越限",
+                    "source_name": "g_dart_tune.deny",
+                    "source_address": 603980248,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "g_dart_tune.deny",
+                      "variable_address": 603980248,
+                      "variable_type": "U32",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "goto_pos",
+                    "comment": "GOTO 目标 count",
+                    "source_name": "g_dart_tune.goto_pos",
+                    "source_address": 603980252,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "g_dart_tune.goto_pos",
+                      "variable_address": 603980252,
+                      "variable_type": "I32",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "move_rpm",
+                    "comment": "GOTO/往返限速 rpm，0=默认最大",
+                    "source_name": "g_dart_tune.move_rpm",
+                    "source_address": 603980256,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "g_dart_tune.move_rpm",
+                      "variable_address": 603980256,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "jog_rpm",
+                    "comment": "点动转速 rpm，逻辑方向",
+                    "source_name": "g_dart_tune.jog_rpm",
+                    "source_address": 603980260,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "g_dart_tune.jog_rpm",
+                      "variable_address": 603980260,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "jog_out_max",
+                    "comment": "点动电流限幅 raw，>0",
+                    "source_name": "g_dart_tune.jog_out_max",
+                    "source_address": 603980264,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "g_dart_tune.jog_out_max",
+                      "variable_address": 603980264,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "jog_ms",
+                    "comment": "点动时长 ms，1~10000",
+                    "source_name": "g_dart_tune.jog_ms",
+                    "source_address": 603980268,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "g_dart_tune.jog_ms",
+                      "variable_address": 603980268,
+                      "variable_type": "U32",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "pp_a",
+                    "comment": "往返端点 A count",
+                    "source_name": "g_dart_tune.pp_a",
+                    "source_address": 603980272,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "g_dart_tune.pp_a",
+                      "variable_address": 603980272,
+                      "variable_type": "I32",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "pp_b",
+                    "comment": "往返端点 B count",
+                    "source_name": "g_dart_tune.pp_b",
+                    "source_address": 603980276,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "g_dart_tune.pp_b",
+                      "variable_address": 603980276,
+                      "variable_type": "I32",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "pp_dwell_ms",
+                    "comment": "端点停留 ms",
+                    "source_name": "g_dart_tune.pp_dwell_ms",
+                    "source_address": 603980280,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "g_dart_tune.pp_dwell_ms",
+                      "variable_address": 603980280,
+                      "variable_type": "U32",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "pp_count",
+                    "comment": "往返已到位单程数",
+                    "source_name": "g_dart_tune.pp_count",
+                    "source_address": 603980288,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "g_dart_tune.pp_count",
+                      "variable_address": 603980288,
+                      "variable_type": "U32",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "enable",
+                    "comment": "写 0 退出接管",
+                    "source_name": "g_dart_tune.enable",
+                    "source_address": 603980236,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "g_dart_tune.enable",
+                      "variable_address": 603980236,
+                      "variable_type": "U8",
+                      "variable_size": 1,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "label": "04 变力 运动统计（每次到位/故障刷新）",
             "comment": "",
             "source_name": "",
             "source_address": 0,
@@ -999,251 +1541,7 @@
             ]
           },
           {
-            "label": "03 命令（写）：先写字段，最后写 cmd",
-            "comment": "",
-            "source_name": "",
-            "source_address": 0,
-            "expanded": true,
-            "variable": null,
-            "children": [
-              {
-                "label": "g_dart_tune",
-                "comment": "",
-                "source_name": "g_dart_tune",
-                "source_address": 603980236,
-                "expanded": true,
-                "variable": null,
-                "children": [
-                  {
-                    "label": "axis",
-                    "comment": "命令对象：0上膛 1变力 2Yaw",
-                    "source_name": "g_dart_tune.axis",
-                    "source_address": 603980237,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "g_dart_tune.axis",
-                      "variable_address": 603980237,
-                      "variable_type": "U8",
-                      "variable_size": 1,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  },
-                  {
-                    "label": "cmd",
-                    "comment": "最后写：1找零 2GOTO 3停 4点动 5往返 6卸力",
-                    "source_name": "g_dart_tune.cmd",
-                    "source_address": 603980238,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "g_dart_tune.cmd",
-                      "variable_address": 603980238,
-                      "variable_type": "U8",
-                      "variable_size": 1,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  },
-                  {
-                    "label": "cmd_ok",
-                    "comment": "1 已执行 0 被拒(看 deny)",
-                    "source_name": "g_dart_tune.cmd_ok",
-                    "source_address": 603980240,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "g_dart_tune.cmd_ok",
-                      "variable_address": 603980240,
-                      "variable_type": "U8",
-                      "variable_size": 1,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  },
-                  {
-                    "label": "deny",
-                    "comment": "1非手动 2轴号 4未找零 8储能 16轴拒绝 32命令号 64参数 128越限",
-                    "source_name": "g_dart_tune.deny",
-                    "source_address": 603980248,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "g_dart_tune.deny",
-                      "variable_address": 603980248,
-                      "variable_type": "U32",
-                      "variable_size": 4,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  },
-                  {
-                    "label": "goto_pos",
-                    "comment": "GOTO 目标 count",
-                    "source_name": "g_dart_tune.goto_pos",
-                    "source_address": 603980252,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "g_dart_tune.goto_pos",
-                      "variable_address": 603980252,
-                      "variable_type": "I32",
-                      "variable_size": 4,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  },
-                  {
-                    "label": "move_rpm",
-                    "comment": "GOTO/往返限速 rpm，0=默认最大",
-                    "source_name": "g_dart_tune.move_rpm",
-                    "source_address": 603980256,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "g_dart_tune.move_rpm",
-                      "variable_address": 603980256,
-                      "variable_type": "Float",
-                      "variable_size": 4,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  },
-                  {
-                    "label": "jog_rpm",
-                    "comment": "点动转速 rpm，逻辑方向",
-                    "source_name": "g_dart_tune.jog_rpm",
-                    "source_address": 603980260,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "g_dart_tune.jog_rpm",
-                      "variable_address": 603980260,
-                      "variable_type": "Float",
-                      "variable_size": 4,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  },
-                  {
-                    "label": "jog_out_max",
-                    "comment": "点动电流限幅 raw，>0",
-                    "source_name": "g_dart_tune.jog_out_max",
-                    "source_address": 603980264,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "g_dart_tune.jog_out_max",
-                      "variable_address": 603980264,
-                      "variable_type": "Float",
-                      "variable_size": 4,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  },
-                  {
-                    "label": "jog_ms",
-                    "comment": "点动时长 ms，1~10000",
-                    "source_name": "g_dart_tune.jog_ms",
-                    "source_address": 603980268,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "g_dart_tune.jog_ms",
-                      "variable_address": 603980268,
-                      "variable_type": "U32",
-                      "variable_size": 4,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  },
-                  {
-                    "label": "pp_a",
-                    "comment": "往返端点 A count",
-                    "source_name": "g_dart_tune.pp_a",
-                    "source_address": 603980272,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "g_dart_tune.pp_a",
-                      "variable_address": 603980272,
-                      "variable_type": "I32",
-                      "variable_size": 4,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  },
-                  {
-                    "label": "pp_b",
-                    "comment": "往返端点 B count",
-                    "source_name": "g_dart_tune.pp_b",
-                    "source_address": 603980276,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "g_dart_tune.pp_b",
-                      "variable_address": 603980276,
-                      "variable_type": "I32",
-                      "variable_size": 4,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  },
-                  {
-                    "label": "pp_dwell_ms",
-                    "comment": "端点停留 ms",
-                    "source_name": "g_dart_tune.pp_dwell_ms",
-                    "source_address": 603980280,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "g_dart_tune.pp_dwell_ms",
-                      "variable_address": 603980280,
-                      "variable_type": "U32",
-                      "variable_size": 4,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  },
-                  {
-                    "label": "pp_count",
-                    "comment": "往返已到位单程数",
-                    "source_name": "g_dart_tune.pp_count",
-                    "source_address": 603980288,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "g_dart_tune.pp_count",
-                      "variable_address": 603980288,
-                      "variable_type": "U32",
-                      "variable_size": 4,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  },
-                  {
-                    "label": "enable",
-                    "comment": "写 0 退出接管",
-                    "source_name": "g_dart_tune.enable",
-                    "source_address": 603980236,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "g_dart_tune.enable",
-                      "variable_address": 603980236,
-                      "variable_type": "U8",
-                      "variable_size": 1,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "label": "04 变力 参数（写即生效，调好写回宏）",
+            "label": "05 变力 参数（写即生效，调好写回宏）",
             "comment": "",
             "source_name": "",
             "source_address": 0,
@@ -1581,22 +1879,6 @@
                       "variable_address": 604017900,
                       "variable_type": "I32",
                       "variable_size": 4,
-                      "enabled": true,
-                      "refresh_hz": 20
-                    },
-                    "children": []
-                  },
-                  {
-                    "label": "hold_relaxed",
-                    "comment": "1=到位已松开(输出0)",
-                    "source_name": "s_tension_axis.hold_relaxed",
-                    "source_address": 604017904,
-                    "expanded": true,
-                    "variable": {
-                      "variable_name": "s_tension_axis.hold_relaxed",
-                      "variable_address": 604017904,
-                      "variable_type": "U8",
-                      "variable_size": 1,
                       "enabled": true,
                       "refresh_hz": 20
                     },
