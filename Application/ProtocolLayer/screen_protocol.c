@@ -78,6 +78,7 @@ static uint8_t  s_msg_page;               /* 提示信息所在页 */
 static const char *s_msg;                 /* 待推送提示(GB2312) */
 static bool     s_save_wait;              /* 已转交保存，等结果 */
 static uint32_t s_save_seen;              /* 转交时的 done_cnt */
+static uint8_t  s_save_page;              /* 保存结果提示到的页面 */
 
 /* 提示信息(GB2312) */
 static const char s_msg_ok[]     = "\xD2\xD1\xD3\xA6\xD3\xC3";                 /* 已应用 */
@@ -288,8 +289,27 @@ static void Screen_Build_Sys(void)
 }
 
 /**
- * @brief  动作 11~14：把变力当前位置记为第 1~4 发基准(只改 RAM)
- * @note   单发流程空闲、变力已找零且静止才受理；存 Flash 另在 sys 页保存
+ * @brief  转交 Flash 保存，结果提示到 page
+ * @retval false 编译开关关闭
+ */
+static bool Screen_Request_Save(uint8_t page)
+{
+#if DART_PARAM_STORE_ENABLE
+    Dart_Param_Request_Save();
+    s_save_wait = true;
+    s_save_seen = g_dart_param.done_cnt;
+    s_save_page = page;
+    return true;
+#else
+    (void)page;
+    return false;
+#endif
+}
+
+/**
+ * @brief  动作 11~15：把变力当前位置记为第 1~4 发(15=四发)基准，并请求保存
+ * @note   单发流程空闲、变力已找零、电机在线且静止(或安全档失能)才受理。
+ *         保存只在安全档执行，非安全档时 RAM 已生效、保存回“需安全档”。
  */
 static void Screen_Handle_Teach(uint8_t shot_no)
 {
@@ -307,10 +327,11 @@ static void Screen_Handle_Teach(uint8_t shot_no)
     if (ok) {
         g_screen_stat.last_result = (uint8_t)SCREEN_RES_OK;
         g_screen_stat.apply_ok++;
-        Screen_Set_Msg((uint8_t)SCREEN_PAGE_SHOT, s_msg_ok);
+        Screen_Set_Msg((uint8_t)SCREEN_PAGE_SHOT, Screen_Request_Save((uint8_t)SCREEN_PAGE_SHOT) ?
+                       s_msg_saving : s_msg_ok);
         s_pending |= PUSH_SHOT;     /* 回读新的基准值 */
     } else {
-        /* 未找零、在运动或越软限位都回越界提示 */
+        /* 未找零、离线、在运动或越软限位都回越界提示 */
         g_screen_stat.last_result = (uint8_t)SCREEN_RES_RANGE;
         g_screen_stat.apply_reject++;
         Screen_Set_Msg((uint8_t)SCREEN_PAGE_SHOT, s_msg_range);
@@ -334,22 +355,23 @@ static void Screen_Handle_Action(const screen_frame_t *fr)
         Screen_Handle_Teach((uint8_t)(act - SCREEN_ACT_TEACH_BASE));
         return;
     }
+    if (act == SCREEN_ACT_TEACH_ALL) {
+        Screen_Handle_Teach(0U);
+        return;
+    }
     if (act != 1) {
         /* 去皮在 force 页，提示发到当前页 */
         g_screen_stat.last_result = (uint8_t)SCREEN_RES_UNSUPPORTED;
         Screen_Set_Msg(s_page, s_msg_unsup);
         return;
     }
-#if DART_PARAM_STORE_ENABLE
-    Dart_Param_Request_Save();
-    s_save_wait = true;
-    s_save_seen = g_dart_param.done_cnt;
-    g_screen_stat.last_result = (uint8_t)SCREEN_RES_OK;
-    Screen_Set_Msg((uint8_t)SCREEN_PAGE_SYS, s_msg_saving);
-#else
-    g_screen_stat.last_result = (uint8_t)SCREEN_RES_UNSUPPORTED;
-    Screen_Set_Msg((uint8_t)SCREEN_PAGE_SYS, s_msg_off);
-#endif
+    if (Screen_Request_Save((uint8_t)SCREEN_PAGE_SYS)) {
+        g_screen_stat.last_result = (uint8_t)SCREEN_RES_OK;
+        Screen_Set_Msg((uint8_t)SCREEN_PAGE_SYS, s_msg_saving);
+    } else {
+        g_screen_stat.last_result = (uint8_t)SCREEN_RES_UNSUPPORTED;
+        Screen_Set_Msg((uint8_t)SCREEN_PAGE_SYS, s_msg_off);
+    }
 }
 
 /**
@@ -361,7 +383,7 @@ static void Screen_Check_Save(void)
         return;
     }
     s_save_wait = false;
-    Screen_Set_Msg((uint8_t)SCREEN_PAGE_SYS, Screen_Save_Text(g_dart_param.last_result));
+    Screen_Set_Msg(s_save_page, Screen_Save_Text(g_dart_param.last_result));
     s_pending |= PUSH_STATUS;
 }
 
@@ -559,6 +581,7 @@ void Screen_Init(void)
     s_msg = NULL;
     s_save_wait = false;
     s_save_seen = 0U;
+    s_save_page = (uint8_t)SCREEN_PAGE_SYS;
     g_screen_stat.page = s_page;
 #endif
 }

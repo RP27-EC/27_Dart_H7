@@ -364,6 +364,7 @@ def pad_and_sign(pg, make_dummy, pad_obj=0, pad_sec='codesload'):
 # ============================================================================
 CMD_PAGE, CMD_HB, CMD_SHOT, CMD_MECH, CMD_FEED, CMD_FORCE, CMD_ACT = 0x01, 0x02, 0x10, 0x11, 0x12, 0x13, 0x20
 ACT_SAVE, ACT_TARE = 1, 2
+ACT_TEACH_ALL = 15          # 记变力当前位置为四发基准(主控 screen_protocol V1.2)
 
 
 def frame_const(cmd, payload):
@@ -683,8 +684,14 @@ def build_shot(tpl):
         '}'], vscope=1)
     pb.var(W('shot', 'va_ys'), vscope=1)
     pb.var(W('shot', 'va_ts'), vscope=1)
-    pb.button(L.B_READ, page_frame('shot') + ['t_msg.txt="已请求回读"'])
-    pb.button(L.B_APPLY, frame_vals(CMD_SHOT, shot_apply_order()) + ['t_msg.txt="已发送"'])
+    pb.button(W('shot', 'b_teach'), [
+        'if(va_cf.val==0)', '{', '  va_cf.val=1', '  t_msg.txt="再按确认"', '}else', '{',
+        '  va_cf.val=0'] + ['  ' + s for s in frame_const(CMD_ACT, [ACT_TEACH_ALL, 0, 0, 0])] + [
+        '  t_msg.txt="已发送记位"', '}'])
+    pb.var(W('shot', 'va_cf'))
+    pb.button(W('shot', 'b_read'), ['va_cf.val=0'] + page_frame('shot') + ['t_msg.txt="已请求回读"'])
+    pb.button(W('shot', 'b_apply'), ['va_cf.val=0'] + frame_vals(CMD_SHOT, shot_apply_order())
+              + ['t_msg.txt="已发送"'])
     return pb.build()
 
 

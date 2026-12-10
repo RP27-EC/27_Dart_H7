@@ -15,8 +15,9 @@
  *     (单发流程 AIM_TENSION 在 LOCK 之后)。
  *  4. 力环被外部接管(点动、保持、失能、找零、调参)时自动以 AXIS 原因退出。
  *  5. 每发释放时 Tension_Force_Freeze 冻结并写一条逐发力记录到日志。
- *  6. 记忆点(V1.x 2026-12-10)：Tension_Teach_Shot 把当前位置记成第 N 发
- *     基准(扣除整体偏置)，只改 RAM，存 Flash 走 dart_param 保存。
+ *  6. 记忆点(2026-12-10)：Tension_Teach_Shot 把当前位置记成第 N 发(0=四发
+ *     都记)基准(扣除整体偏置)，只改 RAM，存 Flash 走 dart_param 保存；
+ *     安全档失能时也可记(丝杆自锁)。
  *     Tension_Request_Preset 只按位置去预设点，不启动力闭环，供上电
  *     找零后自动预紧；记忆点只用编码器位置，与测力计无关。
  *     预设表被设置过(Flash 载入、屏写入或示教)Tension_Has_Preset 才为

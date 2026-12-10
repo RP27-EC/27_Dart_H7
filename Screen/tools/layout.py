@@ -189,11 +189,16 @@ PAGES['shot'] = dict(widgets=_shot + [
     # 顶栏右侧实测值(主控推送)
     wd('showxf', 'x_yr', (262, 8, 66, 20), font=3, pco='blue', vvs1=2, xcen=2),
     wd('shownum', 'n_tr', (372, 8, 100, 20), font=3, pco='blue', xcen=2),
-    wd('txt', 't_msg', (8, 232, 150, 30), font=0, pco='muted', txt='', maxl=24),
-    wd('btn', 'b_step', (162, 228, 96, 38), label=None, font=0, txt='步长 细'),
+    wd('txt', 't_msg', (6, 232, 120, 30), font=0, pco='muted', txt='', maxl=24),
+    # 记位：把变力当前位置记为四发基准并请求保存(二次确认)。NOTE: 本页控件已到
+    # PAGE_D 上限 42 个，不再加定时器；按读取/应用即取消待确认
+    wd('btn', 'b_teach', (128, 228, 70, 38), label='记位', sub='TEACH'),
+    wd('btn', 'b_step', (202, 228, 88, 38), label=None, font=0, txt='步长 细'),
     wd('var', 'va_ys', None, val=YAW_STEP_FINE),
     wd('var', 'va_ts', None, val=TEN_STEP_FINE),
-    B_READ, B_APPLY,
+    wd('var', 'va_cf', None, val=0),
+    wd('btn', 'b_read', (294, 228, 84, 38), label='读取', sub='READ'),
+    wd('btn', 'b_apply', (382, 228, 90, 38), label='应用', sub='APPLY', primary=True),
 ])
 
 # mech：上膛位置与速度、变力零位

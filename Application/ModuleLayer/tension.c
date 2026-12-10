@@ -20,6 +20,7 @@
 #include "tension.h"
 #include "loadcell.h"
 #include "tf_log.h"
+#include "dart_motor.h"
 #include <string.h>
 
 /* Private variables ---------------------------------------------------------*/
@@ -433,23 +434,30 @@ bool Tension_Request_Preset(uint8_t shot_no, uint32_t now)
 }
 
 /**
- * @brief  把当前位置记为第 shot_no 发基准(扣除整体偏置，只改 RAM)
- * @param  shot_no 发序 1~4
- * @retval false 发序非法、未找零、轴在运动/故障，或结果越软限位
- * @note   调用方须保证单发流程空闲；存 Flash 另走保存
+ * @brief  把当前位置记为基准(扣除整体偏置，只改 RAM)
+ * @param  shot_no 1~4 只记该发；0 四发都记为当前位置
+ * @retval false 发序非法、未找零、电机离线、轴在运动/故障，或越软限位
+ * @note   失能(安全档)也受理：丝杆自锁，编码器仍在线即位置可信。
+ *         调用方须保证单发流程空闲；存 Flash 另走保存
  */
 bool Tension_Teach_Shot(uint8_t shot_no)
 {
     int32_t pos[DART_SHOT_MAX];
     int32_t all_pos;
+    uint8_t i;
     const mech_axis_t *ax = &s_tension_axis;
 
-    if ((shot_no == 0U) || (shot_no > DART_SHOT_MAX) || !ax->zeroed ||
-        ((ax->status != MECH_AXIS_HOLD) && (ax->status != MECH_AXIS_ARRIVED))) {
+    if ((shot_no > DART_SHOT_MAX) || !ax->zeroed || !Dart_Motor_Is_Online(DART_MOTOR_TENSION) ||
+        ((ax->status != MECH_AXIS_HOLD) && (ax->status != MECH_AXIS_ARRIVED) &&
+         (ax->status != MECH_AXIS_DISABLED))) {
         return false;
     }
     Tension_Get_Shot_Table(pos, &all_pos);
-    pos[shot_no - 1U] = ax->pos - all_pos;
+    for (i = 0U; i < DART_SHOT_MAX; i++) {
+        if ((shot_no == 0U) || (shot_no == (uint8_t)(i + 1U))) {
+            pos[i] = ax->pos - all_pos;
+        }
+    }
     return Tension_Set_Shot_Table(pos, all_pos);
 }
 
