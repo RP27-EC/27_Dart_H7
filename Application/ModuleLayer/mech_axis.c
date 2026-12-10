@@ -3,7 +3,7 @@
  * @file    mech_axis.c
  * @author  RobotPilots 镖架电控
  * @brief   单电机位置轴实现
- * @version V0.3
+ * @version V0.5
  * @date    2026-12-10
  ******************************************************************************
  * @attention
@@ -248,7 +248,7 @@ static void Mech_Axis_Enter_Fault(mech_axis_t *axis, mech_axis_err_e err)
     axis->status = MECH_AXIS_FAULT;
     axis->err    = err;
     axis->target = axis->pos;
-    axis->speed_limit = axis->cfg->speed_max;
+    axis->speed_limit = axis->speed_max;
     Mech_Axis_Reset_Pid(axis);
     if (err == MECH_AXIS_ERR_OFFLINE) {
         axis->zeroed = false;
@@ -266,6 +266,7 @@ void Mech_Axis_Init(mech_axis_t *axis, const mech_axis_cfg_t *cfg)
     memset(axis, 0, sizeof(*axis));
     axis->cfg = cfg;
     axis->pos_pid.kp = cfg->pos_kp;
+    axis->speed_max = cfg->speed_max;
     axis->pos_pid.out_max = cfg->speed_max;
     axis->spd_pid.kp = cfg->spd_kp;
     axis->spd_pid.ki = cfg->spd_ki;
@@ -275,7 +276,7 @@ void Mech_Axis_Init(mech_axis_t *axis, const mech_axis_cfg_t *cfg)
     axis->zero_pid.ki = cfg->zero_spd_ki;
     axis->zero_pid.integral_max = cfg->zero_spd_imax;
     axis->zero_pid.out_max = cfg->zero_out_max;
-    axis->speed_limit = cfg->speed_max;
+    axis->speed_limit = axis->speed_max;
     axis->home_pos = cfg->home_pos;
     axis->pos_min = cfg->pos_min;
     axis->pos_max = cfg->pos_max;
@@ -331,7 +332,7 @@ void Mech_Axis_Step(mech_axis_t *axis, uint32_t now)
                 Mech_Axis_Reset_Pid(axis);
                 axis->status = MECH_AXIS_HOLD;
                 if (cfg->home_after_zero) {
-                    (void)Mech_Axis_Request_Move(axis, axis->home_pos, cfg->speed_max, now);
+                    (void)Mech_Axis_Request_Move(axis, axis->home_pos, axis->speed_max, now);
                 }
             } else if (Dart_Time_Elapsed(now, axis->phase_tick, cfg->zero_timeout_ms)) {
                 Mech_Axis_Enter_Fault(axis, MECH_AXIS_ERR_ZERO_TIMEOUT);
@@ -416,7 +417,7 @@ void Mech_Axis_Enable(mech_axis_t *axis)
         return;
     }
     axis->target = axis->pos;
-    axis->speed_limit = axis->cfg->speed_max;
+    axis->speed_limit = axis->speed_max;
     Mech_Axis_Reset_Pid(axis);
     axis->status = MECH_AXIS_HOLD;
 }
@@ -466,8 +467,6 @@ bool Mech_Axis_Request_Zero(mech_axis_t *axis, uint32_t now)
  */
 bool Mech_Axis_Request_Move(mech_axis_t *axis, int32_t target, float speed_limit, uint32_t now)
 {
-    const mech_axis_cfg_t *cfg = axis->cfg;
-
     if (!axis->zeroed ||
         (axis->status == MECH_AXIS_DISABLED) ||
         (axis->status == MECH_AXIS_FAULT) ||
@@ -481,8 +480,8 @@ bool Mech_Axis_Request_Move(mech_axis_t *axis, int32_t target, float speed_limit
         return true;
     }
     axis->target = target;
-    axis->speed_limit = ((speed_limit > 0.0f) && (speed_limit < cfg->speed_max)) ?
-                        speed_limit : cfg->speed_max;
+    axis->speed_limit = ((speed_limit > 0.0f) && (speed_limit < axis->speed_max)) ?
+                        speed_limit : axis->speed_max;
     axis->move_timeout = Mech_Axis_Move_Timeout(axis, target - axis->pos, axis->speed_limit);
     axis->phase_tick = now;
     axis->settle_active = false;
@@ -511,7 +510,7 @@ void Mech_Axis_Hold(mech_axis_t *axis)
         return;
     }
     axis->target = axis->pos;
-    axis->speed_limit = axis->cfg->speed_max;
+    axis->speed_limit = axis->speed_max;
     axis->mv_on = false;
     axis->status = MECH_AXIS_HOLD;
 }
@@ -593,7 +592,7 @@ void Mech_Axis_Jog(mech_axis_t *axis, int32_t delta)
         }
     }
     axis->target = target;
-    axis->speed_limit = cfg->speed_max;
+    axis->speed_limit = axis->speed_max;
     axis->mv_on = false;
     axis->status = MECH_AXIS_HOLD;
 }

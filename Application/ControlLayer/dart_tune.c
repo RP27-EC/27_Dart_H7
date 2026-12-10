@@ -3,7 +3,7 @@
  * @file    dart_tune.c
  * @author  RobotPilots 镖架电控
  * @brief   调参接口实现：命令字、点动/往返任务、在线参数截断下发
- * @version V0.3
+ * @version V0.4
  * @date    2026-12-10
  ******************************************************************************
  * @attention
@@ -23,7 +23,7 @@
 #include "yaw.h"
 
 /* Private macro -------------------------------------------------------------*/
-#define TUNE_PAR_DEFAULT(PFX) {                         \
+#define TUNE_PAR_DEFAULT(PFX, SPMAX) {                  \
     .pos_kp          = PFX##_POS_KP,                    \
     .spd_kp          = PFX##_SPD_KP,                    \
     .spd_ki          = PFX##_SPD_KI,                    \
@@ -38,6 +38,7 @@
     .zero_imax       = PFX##_ZERO_SPD_IMAX,             \
     .stall_out_min   = PFX##_STALL_OUT_MIN,             \
     .stall_speed_max = PFX##_STALL_SPEED_MAX,           \
+    .speed_max       = SPMAX,                           \
 }
 
 /* Exported variables --------------------------------------------------------*/
@@ -55,9 +56,9 @@ volatile dart_tune_t g_dart_tune = {
     .pp_b = 0,
     .pp_dwell_ms = 500U,
     .par = {
-        TUNE_PAR_DEFAULT(LOADER),
-        TUNE_PAR_DEFAULT(TENSION),
-        TUNE_PAR_DEFAULT(YAW),
+        TUNE_PAR_DEFAULT(LOADER, LOADER_SPEED_FAST),
+        TUNE_PAR_DEFAULT(TENSION, TENSION_SPEED_MAX),
+        TUNE_PAR_DEFAULT(YAW, YAW_SPEED_MAX),
     },
 };
 
@@ -68,9 +69,14 @@ static bool     s_pp_arrived;    /* 往返：已记录本端到位 */
 
 /* 宏默认值，用于统计未写回的字段 */
 static const tune_axis_par_t s_par_default[TUNE_AXIS_NUM] = {
-    TUNE_PAR_DEFAULT(LOADER),
-    TUNE_PAR_DEFAULT(TENSION),
-    TUNE_PAR_DEFAULT(YAW),
+    TUNE_PAR_DEFAULT(LOADER, LOADER_SPEED_FAST),
+    TUNE_PAR_DEFAULT(TENSION, TENSION_SPEED_MAX),
+    TUNE_PAR_DEFAULT(YAW, YAW_SPEED_MAX),
+};
+
+/* 各轴最高转速可调上限 rpm，只开放变力提速 */
+static const float s_speed_hard_max[TUNE_AXIS_NUM] = {
+    LOADER_SPEED_HARD_MAX, TENSION_SPEED_HARD_MAX, YAW_SPEED_HARD_MAX,
 };
 
 /* Private functions ---------------------------------------------------------*/
@@ -108,7 +114,7 @@ static float Tune_Clamp(float v, float lo, float hi)
  * @brief  截断一轴参数并写回 g_dart_tune，再写入轴对象
  * @note   找零转速只能改大小，方向固定为配置方向，防止反向找零
  */
-static void Tune_Apply_Par(volatile tune_axis_par_t *p, mech_axis_t *axis)
+static void Tune_Apply_Par(volatile tune_axis_par_t *p, mech_axis_t *axis, float speed_hard)
 {
     const mech_axis_cfg_t *cfg = axis->cfg;
     float sign = (cfg->zero_speed >= 0.0f) ? 1.0f : -1.0f;
@@ -137,6 +143,7 @@ static void Tune_Apply_Par(volatile tune_axis_par_t *p, mech_axis_t *axis)
     p->zero_imax = Tune_Clamp(p->zero_imax, 0.0f, 100000.0f);
     p->stall_out_min = Tune_Clamp(p->stall_out_min, 0.0f, cfg->out_max);
     p->stall_speed_max = Tune_Clamp(p->stall_speed_max, 0.0f, 500.0f);
+    p->speed_max = Tune_Clamp(p->speed_max, 100.0f, speed_hard);
 
     axis->pos_pid.kp = p->pos_kp;
     axis->spd_pid.kp = p->spd_kp;
@@ -152,6 +159,7 @@ static void Tune_Apply_Par(volatile tune_axis_par_t *p, mech_axis_t *axis)
     axis->zero_pid.integral_max = p->zero_imax;
     axis->stall_out_min = p->stall_out_min;
     axis->stall_speed_max = p->stall_speed_max;
+    axis->speed_max = p->speed_max;
 }
 
 /**
@@ -176,6 +184,7 @@ static uint8_t Tune_Par_Dirty(const volatile tune_axis_par_t *p, const tune_axis
     n += (p->zero_imax != d->zero_imax) ? 1U : 0U;
     n += (p->stall_out_min != d->stall_out_min) ? 1U : 0U;
     n += (p->stall_speed_max != d->stall_speed_max) ? 1U : 0U;
+    n += (p->speed_max != d->speed_max) ? 1U : 0U;
     return n;
 }
 
@@ -401,7 +410,7 @@ bool Dart_Tune_Run(bool manual_mode, bool loader_safe, uint32_t now)
     bool is_loader = (g_dart_tune.axis == TUNE_AXIS_LOADER);
 
     for (i = 0U; i < (uint8_t)TUNE_AXIS_NUM; i++) {
-        Tune_Apply_Par(&g_dart_tune.par[i], Tune_Axis(i));
+        Tune_Apply_Par(&g_dart_tune.par[i], Tune_Axis(i), s_speed_hard_max[i]);
         g_dart_tune.par_dirty[i] = Tune_Par_Dirty(&g_dart_tune.par[i], &s_par_default[i]);
     }
 

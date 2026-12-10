@@ -3,7 +3,7 @@
  * @file    dart_tune.h
  * @author  RobotPilots 镖架电控
  * @brief   调参接口：调试器写 g_dart_tune 下命令、改参数，读各轴 stat 判读
- * @version V0.3
+ * @version V0.4
  * @date    2026-12-10
  ******************************************************************************
  * @attention
@@ -26,6 +26,8 @@
  *     宏值不同的字段数，切比赛配置(调参接口被编译掉)前必须全为 0，
  *     否则调好的参数没写回宏，比赛固件会悄悄用回旧值。
  *  7. 观测量在各轴对象 s_loader_axis/s_tension_axis/s_yaw_axis 的 stat 中。
+ *  8. par[].speed_max 为该轴运行最高转速(V0.4)，截断到 [100, *_SPEED_HARD_MAX]；
+ *     目前只有变力上限高于默认值，上膛和 Yaw 只能调低。只影响之后受理的运动。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -98,6 +100,7 @@ typedef struct {
     float    zero_imax;       /* 找零积分限幅，0~100000 */
     float    stall_out_min;   /* 堵转电流门限 raw */
     float    stall_speed_max; /* 堵转转速门限 rpm，0~500 */
+    float    speed_max;       /* 最高转速 rpm，100~硬上限 */
 } tune_axis_par_t;
 
 /**

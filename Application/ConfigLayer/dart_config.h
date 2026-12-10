@@ -245,6 +245,7 @@
 #define LOADER_POS_MIN               (0)       /* 软限位下限 */
 #define LOADER_POS_MAX               (1244000) /* 实测：手推到底处 */
 #define LOADER_SPEED_FAST            (7500.0f) /* 空程转速 rpm */
+#define LOADER_SPEED_HARD_MAX        (LOADER_SPEED_FAST) /* 调参最高速上限 rpm */
 #define LOADER_SPEED_SLOW            (1200.0f) /* 接住/勾镖慢速 rpm */
 /* NOTE: 下拉只用于 MID->DOWN；接住锁止滑台、勾镖仍用 SLOW，避免撞击 */
 #define LOADER_SPEED_PULL            (4000.0f) /* 实调：带载1.69s，不冲过 */
@@ -276,6 +277,8 @@
 #define TENSION_POS_MIN              (0)       /* 软限位下限 */
 #define TENSION_POS_MAX              (18323680)/* 实调，零点下 16.6 cm */
 #define TENSION_SPEED_MAX            (6000.0f) /* 最大转速 rpm */
+/* NOTE: 机械确认丝杆可提速；3508 24V 空载转子约 9000 rpm */
+#define TENSION_SPEED_HARD_MAX       (9000.0f) /* 调参最高速上限 rpm */
 #define TENSION_ARRIVE_ERR           (3000.0f) /* 到位误差 count */
 #define TENSION_ARRIVE_SPEED         (100.0f)  /* 到位转速 rpm */
 #define TENSION_ARRIVE_HOLD_MS       (50U)     /* 到位持续 */
@@ -301,6 +304,7 @@
 #define YAW_DEG_MAX                  (17.5f)   /* 软限位 deg */
 #define YAW_DEG_CENTER               (9.0f)    /* 找零后中位 deg，待确认 */
 #define YAW_SPEED_MAX                (8000.0f) /* 最大转速 rpm */
+#define YAW_SPEED_HARD_MAX           (YAW_SPEED_MAX) /* 调参最高速上限 rpm */
 #define YAW_ARRIVE_ERR               (41.0f)   /* ≈0.05deg count */
 #define YAW_ARRIVE_SPEED             (50.0f)   /* 到位转速 rpm */
 #define YAW_ARRIVE_HOLD_MS           (100U)    /* 到位持续 */

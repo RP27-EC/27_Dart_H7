@@ -3,7 +3,7 @@
  * @file    mech_axis.h
  * @author  RobotPilots 镖架电控
  * @brief   单电机位置轴：堵转找零、串级位置控制、到位/超时/堵转判定
- * @version V0.4
+ * @version V0.5
  * @date    2026-12-10
  ******************************************************************************
  * @attention
@@ -38,6 +38,9 @@
  * 15. 故障转保持(V0.4)：Mech_Axis_Recover_Hold 把堵转/超时故障清掉并转
  *     HOLD，目标仍是故障位置、PID 不复位，输出连续；离线故障不可恢复。
  *     供上膛带载中途故障后受控回退，避免 Clear_Fault 失能导致回弹。
+ * 16. 运行最高转速(V0.5)：speed_max 初始化为 cfg->speed_max，之后所有
+ *     默认限速和 Request_Move 截断都用它；调参可在线改(上限由调用方
+ *     截断)，只影响此后受理的运动，进行中的运动保持原限速。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -165,6 +168,7 @@ typedef struct {
     uint32_t move_timeout;        /* 本次运动超时 ms(按距离算) */
     float    tune_speed;          /* 调试速度模式目标 rpm */
     float    speed_limit;         /* 本次转速上限 rpm */
+    float    speed_max;           /* 运行最高转速 rpm，可在线改 */
     float    output;              /* 逻辑输出 raw */
     uint32_t phase_tick;          /* 找零/运动起始 ms */
     uint32_t settle_tick;         /* 到位条件起始 ms */

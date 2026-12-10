@@ -221,6 +221,28 @@ int main(void)
     g_dart_tune.par[TUNE_AXIS_YAW].zero_speed = YAW_ZERO_SPEED;
     Run(1U);
     CHECK(g_dart_tune.par_dirty[TUNE_AXIS_YAW] == 0U, "改回宏值后未写回计数归 0");
+    g_dart_tune.par[TUNE_AXIS_TENSION].speed_max = 8000.0f;
+    Run(1U);
+    CHECK((s_ax_t.speed_max == 8000.0f) && (g_dart_tune.par_dirty[TUNE_AXIS_TENSION] == 1U),
+          "变力最高转速可在线提到硬上限内");
+    g_dart_tune.par[TUNE_AXIS_TENSION].speed_max = TENSION_SPEED_HARD_MAX + 5000.0f;
+    g_dart_tune.par[TUNE_AXIS_LOADER].speed_max = LOADER_SPEED_FAST + 1000.0f;
+    Run(1U);
+    CHECK((s_ax_t.speed_max == TENSION_SPEED_HARD_MAX) && (s_ax_l.speed_max == LOADER_SPEED_HARD_MAX),
+          "最高转速超硬上限截断，上膛不能调高");
+    g_dart_tune.par[TUNE_AXIS_YAW].speed_max = 3000.0f;
+    Run(1U);
+    g_dart_tune.goto_pos = y->pos + 2000;
+    g_dart_tune.move_rpm = 0.0f;
+    Cmd(TUNE_AXIS_YAW, TUNE_CMD_GOTO);
+    CHECK((y->status == MECH_AXIS_MOVING) && (y->speed_limit == 3000.0f), "默认限速跟随在线最高转速");
+    Cmd(TUNE_AXIS_YAW, TUNE_CMD_STOP);
+    g_dart_tune.par[TUNE_AXIS_TENSION].speed_max = TENSION_SPEED_MAX;
+    g_dart_tune.par[TUNE_AXIS_LOADER].speed_max = LOADER_SPEED_FAST;
+    g_dart_tune.par[TUNE_AXIS_YAW].speed_max = YAW_SPEED_MAX;
+    Run(1U);
+    CHECK((g_dart_tune.par_dirty[TUNE_AXIS_TENSION] == 0U) && (y->speed_max == YAW_SPEED_MAX),
+          "最高转速改回宏值");
 
     printf("5. 卸力与退出\n");
     Cmd(TUNE_AXIS_YAW, TUNE_CMD_RELEASE);
