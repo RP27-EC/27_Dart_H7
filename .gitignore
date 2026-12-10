@@ -39,3 +39,11 @@ Release/
 # ±à¼­Æ÷/IDE ÁÙÊ±ÎÄ¼þ
 *.swp
 *~
+
+# Keil per-user layout (new suffix uvguix)
+*.uvguix.*
+
+# SolidWorks sources (large binaries, keep exported PNG only)
+*.SLDASM
+*.SLDPRT
+*.SLDDRW
