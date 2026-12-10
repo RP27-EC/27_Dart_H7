@@ -234,8 +234,8 @@
 #define LOADER_STALL_OUT_MIN         (1000.0f) /* 26：|指令|≥1000 */
 #define LOADER_STALL_SPEED_MAX       (10.0f)   /* 26：转速≤10 rpm */
 #define LOADER_POS_UP                (20000)   /* 回升位=找零后回转量 count，待确认 */
-#define LOADER_POS_MID               (1150000) /* 临时，须<底，待带载标定 */
-#define LOADER_POS_DOWN              (1240000) /* 临时，须<底，待带载标定 */
+#define LOADER_POS_MID               (430000)  /* 实测接触点约45.5万，留余量 */
+#define LOADER_POS_DOWN              (1240000) /* 实测：带载111N，扣位对齐 */
 #define LOADER_POS_CATCH             (LOADER_POS_DOWN) /* 卸力接住位 count，待实测 */
 /* 勾镖：越过剪叉送下的镖再回勾；占位=UP(不动)，实测后填写 */
 #define LOADER_POS_HOOK_PASS         (LOADER_POS_UP)   /* 越过镖位 count，待实测 */
@@ -310,7 +310,7 @@
 #define LOADER_POS_KP                (0.2f)    /* 实调，0.3 起冲过，0.4 冲 6000 */
 #define LOADER_SPD_KP                (12.0f)   /* 实调，26 值 18 停住抖 */
 #define LOADER_SPD_KI                (0.1f)    /* 实调，0.45 超调 45% */
-#define LOADER_SPD_IMAX              (20000.0f)/* 积分限幅 */
+#define LOADER_SPD_IMAX              (100000.0f)/* 实调，积分顶1万≥带载1.3倍 */
 #define TENSION_POS_KP               (0.3f)
 #define TENSION_SPD_KP               (10.0f)
 #define TENSION_SPD_KI               (0.1f)
