@@ -35,6 +35,7 @@
 #define SCREEN_FRAME_MAX         (SCREEN_HEAD_LEN + SCREEN_PAYLOAD_MAX + 2U)
 #define SCREEN_SHOT_NUM          (4U)     /* 每局发数 */
 #define SCREEN_SHOT_PAYLOAD_LEN  (40U)    /* 0x10 载荷：10 个 int32 */
+#define SCREEN_ACT_TEACH_BASE    (10)     /* 0x20 动作 11~14=记第1~4发位置 */
 
 /* Exported types ------------------------------------------------------------*/
 /**
@@ -47,7 +48,7 @@ typedef enum {
     SCREEN_CMD_MECH   = 0x11,   /* 上膛参数(主控暂未接) */
     SCREEN_CMD_FEED   = 0x12,   /* 舵机脉宽(主控暂未接) */
     SCREEN_CMD_FORCE  = 0x13,   /* 力控设置(主控暂未接) */
-    SCREEN_CMD_ACTION = 0x20,   /* 动作：1 保存 2 去皮(未接) */
+    SCREEN_CMD_ACTION = 0x20,   /* 动作：1保存 2去皮(未接) 11~14记位 */
 } screen_cmd_e;
 
 /**

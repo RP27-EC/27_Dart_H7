@@ -288,7 +288,37 @@ static void Screen_Build_Sys(void)
 }
 
 /**
- * @brief  处理 0x20 动作：1 保存 Flash；2 去皮暂未接
+ * @brief  动作 11~14：把变力当前位置记为第 1~4 发基准(只改 RAM)
+ * @note   单发流程空闲、变力已找零且静止才受理；存 Flash 另在 sys 页保存
+ */
+static void Screen_Handle_Teach(uint8_t shot_no)
+{
+    bool ok;
+
+    if (Dart_Fsm_Get()->step != SHOT_IDLE) {
+        g_screen_stat.last_result = (uint8_t)SCREEN_RES_BUSY;
+        g_screen_stat.apply_reject++;
+        Screen_Set_Msg((uint8_t)SCREEN_PAGE_SHOT, s_msg_busy);
+        return;
+    }
+    taskENTER_CRITICAL();
+    ok = Tension_Teach_Shot(shot_no);
+    taskEXIT_CRITICAL();
+    if (ok) {
+        g_screen_stat.last_result = (uint8_t)SCREEN_RES_OK;
+        g_screen_stat.apply_ok++;
+        Screen_Set_Msg((uint8_t)SCREEN_PAGE_SHOT, s_msg_ok);
+        s_pending |= PUSH_SHOT;     /* 回读新的基准值 */
+    } else {
+        /* 未找零、在运动或越软限位都回越界提示 */
+        g_screen_stat.last_result = (uint8_t)SCREEN_RES_RANGE;
+        g_screen_stat.apply_reject++;
+        Screen_Set_Msg((uint8_t)SCREEN_PAGE_SHOT, s_msg_range);
+    }
+}
+
+/**
+ * @brief  处理 0x20 动作：1 保存 Flash；2 去皮暂未接；11~14 记变力当前位置
  */
 static void Screen_Handle_Action(const screen_frame_t *fr)
 {
@@ -300,6 +330,10 @@ static void Screen_Handle_Action(const screen_frame_t *fr)
         return;
     }
     act = Screen_Get_I32(fr->payload);
+    if ((act >= SCREEN_ACT_TEACH_BASE + 1) && (act <= SCREEN_ACT_TEACH_BASE + (int32_t)DART_SHOT_MAX)) {
+        Screen_Handle_Teach((uint8_t)(act - SCREEN_ACT_TEACH_BASE));
+        return;
+    }
     if (act != 1) {
         /* 去皮在 force 页，提示发到当前页 */
         g_screen_stat.last_result = (uint8_t)SCREEN_RES_UNSUPPORTED;

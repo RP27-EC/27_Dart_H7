@@ -593,6 +593,64 @@ static void Check_Park(void)
     CHECK((Tension_Axis()->target == 1234567) && (g_park_last == 0), "变力未找零时收机应拒绝");
 }
 
+static void Check_Auto_Preset(void)
+{
+    printf("14. 开控找零后变力自动去记忆点(下一发预设)\n");
+    Boot();
+    g_preset_valid = true;
+    Tension_Axis()->zeroed = false;
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    CHECK(g_zero_req_cnt[1] == 1, "前提：首次离开安全位变力找零");
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    CHECK(g_preset_req_n == 0, "找零未完成不应去记忆点");
+    Tension_Axis()->zeroed = true;
+    Tension_Axis()->status = MECH_AXIS_MOVING;          /* 找零后回 home 途中 */
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    CHECK(g_preset_req_n == 0, "回 home 途中不应去记忆点");
+    Tension_Axis()->status = MECH_AXIS_ARRIVED;
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    CHECK((g_preset_req_n == 1) && (g_preset_last_shot == 1U), "找零到位后应去第 1 发记忆点");
+    CHECK((g_preset_log_n == 1) && (g_preset_log_last == 1), "去记忆点应记日志 arg=1");
+    Tension_Axis()->status = MECH_AXIS_ARRIVED;
+    Tick(RC_LEVER_DOWN, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    CHECK(g_preset_req_n == 1, "每次上电只自动去一次");
+
+    /* 预设表从未设置(无 Flash 记录、屏未写)：不动，记日志 arg=0 */
+    Boot();
+    Tension_Axis()->zeroed = false;
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    Tension_Axis()->zeroed = true;
+    Tension_Axis()->status = MECH_AXIS_ARRIVED;
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    CHECK((g_preset_req_n == 0) && (g_preset_log_n == 1) && (g_preset_log_last == 0),
+          "无预设表时不去记忆点并记日志 arg=0");
+
+    /* 变力本来就已找零(未重新找零)：不自动去 */
+    Boot();
+    g_preset_valid = true;
+    Tension_Axis()->status = MECH_AXIS_ARRIVED;
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    CHECK(g_preset_req_n == 0, "未经本次找零不自动去记忆点");
+
+    /* 调参接管期间等待，退出后再去 */
+    Boot();
+    g_preset_valid = true;
+    Tension_Axis()->zeroed = false;
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    Tension_Axis()->zeroed = true;
+    Tension_Axis()->status = MECH_AXIS_ARRIVED;
+    g_dart_tune.enable = 1U;
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    CHECK(g_preset_req_n == 0, "调参接管期间不自动去记忆点");
+    g_dart_tune.enable = 0U;
+    Tension_Axis()->status = MECH_AXIS_ARRIVED;
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    CHECK(g_preset_req_n == 1, "退出调参后应去记忆点");
+}
+
 int main(void)
 {
     Check_Mode_Mapping();
@@ -607,6 +665,7 @@ int main(void)
     Check_Feed_Abort();
     Check_Vision_Aim();
     Check_Park();
+    Check_Auto_Preset();
 #if DART_DEGRADE_ENABLE
     Check_Force_Degrade();
 #endif

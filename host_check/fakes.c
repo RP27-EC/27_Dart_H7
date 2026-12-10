@@ -42,6 +42,11 @@ shot_step_e    g_step_log[STEP_LOG_MAX];        /* 步骤切换序列 */
 int            g_step_log_n = 0;                /* 序列长度 */
 int            g_park_log_n = 0;                /* 收机日志条数 */
 int32_t        g_park_last = -1;                /* 最近收机日志 arg */
+bool           g_preset_valid = false;          /* 变力预设表已设置 */
+int            g_preset_req_n = 0;              /* 去记忆点请求次数 */
+uint8_t        g_preset_last_shot = 0U;         /* 最近请求的发序 */
+int            g_preset_log_n = 0;              /* 去记忆点日志条数 */
+int32_t        g_preset_log_last = -1;          /* 最近日志 arg */
 
 /* 调参接口截断参数时要读配置限幅与找零方向 */
 static const mech_axis_cfg_t s_fake_loader_cfg = { .out_max = 16000.0f, .speed_max = 7500.0f, .zero_speed = -1000.0f };
@@ -93,6 +98,11 @@ void Fakes_Reset(void)
     g_step_log_n = 0;
     g_park_log_n = 0;
     g_park_last = -1;
+    g_preset_valid = false;
+    g_preset_req_n = 0;
+    g_preset_last_shot = 0U;
+    g_preset_log_n = 0;
+    g_preset_log_last = -1;
 }
 
 /* ---------- 遥控 ---------- */
@@ -191,6 +201,16 @@ bool Loader_Is_Ready_At(loader_pos_e pos)
 /* ---------- 变力 / Yaw ---------- */
 mech_axis_t *Tension_Axis(void) { return &g_tension_axis; }
 bool Tension_Request_Shot(uint8_t shot_no, uint32_t now) { (void)shot_no; (void)now; return g_tension_axis.zeroed; }
+bool Tension_Has_Preset(void) { return g_preset_valid; }
+bool Tension_Request_Preset(uint8_t shot_no, uint32_t now)
+{
+    (void)now;
+    if (!g_tension_axis.zeroed || !g_preset_valid) return false;
+    g_preset_req_n++;
+    g_preset_last_shot = shot_no;
+    g_tension_axis.status = MECH_AXIS_MOVING;
+    return true;
+}
 bool Tension_Is_Ready(void) { return g_auto_arrive && !g_force_failed; }
 bool Tension_Force_Failed(void) { return g_force_failed; }
 void Tension_Force_Cancel(void) { g_force_cancel_cnt++; }
@@ -265,6 +285,10 @@ bool Log_Event(log_event_e code, int32_t arg)
     if (code == LOG_EVT_PARK) {
         g_park_log_n++;
         g_park_last = arg;
+    }
+    if (code == LOG_EVT_PRESET) {
+        g_preset_log_n++;
+        g_preset_log_last = arg;
     }
     /* 记录步骤切换序列，供流程顺序检查 */
     if ((code == LOG_EVT_SHOT_STEP) && (g_step_log_n < STEP_LOG_MAX)) {

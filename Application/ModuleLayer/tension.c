@@ -60,6 +60,7 @@ static const mech_axis_cfg_t s_tension_cfg = {
 /* 每发基准位置 count，下标 0~3 对应第 1~4 发；上电取配置表或 Flash，屏可改 */
 static int32_t s_tension_shot_pos[DART_SHOT_MAX] = TENSION_SHOT_POS_TABLE;
 static int32_t s_tension_all_pos;   /* 四发整体偏置 count */
+static bool    s_preset_set;        /* 预设表被设置过(非占位值) */
 
 static mech_axis_t s_tension_axis;
 
@@ -401,7 +402,55 @@ bool Tension_Set_Shot_Table(const int32_t pos[DART_SHOT_MAX], int32_t all_pos)
         s_tension_shot_pos[i] = pos[i];
     }
     s_tension_all_pos = all_pos;
+    s_preset_set = true;
     return true;
+}
+
+/**
+ * @brief  预设表是否被设置过(Flash 载入、串口屏写入或示教)
+ * @retval false 仍是配置表占位值
+ */
+bool Tension_Has_Preset(void)
+{
+    return s_preset_set;
+}
+
+/**
+ * @brief  只按位置去第 shot_no 发的基准位(不启动力闭环)
+ * @param  shot_no 发序 1~4
+ * @retval false 发序非法、预设未设置或轴不接受
+ * @note   用于上电找零后自动预紧；单发流程仍走 Tension_Request_Shot
+ */
+bool Tension_Request_Preset(uint8_t shot_no, uint32_t now)
+{
+    if ((shot_no == 0U) || (shot_no > DART_SHOT_MAX) || !s_preset_set) {
+        return false;
+    }
+    Force_Ctrl_Cancel(&g_force_ctrl);
+    s_force_used = false;
+    return Mech_Axis_Request_Move(&s_tension_axis,
+                                  s_tension_shot_pos[shot_no - 1U] + s_tension_all_pos, 0.0f, now);
+}
+
+/**
+ * @brief  把当前位置记为第 shot_no 发基准(扣除整体偏置，只改 RAM)
+ * @param  shot_no 发序 1~4
+ * @retval false 发序非法、未找零、轴在运动/故障，或结果越软限位
+ * @note   调用方须保证单发流程空闲；存 Flash 另走保存
+ */
+bool Tension_Teach_Shot(uint8_t shot_no)
+{
+    int32_t pos[DART_SHOT_MAX];
+    int32_t all_pos;
+    const mech_axis_t *ax = &s_tension_axis;
+
+    if ((shot_no == 0U) || (shot_no > DART_SHOT_MAX) || !ax->zeroed ||
+        ((ax->status != MECH_AXIS_HOLD) && (ax->status != MECH_AXIS_ARRIVED))) {
+        return false;
+    }
+    Tension_Get_Shot_Table(pos, &all_pos);
+    pos[shot_no - 1U] = ax->pos - all_pos;
+    return Tension_Set_Shot_Table(pos, all_pos);
 }
 
 /**

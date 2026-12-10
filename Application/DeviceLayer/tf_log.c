@@ -35,7 +35,7 @@ volatile log_stat_t g_log_stat;      /* 日志统计 */
 static const char *const s_evt_name[LOG_EVT_NUM] = {
     "BOOT", "MODE", "STEP", "RELEASED", "MANUAL_RELEASE", "UNLOAD_DONE",
     "SAFE_RETREAT", "FIRE_DENIED", "ABORTED", "FAULT_SET", "FAULT_CLEAR",
-    "DEGRADE", "PARK",
+    "DEGRADE", "PARK", "PRESET",
 };
 
 /* Private functions ---------------------------------------------------------*/

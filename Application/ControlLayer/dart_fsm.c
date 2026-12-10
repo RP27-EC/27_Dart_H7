@@ -1041,11 +1041,38 @@ static void Fsm_Auto_Zero(uint32_t now)
         (void)Mech_Axis_Request_Zero(Loader_Axis(), now);
     }
     if (!Tension_Axis()->zeroed) {
-        (void)Mech_Axis_Request_Zero(Tension_Axis(), now);
+        s_fsm.preset_pending = Mech_Axis_Request_Zero(Tension_Axis(), now);
     }
     if (!Yaw_Axis()->zeroed) {
         (void)Mech_Axis_Request_Zero(Yaw_Axis(), now);
     }
+#else
+    (void)now;
+#endif
+}
+
+/**
+ * @brief  变力本次上电找零完成并回到 home 后，自动去下一发记忆点
+ * @note   只按位置走、不启动力闭环；调参接管、单发/卸力进行中等待；
+ *         只尝试一次，预设表未设置过(占位值)则不动并记日志 arg=0。
+ *         储能状态不作条件：去预设点与单发流程调预紧相同，不会释放。
+ */
+static void Fsm_Auto_Preset(uint32_t now)
+{
+#if DART_AUTO_PRESET_ENABLE
+    const mech_axis_t *ten = Tension_Axis();
+    bool ok;
+
+    if (!s_fsm.preset_pending || (g_dart_tune.enable != 0U) ||
+        (s_fsm.step != SHOT_IDLE) || (s_fsm.unload_step != UNLOAD_IDLE) ||
+        !ten->zeroed ||
+        ((ten->status != MECH_AXIS_ARRIVED) && (ten->status != MECH_AXIS_HOLD))) {
+        return;
+    }
+    s_fsm.preset_pending = false;
+    ok = (s_fsm.shot_no >= 1U) && (s_fsm.shot_no <= DART_SHOT_MAX) &&
+         Tension_Request_Preset(s_fsm.shot_no, now);
+    (void)Log_Event(LOG_EVT_PRESET, ok ? 1 : 0);
 #else
     (void)now;
 #endif
@@ -1131,6 +1158,7 @@ void Dart_Fsm_Init(void)
     s_fsm.unload_tick = 0U;
     s_fsm.last_unload_deny = 0U;
     s_fsm.auto_zero_done = false;
+    s_fsm.preset_pending = false;
     s_fsm.drop_shot = 0U;
     s_fsm.manual_feed_act = (uint8_t)FEEDER_ACT_LOWER;
     s_fsm.degrade_mask = 0U;
@@ -1157,6 +1185,10 @@ void Dart_Fsm_Step(uint32_t now)
         Dart_Tune_Stop();
         Fsm_Safe_Retreat_Run(now);
         return;
+    }
+
+    if ((s_fsm.mode == DART_MODE_MANUAL) || (s_fsm.mode == DART_MODE_SEMI_AUTO)) {
+        Fsm_Auto_Preset(now);
     }
 
     switch (s_fsm.mode) {

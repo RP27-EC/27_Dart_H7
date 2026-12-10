@@ -52,6 +52,11 @@ extern shot_step_e     g_step_log[STEP_LOG_MAX]; /* 步骤切换序列 */
 extern int             g_step_log_n;           /* 序列长度 */
 extern int             g_park_log_n;           /* 收机日志条数 */
 extern int32_t         g_park_last;            /* 最近收机日志 arg */
+extern bool            g_preset_valid;         /* 变力预设表已设置 */
+extern int             g_preset_req_n;         /* 去记忆点请求次数 */
+extern uint8_t         g_preset_last_shot;     /* 最近请求的发序 */
+extern int             g_preset_log_n;         /* 去记忆点日志条数 */
+extern int32_t         g_preset_log_last;      /* 最近日志 arg */
 
 void Fakes_Reset(void);
 

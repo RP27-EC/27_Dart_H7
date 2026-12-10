@@ -94,6 +94,7 @@
 #define DART_FLASH_WRITE_SAFE        ((DART_IWDG_ENABLE == 0) || \
                                       (DART_IWDG_TIMEOUT_MS > (DART_FLASH_STALL_MAX_MS + 500U)))
 #define DART_AUTO_ZERO_ENABLE        (1)    /* 方向已实测，自动找零 */
+#define DART_AUTO_PRESET_ENABLE      (1)    /* 找零后变力自动去记忆点 */
 #define DART_BUZZER_ENABLE           (0)    /* 1:板载蜂鸣器提示音，暂关 */
 
 /* 模块开关：视觉帧格式与视觉组约定前保持 0 */
