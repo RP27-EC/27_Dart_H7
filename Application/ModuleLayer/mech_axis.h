@@ -3,7 +3,7 @@
  * @file    mech_axis.h
  * @author  RobotPilots 镖架电控
  * @brief   单电机位置轴：堵转找零、串级位置控制、到位/超时/堵转判定
- * @version V0.3
+ * @version V0.4
  * @date    2026-12-10
  ******************************************************************************
  * @attention
@@ -35,6 +35,9 @@
  *     |误差|>2×hold_band 时恢复位置闭环。用于自锁丝杆，避免静摩擦下
  *     速度环积分饱和造成大保持电流。2×hold_band 须小于 arrive_err，
  *     否则松开后会掉出到位带。hold_band=0 时行为与 V0.2 相同。
+ * 15. 故障转保持(V0.4)：Mech_Axis_Recover_Hold 把堵转/超时故障清掉并转
+ *     HOLD，目标仍是故障位置、PID 不复位，输出连续；离线故障不可恢复。
+ *     供上膛带载中途故障后受控回退，避免 Clear_Fault 失能导致回弹。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -208,6 +211,7 @@ void Mech_Axis_Jog(mech_axis_t *axis, int32_t delta);
 void Mech_Axis_Set_Zero_Here(mech_axis_t *axis);
 void Mech_Axis_Force_Fault(mech_axis_t *axis, mech_axis_err_e err);
 void Mech_Axis_Clear_Fault(mech_axis_t *axis);
+bool Mech_Axis_Recover_Hold(mech_axis_t *axis);
 bool Mech_Axis_Is_At(const mech_axis_t *axis, int32_t pos);
 bool Mech_Axis_Is_Ready(const mech_axis_t *axis);
 bool Mech_Axis_Is_Ready_Band(const mech_axis_t *axis, float err_band, float speed_band);

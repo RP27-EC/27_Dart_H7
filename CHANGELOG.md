@@ -2,6 +2,13 @@
 
 标定、调参的结果也记在这里：写明日期、镖架编号或版本、测量人、对应的机构状态。
 
+- 2026-12-10 修复：上膛带载中途故障时进入 SAFE 滑台回弹（另一 AI 带载实测发现，用户确认修复）：
+  - 现象：`LOADER_SPD_IMAX` 偏小导致带载 89.6 N 时误判堵转（`err = 3`），`hold_on_fault` 原地顶住；此时拨 S1 下，`Fsm_Retreat_Needed` 因 FAULT 跳过受控回退，直接失能，拉簧把滑台弹回。只能用调试器改结构体救回。
+  - `mech_axis` V0.4：新增 `Mech_Axis_Recover_Hold`，堵转/超时故障清码转 HOLD，目标保持故障位置、PID 不复位（输出连续）；离线故障返回 false。
+  - `dart_fsm` V0.3：`Fsm_Retreat_Needed` 放行非离线故障；`Fsm_Retreat_Start` 先 `Recover_Hold` 再限速回 UP。离线故障、未找零、撒放器已锁时行为不变。回退途中再次故障仍结束回退并失能。
+  - 文档：状态机说明受控回退一行与提示、调参交接安全红线（区分新旧固件）、host_check README。
+  - 验证：check_fsm 100（3d 改为堵转故障应回退，新增 3d' 离线故障不回退）、降级版 103；check_axis 31（新增第 7 组：故障转保持、输出连续、离线不可恢复）；check_tune 37。Keil 0 Error 0 Warning。**未烧录、未上板**。`LOADER_SPD_IMAX` 本身未改，待带载实测后定。
+
 - 2026-12-10 实机调参（空载：拉簧、绳、撒放器未装；Yaw 未装）与收机：
   - 变力：1:27、导程 2 mm（110592 count/mm），往下拉紧为正；找零 −1500 rpm、`ZERO_OUT_MAX` 2500、`ZERO_SPD_IMAX` 20000、超时 120 s；`ZERO_BACKOFF` 650000、`POS_MAX` 18323680；到位保持死区 `TENSION_HOLD_BAND` 1000。
   - 上膛：方向/镜像实测正确；`POS_MAX` 1244000（手推到底）；`POS_MID/DOWN` 临时 1150000/1240000（26 值越界，待带载标定）；`SPD_KP/KI` 12/0.1，`POS_KP` 0.2（7500 rpm 往返冲过 0，单程含到位 0.86 s）；找零超时 15 s。

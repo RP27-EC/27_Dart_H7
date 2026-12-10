@@ -198,6 +198,35 @@ int main(void)
     CHECK((s_axis.status == MECH_AXIS_ARRIVED) && !s_axis.hold_relaxed && (s_out > 0.0f),
           "死区 0 时到位仍闭环出力(与 V0.2 相同)");
 
+    printf("7. 故障转保持(带载中途故障后受控回退用)\n");
+    {
+        float out_fault;
+        int32_t tgt_fault;
+
+        Setup(800000);
+        (void)Mech_Axis_Request_Move(&s_axis, 1000000, 0.0f, s_now);
+        s_enc = 810000;                     /* 被负载拖住，离目标还远 */
+        s_rpm = 0.0f;
+        Mech_Axis_Force_Fault(&s_axis, MECH_AXIS_ERR_STALL);
+        s_enc = 809000;                     /* 故障期间被拉回一点 */
+        Step_N(50U);
+        out_fault = s_out;
+        tgt_fault = s_axis.target;
+        CHECK((s_axis.status == MECH_AXIS_FAULT) && (out_fault != 0.0f), "前提：堵转故障时 hold_on_fault 仍出力");
+        CHECK(Mech_Axis_Recover_Hold(&s_axis), "堵转故障应可转保持");
+        CHECK((s_axis.status == MECH_AXIS_HOLD) && (s_axis.err == MECH_AXIS_ERR_NONE) &&
+              (s_axis.target == tgt_fault), "转保持后目标仍为故障位置、故障码清零");
+        Step_N(1U);
+        CHECK(Dart_Abs_F(s_out - out_fault) < 200.0f, "转保持瞬间输出连续(不复位 PID)");
+        CHECK(Mech_Axis_Request_Move(&s_axis, 20000, 800.0f, s_now), "转保持后可请求回 UP");
+
+        Setup(800000);
+        Mech_Axis_Force_Fault(&s_axis, MECH_AXIS_ERR_OFFLINE);
+        CHECK(!Mech_Axis_Recover_Hold(&s_axis) && (s_axis.status == MECH_AXIS_FAULT), "离线故障不可转保持");
+        Setup(800000);
+        CHECK(!Mech_Axis_Recover_Hold(&s_axis), "非故障状态调用应返回 false");
+    }
+
     printf("\n结果：通过 %d，失败 %d\n", s_pass, s_fail);
     return (s_fail == 0) ? 0 : 1;
 }

@@ -152,13 +152,26 @@ static void Check_Retreat(void)
     Tick(RC_LEVER_DOWN, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
     CHECK(!Dart_Fsm_Get()->retreat_active && !Dart_Fsm_Get()->output_enabled, "已锁止时不应回退");
 
-    /* 3d 上膛故障：不回退 */
+    /* 3d 上膛堵转/超时故障(电机在线，故障时仍顶住)：恢复保持后回退，避免失能回弹 */
     Boot();
     Do_Unload();
     Run_Shot_Until(SHOT_LOAD_DOWN);
     g_loader_axis.status = MECH_AXIS_FAULT;
+    g_loader_axis.err = MECH_AXIS_ERR_STALL;
     Tick(RC_LEVER_DOWN, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
-    CHECK(!Dart_Fsm_Get()->retreat_active && !Dart_Fsm_Get()->output_enabled, "上膛故障时不应回退");
+    CHECK(Dart_Fsm_Get()->retreat_active && Dart_Fsm_Get()->output_enabled, "上膛堵转故障进入 SAFE 应回退");
+    CHECK((g_loader_axis.status == MECH_AXIS_MOVING) && (g_loader_axis.err == MECH_AXIS_ERR_NONE),
+          "回退前应清故障并按回退限速去 UP");
+    CHECK(g_loader_last_speed == LOADER_SPEED_RETREAT, "故障回退应使用回退限速");
+
+    /* 3d' 上膛离线故障：无法控制，不回退 */
+    Boot();
+    Do_Unload();
+    Run_Shot_Until(SHOT_LOAD_DOWN);
+    g_loader_axis.status = MECH_AXIS_FAULT;
+    g_loader_axis.err = MECH_AXIS_ERR_OFFLINE;
+    Tick(RC_LEVER_DOWN, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
+    CHECK(!Dart_Fsm_Get()->retreat_active && !Dart_Fsm_Get()->output_enabled, "上膛离线故障时不应回退");
 
     /* 3e LOCK 中止 -> 回退 -> 恢复被拒 */
     Boot();

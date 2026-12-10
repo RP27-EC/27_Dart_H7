@@ -643,6 +643,26 @@ void Mech_Axis_Clear_Fault(mech_axis_t *axis)
 }
 
 /**
+ * @brief  故障转原地保持：清故障码、回 HOLD，保留 PID 状态使输出连续
+ * @retval false 非故障、离线故障或未找零(无法可靠控制)
+ * @note   供带载中途故障(堵转/超时)后受控回退使用；hold_on_fault 的轴
+ *         故障期间一直按故障位置闭环，转 HOLD 后目标不变，不会突变。
+ *         与 Clear_Fault 不同：后者复位 PID 并失能，带载时会让负载回弹。
+ */
+bool Mech_Axis_Recover_Hold(mech_axis_t *axis)
+{
+    if ((axis->status != MECH_AXIS_FAULT) ||
+        (axis->err == MECH_AXIS_ERR_OFFLINE) ||
+        !axis->zeroed) {
+        return false;
+    }
+    axis->err = MECH_AXIS_ERR_NONE;
+    axis->mv_on = false;
+    axis->status = MECH_AXIS_HOLD;
+    return true;
+}
+
+/**
  * @brief  当前是否在指定位置附近且基本静止(瞬时判断)
  * @param  pos 逻辑位置 count
  */

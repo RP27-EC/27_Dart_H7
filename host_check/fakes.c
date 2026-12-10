@@ -111,6 +111,13 @@ static bool Axis_Can_Move(const mech_axis_t *axis)
 void Mech_Axis_Enable(mech_axis_t *axis) { if (axis->status == MECH_AXIS_DISABLED) axis->status = MECH_AXIS_HOLD; }
 void Mech_Axis_Disable(mech_axis_t *axis) { if (axis->status != MECH_AXIS_FAULT) axis->status = MECH_AXIS_DISABLED; }
 void Mech_Axis_Clear_Fault(mech_axis_t *axis) { if (axis->status == MECH_AXIS_FAULT) axis->status = MECH_AXIS_DISABLED; }
+bool Mech_Axis_Recover_Hold(mech_axis_t *axis)
+{
+    if ((axis->status != MECH_AXIS_FAULT) || (axis->err == MECH_AXIS_ERR_OFFLINE) || !axis->zeroed) return false;
+    axis->err = MECH_AXIS_ERR_NONE;
+    axis->status = MECH_AXIS_HOLD;
+    return true;
+}
 void Mech_Axis_Hold(mech_axis_t *axis)
 {
     if ((axis->status == MECH_AXIS_DISABLED) || (axis->status == MECH_AXIS_FAULT)) return;

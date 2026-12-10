@@ -3,8 +3,8 @@
  * @file    dart_fsm.c
  * @author  RobotPilots 镖架电控
  * @brief   整机模式仲裁 + 单发状态机实现
- * @version V0.2
- * @date    2026-11-28
+ * @version V0.3
+ * @date    2026-12-10
  ******************************************************************************
  * @attention
  *  遥控映射见 docs/遥控器手册.md，状态转移见 docs/状态机说明.md，修改时必须同步。
@@ -910,13 +910,15 @@ static void Fsm_Manual_Input(const rc_cmd_t *rc, uint32_t now)
 /**
  * @brief  进入 SAFE 时是否需要受控回退
  * @retval true 滑台仅靠电机拉着(撒放器未锁止且上膛不在 UP)，且上膛可控
+ * @note   堵转/超时故障时上膛仍在故障位置顶住，直接失能会让拉簧回弹，
+ *         故也回退(回退前转保持)；离线故障无法控制，不回退。
  */
 static bool Fsm_Retreat_Needed(void)
 {
     const mech_axis_t *loader = Loader_Axis();
 
     return loader->zeroed &&
-           (loader->status != MECH_AXIS_FAULT) &&
+           ((loader->status != MECH_AXIS_FAULT) || (loader->err != MECH_AXIS_ERR_OFFLINE)) &&
            (loader->status != MECH_AXIS_DISABLED) &&
            Dart_Motor_Is_Online(DART_MOTOR_LOADER_L) &&
            !Loader_Is_At(LOADER_AT_UP) &&
@@ -932,6 +934,8 @@ static bool Fsm_Retreat_Start(uint32_t now)
 {
     float speed = Loader_Is_Single_Side() ? LOADER_SPEED_RETREAT_SINGLE : LOADER_SPEED_RETREAT;
 
+    /* 带载中途故障：先原地转保持(输出连续)，再限速回 UP */
+    (void)Mech_Axis_Recover_Hold(Loader_Axis());
     if (!Mech_Axis_Request_Move(Loader_Axis(), LOADER_POS_UP, speed, now)) {
         return false;
     }
