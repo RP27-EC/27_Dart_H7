@@ -91,8 +91,8 @@ int main(void)
     CHECK(Feed_All(&p, frame, n) == 1, "解析出 1 帧");
     CHECK(Screen_Decode_Shot(&s_last, &sh), "载荷长度通过");
     CHECK((sh.yaw_cdeg[0] == 1580) && (sh.yaw_cdeg[2] == -20) && (sh.yaw_cdeg[3] == 1600), "Yaw 第 1/3/4 发(含负数)");
-    CHECK((sh.ten_cnt[0] == 4786247) && (sh.ten_cnt[3] == 5000000), "变力第 1/4 发");
-    CHECK((sh.yaw_all_cdeg == -15) && (sh.ten_all_cnt == -3000), "ALL 偏置(负数)");
+    CHECK((sh.ten_cmm[0] == 4786247) && (sh.ten_cmm[3] == 5000000), "变力第 1/4 发");
+    CHECK((sh.yaw_all_cdeg == -15) && (sh.ten_all_cmm == -3000), "ALL 偏置(负数)");
 
     printf("4. 错误帧\n");
     memcpy(buf, frame, n);

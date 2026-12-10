@@ -358,7 +358,7 @@ def page_shot(pressed):
     hy = 47
     text(d, (10, hy), '发序', font('yh', 12), C['muted'], 'lm')
     text(d, (156, hy), 'Yaw 角  °', font('yh', 12), C['muted'], 'mm')
-    text(d, (368, hy), '变力位置  count', font('yh', 12), C['muted'], 'mm')
+    text(d, (368, hy), '变力位置  mm', font('yh', 12), C['muted'], 'mm')
     d.line([(8, 55), (472, 55)], fill=C['line'])
     for i, lab in enumerate(L.SHOT_ROWS):
         y = L.SHOT_Y0 + i * L.SHOT_DY

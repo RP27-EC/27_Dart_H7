@@ -3,8 +3,8 @@
  * @file    screen_frame.h
  * @author  RobotPilots 镖架电控
  * @brief   串口屏 -> 主控 帧格式与解析(纯头文件，无 HAL 依赖)
- * @version V1.1
- * @date    2026-11-18
+ * @version V1.2
+ * @date    2026-12-10
  ******************************************************************************
  * @attention
  *  1. 与屏工程 Screen/RP27_Dart_Screen.HMI(由 Screen/tools/build_hmi.py 生成)
@@ -28,7 +28,7 @@
 #include <stdint.h>
 
 /* Exported constants --------------------------------------------------------*/
-#define SCREEN_PROTO_VERSION     (2U)     /* 协议版本，V2 加封面页 */
+#define SCREEN_PROTO_VERSION     (3U)     /* V3 变力改 0.01mm */
 #define SCREEN_SOF               (0xA6U)  /* 帧头 */
 #define SCREEN_HEAD_LEN          (3U)     /* 帧头+CMD+LEN B */
 #define SCREEN_PAYLOAD_MAX       (48U)    /* 载荷上限 B */
@@ -82,9 +82,9 @@ typedef struct {
  */
 typedef struct {
     int32_t yaw_cdeg[SCREEN_SHOT_NUM];   /* 第 1~4 发 Yaw 0.01deg */
-    int32_t ten_cnt[SCREEN_SHOT_NUM];    /* 第 1~4 发变力位置 count */
+    int32_t ten_cmm[SCREEN_SHOT_NUM];    /* 第 1~4 发变力 0.01mm */
     int32_t yaw_all_cdeg;                /* Yaw 整体偏置 0.01deg */
-    int32_t ten_all_cnt;                 /* 变力整体偏置 count */
+    int32_t ten_all_cmm;                 /* 变力整体偏置 0.01mm */
 } screen_shot_t;
 
 /**
@@ -237,10 +237,10 @@ static inline bool Screen_Decode_Shot(const screen_frame_t *fr, screen_shot_t *s
     }
     for (i = 0U; i < SCREEN_SHOT_NUM; i++) {
         sh->yaw_cdeg[i] = Screen_Get_I32(&fr->payload[4U * i]);
-        sh->ten_cnt[i]  = Screen_Get_I32(&fr->payload[16U + 4U * i]);
+        sh->ten_cmm[i]  = Screen_Get_I32(&fr->payload[16U + 4U * i]);
     }
     sh->yaw_all_cdeg = Screen_Get_I32(&fr->payload[32]);
-    sh->ten_all_cnt  = Screen_Get_I32(&fr->payload[36]);
+    sh->ten_all_cmm  = Screen_Get_I32(&fr->payload[36]);
     return true;
 }
 

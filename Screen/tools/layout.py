@@ -162,15 +162,15 @@ PAGES['main'] = dict(widgets=[
 # shot：变力 / Yaw 调参(主力页)。第 1~4 发 + ALL 整体偏置，最终值 = 单发 + ALL
 SHOT_ROWS = ['1', '2', '3', '4', 'ALL']
 SHOT_Y0, SHOT_DY, SHOT_H = 58, 33, 29        # 行起点、行距、行高
-# 微调步长：Yaw 单位 0.01°，变力单位 count。NOTE: 初值，按实测手感改
+# 微调步长：Yaw 单位 0.01°，变力单位 0.01 mm。NOTE: 初值，按实测手感改
 YAW_STEP_FINE, YAW_STEP_COARSE = 5, 50       # 0.05° / 0.50°
-TEN_STEP_FINE, TEN_STEP_COARSE = 1000, 10000  # count
+TEN_STEP_FINE, TEN_STEP_COARSE = 10, 100      # 0.10 mm / 1.00 mm
 
 
 def shot_names(i):
     """第 i 行(0~4)的控件名：Yaw 输入、变力输入、四个微调按钮。"""
     k = 'a' if i == 4 else str(i + 1)
-    return dict(y='x_y' + k, t='n_t' + k, ym='b_ym' + k, yp='b_yp' + k, tm='b_tm' + k, tp='b_tp' + k)
+    return dict(y='x_y' + k, t='x_t' + k, ym='b_ym' + k, yp='b_yp' + k, tm='b_tm' + k, tp='b_tp' + k)
 
 
 _shot = [BACK]
@@ -182,13 +182,13 @@ for i in range(5):
         wd('xf', n['y'], (90, y, 132, SHOT_H), font=1, vvs1=2),
         wd('btn', n['yp'], (224, y, 32, SHOT_H), label='+', small=True),
         wd('btn', n['tm'], (264, y, 32, SHOT_H), label='−', small=True),
-        wd('num', n['t'], (298, y, 140, SHOT_H), font=1),
+        wd('xf', n['t'], (298, y, 140, SHOT_H), font=1, vvs1=2),
         wd('btn', n['tp'], (440, y, 32, SHOT_H), label='+', small=True),
     ]
 PAGES['shot'] = dict(widgets=_shot + [
     # 顶栏右侧实测值(主控推送)
     wd('showxf', 'x_yr', (262, 8, 66, 20), font=3, pco='blue', vvs1=2, xcen=2),
-    wd('shownum', 'n_tr', (372, 8, 100, 20), font=3, pco='blue', xcen=2),
+    wd('showxf', 'x_tr', (372, 8, 100, 20), font=3, pco='blue', vvs1=2, xcen=2),
     wd('txt', 't_msg', (6, 232, 120, 30), font=0, pco='muted', txt='', maxl=24),
     # 记位：把变力当前位置记为四发基准并请求保存(二次确认)。NOTE: 本页控件已到
     # PAGE_D 上限 42 个，不再加定时器；按读取/应用即取消待确认

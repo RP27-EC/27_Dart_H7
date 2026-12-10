@@ -674,7 +674,7 @@ def build_shot(tpl):
         pb.number(W('shot', n['t']), editable=True)
         pb.button(W('shot', n['tp']), ['%s.val+=va_ts.val' % n['t'], dirty])
     pb.number(W('shot', 'x_yr'), editable=False)
-    pb.number(W('shot', 'n_tr'), editable=False)
+    pb.number(W('shot', 'x_tr'), editable=False)
     pb.text(W('shot', 't_msg'))
     pb.button(W('shot', 'b_step'), [
         'if(va_ys.val==%d)' % L.YAW_STEP_FINE, '{',

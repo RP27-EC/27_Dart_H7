@@ -3,8 +3,8 @@
  * @file    screen_protocol.c
  * @author  RobotPilots 镖架电控
  * @brief   串口屏接口实现
- * @version V1.6
- * @date    2026-11-29
+ * @version V1.7
+ * @date    2026-12-10
  ******************************************************************************
  * @attention
  *  1. Screen_Rx 在 USART10 空闲中断中被调用，只把字节放进环形缓冲。
@@ -15,6 +15,9 @@
  *  4. 中文字符串以 GB2312 字节转义写出(源文件为 UTF-8)，注释给出原文。
  *  5. V1.6：sys 页"保存到 Flash"(0x20 动作 1)转给 dart_param，下一周期
  *     执行；结果显示在 sys 页 t_msg 与 t_save。保存条件与调试器保存相同。
+ *  6. V1.7(屏协议 V3)：变力位置在屏上以 0.01mm 显示和输入，主控内部仍用
+ *     count，按 TENSION_CNT_PER_MM 换算。应用时某格与当前值换算后相同则
+ *     保留原 count，避免只改别的格时记位值被舍入改动(误差≤0.005mm)。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -55,6 +58,7 @@ volatile screen_stat_t g_screen_stat;
 #define SCREEN_STATUS_PERIOD_MS   (200U)   /* 状态推送周期 ms */
 #define SCREEN_LINK_VAL           (3)      /* 每次推送写入的 lk */
 #define SCREEN_YAW_CDEG_ABS_MAX   (36000)  /* Yaw 输入上限 0.01deg */
+#define SCREEN_TEN_CMM_ABS_MAX    (100000) /* 变力输入上限 0.01mm */
 
 #define PUSH_MSG     (1U << 0)   /* 提示信息 */
 #define PUSH_SHOT    (1U << 1)   /* 调参页参数回读 */
@@ -177,6 +181,32 @@ static int32_t Screen_Round(float v)
 }
 
 /**
+ * @brief  变力 count -> 0.01mm(四舍五入)
+ */
+static int32_t Screen_Cnt_To_Cmm(int32_t cnt)
+{
+    int64_t num = (int64_t)cnt * 100;
+    int64_t half = TENSION_CNT_PER_MM / 2;
+
+    return (int32_t)((num >= 0) ? ((num + half) / TENSION_CNT_PER_MM) : ((num - half) / TENSION_CNT_PER_MM));
+}
+
+/**
+ * @brief  变力 0.01mm -> count；与 cur 换算相同时返回 cur
+ * @param  cmm 屏上输入 0.01mm，调用方已限幅
+ * @param  cur 当前 count
+ */
+static int32_t Screen_Cmm_To_Cnt(int32_t cmm, int32_t cur)
+{
+    int64_t num = (int64_t)cmm * TENSION_CNT_PER_MM;
+
+    if (Screen_Cnt_To_Cmm(cur) == cmm) {
+        return cur;
+    }
+    return (int32_t)((num >= 0) ? ((num + 50) / 100) : ((num - 50) / 100));
+}
+
+/**
  * @brief  组：调参页参数回读(当前 RAM 中的表)
  */
 static void Screen_Build_Shot(void)
@@ -191,10 +221,10 @@ static void Screen_Build_Shot(void)
     Tension_Get_Shot_Table(ten, &ten_all);
     for (i = 0U; i < DART_SHOT_MAX; i++) {
         (void)Screen_Cmd("shot.x_y%u.val=%ld", (unsigned)(i + 1U), (long)Screen_Round(yaw_deg[i] * 100.0f));
-        (void)Screen_Cmd("shot.n_t%u.val=%ld", (unsigned)(i + 1U), (long)ten[i]);
+        (void)Screen_Cmd("shot.x_t%u.val=%ld", (unsigned)(i + 1U), (long)Screen_Cnt_To_Cmm(ten[i]));
     }
     (void)Screen_Cmd("shot.x_ya.val=%ld", (long)Screen_Round(yaw_all * 100.0f));
-    (void)Screen_Cmd("shot.n_ta.val=%ld", (long)ten_all);
+    (void)Screen_Cmd("shot.x_ta.val=%ld", (long)Screen_Cnt_To_Cmm(ten_all));
 }
 
 /**
@@ -395,7 +425,7 @@ static void Screen_Build_Status(void)
     (void)Screen_Cmd("lk=%d", SCREEN_LINK_VAL);
     if (s_page == (uint8_t)SCREEN_PAGE_SHOT) {
         (void)Screen_Cmd("shot.x_yr.val=%ld", (long)Screen_Round(Yaw_Get_Deg() * 100.0f));
-        (void)Screen_Cmd("shot.n_tr.val=%ld", (long)Tension_Axis()->pos);
+        (void)Screen_Cmd("shot.x_tr.val=%ld", (long)Screen_Cnt_To_Cmm(Tension_Axis()->pos));
     } else if (s_page == (uint8_t)SCREEN_PAGE_MAIN) {
         Screen_Build_Main();
     } else if (s_page == (uint8_t)SCREEN_PAGE_SYS) {
@@ -415,6 +445,9 @@ static void Screen_Handle_Shot(const screen_frame_t *fr)
     float   yaw_deg[DART_SHOT_MAX];
     float   yaw_all;
     int32_t ten[DART_SHOT_MAX];
+    int32_t ten_cur[DART_SHOT_MAX];
+    int32_t ten_all_cur;
+    int32_t ten_all;
     uint8_t i;
     bool    ok;
 
@@ -431,20 +464,32 @@ static void Screen_Handle_Shot(const screen_frame_t *fr)
         return;
     }
     /* 先挡住离谱值，避免 deg->count 换算溢出 int32 */
-    ok = (sh.yaw_all_cdeg >= -SCREEN_YAW_CDEG_ABS_MAX) && (sh.yaw_all_cdeg <= SCREEN_YAW_CDEG_ABS_MAX);
+    ok = (sh.yaw_all_cdeg >= -SCREEN_YAW_CDEG_ABS_MAX) && (sh.yaw_all_cdeg <= SCREEN_YAW_CDEG_ABS_MAX) &&
+         (sh.ten_all_cmm >= -SCREEN_TEN_CMM_ABS_MAX) && (sh.ten_all_cmm <= SCREEN_TEN_CMM_ABS_MAX);
     for (i = 0U; i < DART_SHOT_MAX; i++) {
-        ok = ok && (sh.yaw_cdeg[i] >= -SCREEN_YAW_CDEG_ABS_MAX) && (sh.yaw_cdeg[i] <= SCREEN_YAW_CDEG_ABS_MAX);
+        ok = ok && (sh.yaw_cdeg[i] >= -SCREEN_YAW_CDEG_ABS_MAX) && (sh.yaw_cdeg[i] <= SCREEN_YAW_CDEG_ABS_MAX) &&
+             (sh.ten_cmm[i] >= -SCREEN_TEN_CMM_ABS_MAX) && (sh.ten_cmm[i] <= SCREEN_TEN_CMM_ABS_MAX);
+    }
+    if (!ok) {
+        g_screen_stat.last_result = (uint8_t)SCREEN_RES_RANGE;
+        g_screen_stat.apply_reject++;
+        Screen_Set_Msg((uint8_t)SCREEN_PAGE_SHOT, s_msg_range);
+        return;
+    }
+    Tension_Get_Shot_Table(ten_cur, &ten_all_cur);
+    for (i = 0U; i < DART_SHOT_MAX; i++) {
         yaw_deg[i] = (float)sh.yaw_cdeg[i] / 100.0f;
-        ten[i] = sh.ten_cnt[i];
+        ten[i] = Screen_Cmm_To_Cnt(sh.ten_cmm[i], ten_cur[i]);
     }
     yaw_all = (float)sh.yaw_all_cdeg / 100.0f;
+    ten_all = Screen_Cmm_To_Cnt(sh.ten_all_cmm, ten_all_cur);
 
     /* 两张表都检查通过才一起写，避免只改一半 */
-    ok = ok && Yaw_Check_Shot_Table(yaw_deg, yaw_all) && Tension_Check_Shot_Table(ten, sh.ten_all_cnt);
+    ok = Yaw_Check_Shot_Table(yaw_deg, yaw_all) && Tension_Check_Shot_Table(ten, ten_all);
     if (ok) {
         taskENTER_CRITICAL();
         (void)Yaw_Set_Shot_Table(yaw_deg, yaw_all);
-        (void)Tension_Set_Shot_Table(ten, sh.ten_all_cnt);
+        (void)Tension_Set_Shot_Table(ten, ten_all);
         taskEXIT_CRITICAL();
         g_screen_stat.last_result = (uint8_t)SCREEN_RES_OK;
         g_screen_stat.apply_ok++;
