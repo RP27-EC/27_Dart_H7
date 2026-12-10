@@ -50,6 +50,8 @@ extern uint32_t        g_aim_epoch;            /* 修正 epoch */
 #define STEP_LOG_MAX   (64)
 extern shot_step_e     g_step_log[STEP_LOG_MAX]; /* 步骤切换序列 */
 extern int             g_step_log_n;           /* 序列长度 */
+extern int             g_park_log_n;           /* 收机日志条数 */
+extern int32_t         g_park_last;            /* 最近收机日志 arg */
 
 void Fakes_Reset(void);
 

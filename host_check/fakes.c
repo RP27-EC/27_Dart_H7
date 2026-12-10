@@ -40,6 +40,8 @@ yaw_aim_e      g_aim_state = YAW_AIM_IDLE;      /* 精瞄状态 */
 uint32_t       g_aim_epoch = 0U;                /* 修正 epoch */
 shot_step_e    g_step_log[STEP_LOG_MAX];        /* 步骤切换序列 */
 int            g_step_log_n = 0;                /* 序列长度 */
+int            g_park_log_n = 0;                /* 收机日志条数 */
+int32_t        g_park_last = -1;                /* 最近收机日志 arg */
 
 /* 调参接口截断参数时要读配置限幅与找零方向 */
 static const mech_axis_cfg_t s_fake_loader_cfg = { .out_max = 16000.0f, .speed_max = 7500.0f, .zero_speed = -1000.0f };
@@ -89,6 +91,8 @@ void Fakes_Reset(void)
     g_aim_state = YAW_AIM_IDLE;
     g_aim_epoch = 0U;
     g_step_log_n = 0;
+    g_park_log_n = 0;
+    g_park_last = -1;
 }
 
 /* ---------- 遥控 ---------- */
@@ -144,6 +148,11 @@ bool Mech_Axis_Request_Move(mech_axis_t *axis, int32_t target, float speed_limit
                           (target == LOADER_POS_MID) ? LOADER_AT_MID : LOADER_AT_DOWN;
     }
     return true;
+}
+
+bool Mech_Axis_Request_Home(mech_axis_t *axis, uint32_t now)
+{
+    return Mech_Axis_Request_Move(axis, axis->home_pos, 0.0f, now);
 }
 
 /* ---------- 上膛 ---------- */
@@ -246,6 +255,10 @@ fire_gate_result_t Fire_Gate_Check(bool mode_ok, bool confirm_ok)
 }
 bool Log_Event(log_event_e code, int32_t arg)
 {
+    if (code == LOG_EVT_PARK) {
+        g_park_log_n++;
+        g_park_last = arg;
+    }
     /* 记录步骤切换序列，供流程顺序检查 */
     if ((code == LOG_EVT_SHOT_STEP) && (g_step_log_n < STEP_LOG_MAX)) {
         g_step_log[g_step_log_n++] = (shot_step_e)arg;

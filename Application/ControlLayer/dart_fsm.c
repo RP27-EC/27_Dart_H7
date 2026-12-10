@@ -804,10 +804,30 @@ static void Fsm_Manual_Zero_Toggle(uint32_t now)
 }
 
 /**
+ * @brief  收机：变力回找零回退位(零点附近)，下次上电找零只需 1~2 s
+ * @note   仅在已释放、无单发流程、变力已找零时执行，否则拒绝并记日志。
+ *         丝杆自锁，到位后可直接断电；上膛释放时已在 UP，不动。
+ *         开机后用 S2 下拨轮下回到当前发序预设(Flash 预设表)。
+ */
+static void Fsm_Manual_Park(uint32_t now)
+{
+    bool ok = (s_fsm.energy == ENERGY_RELEASED) &&
+              ((s_fsm.step == SHOT_IDLE) || (s_fsm.step == SHOT_ABORTED)) &&
+              Tension_Axis()->zeroed;
+
+    if (ok) {
+        Tension_Force_Cancel();
+        ok = Mech_Axis_Request_Home(Tension_Axis(), now);
+    }
+    (void)Log_Event(LOG_EVT_PARK, ok ? 1 : 0);
+}
+
+/**
  * @brief  MANUAL(S1 上)下的遥控操作，映射向 2026 看齐
  *         S2 上：右竖上膛点动 / 拨轮上 撒放器切换或卸力 / 拨轮下 找零开关
  *         S2 中：右横 Yaw、左竖变力点动 / 拨轮上 供弹单测(降/升/放行轮换) / 拨轮下 发序+1
- *         S2 下：拨轮上 供弹舵机回初始位 / 拨轮下 Yaw 与变力到当前发序预设
+ *         S2 下：拨轮上 收机(供弹舵机回初始位+变力回零点附近) /
+ *                拨轮下 Yaw 与变力到当前发序预设
  *         卸力进行中只响应拨轮下拨(中止)
  */
 static void Fsm_Manual_Input(const rc_cmd_t *rc, uint32_t now)
@@ -869,6 +889,7 @@ static void Fsm_Manual_Input(const rc_cmd_t *rc, uint32_t now)
                 if (Feeder_Request_Home(now)) {
                     s_fsm.manual_feed_act = (uint8_t)FEEDER_ACT_LOWER;
                 }
+                Fsm_Manual_Park(now);
             } else if (rc->wheel_evt == RC_WHEEL_EVT_DOWN) {
                 (void)Yaw_Request_Shot(s_fsm.shot_no, now);
                 (void)Tension_Request_Shot(s_fsm.shot_no, now);
