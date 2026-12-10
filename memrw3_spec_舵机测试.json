@@ -4,7 +4,8 @@
       "label": "01 舵机接管（测试模式）",
       "comment": "先写好角度再写 enable=1；角度按 270° 换算，以 pulse_us 为准",
       "items": [
-        {"name": "g_servo_debug.enable", "comment": "写1接管4路，写0回状态机脉宽"},
+        {"name": "g_servo_debug.enable", "comment": "仅安全档可接管，写0或离开安全档退出"},
+        {"name": "g_servo_debug.trig_block", "comment": "1=已储能，撒放器不接管"},
         {"name": "g_servo_debug.angle_deg[0]", "comment": "撒放器 板①1路；上电500us=0°"},
         {"name": "g_servo_debug.angle_deg[1]", "comment": "升降A 板②1路；上电1500us=135°"},
         {"name": "g_servo_debug.angle_deg[2]", "comment": "升降B 板②2路；上电1500us=135°"},

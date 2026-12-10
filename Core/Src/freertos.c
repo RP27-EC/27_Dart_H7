@@ -213,6 +213,33 @@ __weak void StartLedTask(void *argument)
 
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
+/* Name of the task whose stack overflowed; read it with MemRW3/Ozone. */
+volatile char g_stack_overflow_task[configMAX_TASK_NAME_LEN];
+/* Number of overflow hook calls (0 = never overflowed since reset). */
+volatile uint32_t g_stack_overflow_cnt;
 
+/**
+  * @brief  FreeRTOS stack overflow hook (configCHECK_FOR_STACK_OVERFLOW = 2).
+  * @note   Runs inside the context switch, so it must not log or call HAL.
+  *         It records the task name, then halts like configASSERT: CAN frames
+  *         stop, servo PWM keeps its last pulse. Memory is already corrupted at
+  *         this point, so continuing would be worse than stopping.
+  */
+void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
+{
+  uint32_t i;
+
+  (void)xTask;
+  g_stack_overflow_cnt++;
+  for (i = 0U; i < (uint32_t)configMAX_TASK_NAME_LEN; i++) {
+    g_stack_overflow_task[i] = (pcTaskName != NULL) ? pcTaskName[i] : '\0';
+    if (g_stack_overflow_task[i] == '\0') {
+      break;
+    }
+  }
+  taskDISABLE_INTERRUPTS();
+  for (;;) {
+  }
+}
 /* USER CODE END Application */
 

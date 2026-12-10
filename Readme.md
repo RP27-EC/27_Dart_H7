@@ -1,6 +1,6 @@
 # RP27_Dart_H7：2027 镖架电控（妙板 DM-MC02 / STM32H723VGT6）
 
-- 版本：固件版本宏 0.2.0 / Flash 参数布局 v4；文档对应 V1.6（2026-11-29，V1.4 新供弹勾镖流程、比赛降级、看门狗与 Flash 互斥、视觉接口预留；V1.5 灯与蜂鸣器精简；V1.6 每发预设表可从串口屏存 Flash），详见 [CHANGELOG](CHANGELOG.md)。
+- 版本：固件版本宏 0.2.0 / Flash 参数布局 v4；文档对应 V1.8（2026-12-10，V1.4 新供弹勾镖流程、比赛降级、看门狗与 Flash 互斥、视觉接口预留；V1.5 灯与蜂鸣器精简；V1.6 每发预设表可从串口屏存 Flash；V1.7 力闭环多样本判定；V1.8 调参与舵机接管的安全修正、L/R 同步观测、栈溢出检查），详见 [CHANGELOG](CHANGELOG.md)。
 - 来源：上层逻辑（Control / Module / Protocol / Device 的业务部分）原样来自 C 板工程 `code\C_BORAD\RP27_Dart` V0.7；底座是妙板模板 `code\RP27-Train_Template-DM-MC02`（模板本身没有改动）。C 板工程保留作对照；基地移动靶 `RP27_DartBase` 仍用 C 板。
 - 状态：**已静态回读，Keil 全量编译 0 Error，host_check 通过（只能说明逻辑符合预期）。尚未烧录，没有任何实机验证。** 所有标"待标定"的参数都必须人工确认后才能上机。
 
@@ -33,7 +33,7 @@
 & 'G:\Keil 5\Core\UV4\UV4.exe' -b 'G:\STM32_ALL\RM\code\damiao_board\RP27_Dart_H7\MDK-ARM\DM-MC02.uvprojx' -t DM-MC02 -j0 -o build.log
 ```
 
-UV4 有告警时也返回退出码 1，以日志末尾的 `0 Error(s)` 为准。当前全量编译有 2 条告警，都是沿用的 `RM_motor.c` 中两个未引用的静态函数，C 板版本同样存在。
+UV4 有告警时也返回退出码 1，以日志末尾的 `0 Error(s)` 为准。V1.8（2026-12-10）全量编译 0 Error 0 Warning。
 
 产物：`MDK-ARM\DM-MC02\DM-MC02.axf`、`DM-MC02.hex`。烧录前**断开所有电机、舵机和 24V 负载**。Keil 下载设置保持 **Erase Sectors**（不要 Erase Full Chip），否则扇区 7 的 Flash 参数会被清掉。
 
@@ -135,6 +135,7 @@ docs/            文档（工具配置已改为 H7）
 | Flash 程序区（V1.0） | 1 MB | `DM-MC02.sct` 中 ER_IROM1 限到 0xE0000（896 KB），扇区 7 留给参数 | `.sct` |
 | HAL 模块 | — | 开启 PCD、IWDG；补入对应 HAL 源文件 | `stm32h7xx_hal_conf.h`、`Drivers/` |
 | FreeRTOS 任务 | 模板任务 | 四个任务同 C 板 | `freertos.c` |
+| 栈溢出检查（V1.8） | 未开（`configCHECK_FOR_STACK_OVERFLOW` 未定义） | USER CODE 里定义为 2；钩子 `vApplicationStackOverflowHook` 在 `freertos.c` USER CODE Application，记任务名到 `g_stack_overflow_task` 后关中断停机。**CubeMX 里不要再勾这个选项**，否则宏重复定义 | `FreeRTOSConfig.h`、`freertos.c` |
 | 中断 | 调用模板 `DRV_UART_IRQHandler` | 删除该调用；新增 `OTG_HS_IRQHandler` | `stm32h7xx_it.c` |
 | 分散加载 | 由目标对话框生成 | 手写 `MDK-ARM\DM-MC02.sct`：RW/ZI、栈、堆全部放 AXI SRAM 0x24000000 | `.sct`、`.uvprojx` |
 | 工程组 | 模板底盘/云台/IMU 文件 | 重建为镖架文件；移除 CMSIS-DSP RTE 组件（本机未装该包且无代码使用） | `.uvprojx` |
@@ -160,6 +161,9 @@ docs/            文档（工具配置已改为 H7）
   4. **调试器暂停时冻结看门狗**（DBGMCU），打断点不被复位。
   - 上板验证（人工）：电调 CAN 失联后是否自行停输出；复位后撒放器保持锁止；人为制造一次控制任务卡死，确认能复位且日志有记录。
 - [ ] 比赛前按下文“比赛配置清单”切换。
+- [ ] **上膛 L/R 同步门限（V1.8 只观测）**：R 是镜像输出、不闭环。台架往返时看 `g_loader_sync.diff_peak`，正常往返的峰值定下来后，再决定是否加“转速差超限报故障”。镜像符号配反时差值约为 2 倍 L 转速，第一次上电点动就能看出来。
+- [ ] **栈余量（V1.8 开栈溢出检查）**：上机时在 Ozone 看各任务栈高水位，MonitorTask（2 KB）经 `Fault_Set → Log_Write` 栈占用较大；主栈 MSP 只有 1 KB（`startup_stm32h723xx.s`），中断可嵌套。停机后读 `g_stack_overflow_task` 看是哪个任务。
+- [ ] **Flash 写入中途断电**：H7 Flash 带 ECC，保存的几毫秒内断电可能留下半写记录，上电扫描读到双位 ECC 错误时可能 HardFault，每次上电都卡住。恢复办法：J-Link 只擦扇区 7（0x080E0000～0x080FFFFF）后重新上电，参数回到宏默认值，测力标定需重新写入。代码暂未处理，见 CHANGELOG V1.8。
 - [x] 累计测试次数已存 Flash（V1.2）；V1.4 起比赛配置不自动保存，只在测试配置下 SAFE 静置后自动存。
 - [ ] **供弹标定**：剪叉/限位脉宽、`FEEDER_DROP_OPEN_MS`（每次只放一枚）、勾镖位置 `LOADER_POS_HOOK_PASS/HOOK_BACK` 都是占位值，标定后把 `DART_FEEDER_CALIBRATED` 置 1。开局剪叉槽是否预装第 2 发由 `DART_FEED_SLOT_PRELOAD` 决定（当前按用户 2026-11-28 答复为 1）。
 - [ ] **视觉协议**：帧格式 V0 是电控侧预留，需与视觉组按同一版代码约定（单位、正方向、CRC 位置）后再启用 `DART_VISION_ENABLE`。
@@ -191,6 +195,7 @@ docs/            文档（工具配置已改为 H7）
 | 宏 | 测试 | 比赛 | 说明 |
 |---|---|---|---|
 | `DART_TEST_MODE` | 1 | **0** | 0 时裁判许可生效、测试旁路关闭；舵机调试接管 `g_servo_debug` 和调参接口 `g_dart_tune` 随之关闭 |
+| 调参结果写回 | `g_dart_tune.par_dirty[0..2]` | 切换前三项都为 0 | 调参改的 PID/到位/找零参数只在 RAM；`TEST_MODE=0` 编译掉调参接口后回到宏值。非 0 说明还有字段没写回 `dart_config.h`，比赛固件效果会和调试时不同 |
 | `DART_LINK24G_ENABLE` | 1 | **0** | 2.4G 只用于测试；`TEST_MODE=0` 时不关会编译报错 |
 | `DART_DEGRADE_ENABLE` | 0（自动） | 1（自动） | 跟随 `TEST_MODE`：比赛时测力或视觉失败就降级继续发，见状态机说明 3.1 |
 | `SHOT_TOTAL_AUTOSAVE_ENABLE` | 1（自动） | 0（自动） | 比赛时不自动写 Flash，避免 SAFE 间隙擦扇区停顿 |

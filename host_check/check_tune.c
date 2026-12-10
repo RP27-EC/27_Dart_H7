@@ -148,6 +148,9 @@ int main(void)
 
     printf("1. 未找零点动(方向确认/速度阶跃)\n");
     Setup();
+    CHECK((g_dart_tune.par_dirty[0] == 0U) && (g_dart_tune.par_dirty[1] == 0U) &&
+          (g_dart_tune.par_dirty[2] == 0U) && (g_dart_tune.par_clamped == 0U),
+          "上电参数等于宏值：未写回计数为 0，且宏值不被截断");
     g_dart_tune.jog_rpm = 1500.0f;
     g_dart_tune.jog_out_max = 0.0f;
     g_dart_tune.jog_ms = 300U;
@@ -211,10 +214,13 @@ int main(void)
           "找零转速方向固定为配置方向");
     CHECK((y->arrive_err == 200.0f) && (y->pos_pid.kp == 0.0f) && (g_dart_tune.par_clamped == 2U),
           "到位误差下发，负 Kp 截断为 0");
+    CHECK((g_dart_tune.par_dirty[TUNE_AXIS_YAW] == 3U) && (g_dart_tune.par_dirty[TUNE_AXIS_LOADER] == 0U),
+          "改过的 3 个字段计入未写回，其他轴不受影响");
     g_dart_tune.par[TUNE_AXIS_YAW].pos_kp = YAW_POS_KP;
     g_dart_tune.par[TUNE_AXIS_YAW].arrive_err = YAW_ARRIVE_ERR;
     g_dart_tune.par[TUNE_AXIS_YAW].zero_speed = YAW_ZERO_SPEED;
     Run(1U);
+    CHECK(g_dart_tune.par_dirty[TUNE_AXIS_YAW] == 0U, "改回宏值后未写回计数归 0");
 
     printf("5. 卸力与退出\n");
     Cmd(TUNE_AXIS_YAW, TUNE_CMD_RELEASE);
@@ -265,6 +271,25 @@ int main(void)
     Run(1500U);
     CHECK((g_dart_tune.job == 0U) && (s_ax_l.status == MECH_AXIS_HOLD) && (s_ax_l.pos < LOADER_POS_MID + 3000),
           "已找零上膛向下点动越过 MID 即停");
+    /* 上膛 RELEASE：越过 MID 或未找零拒绝，空行程内允许 */
+    s_ax_l.zero_ref = Dart_Motor_Get_Encoder_Sum(DART_MOTOR_LOADER_L) - (LOADER_POS_MID + 20000);
+    Run(1U);
+    Cmd(TUNE_AXIS_LOADER, TUNE_CMD_STOP);
+    Cmd(TUNE_AXIS_LOADER, TUNE_CMD_RELEASE);
+    CHECK((g_dart_tune.deny == TUNE_DENY_LOADED) && (s_ax_l.status != MECH_AXIS_DISABLED),
+          "上膛越过 MID 拒绝 RELEASE(防滑台空放)");
+    s_ax_l.zeroed = false;
+    s_ax_l.zero_ref = Dart_Motor_Get_Encoder_Sum(DART_MOTOR_LOADER_L) - LOADER_POS_UP;
+    Run(1U);
+    Cmd(TUNE_AXIS_LOADER, TUNE_CMD_RELEASE);
+    CHECK((g_dart_tune.deny == TUNE_DENY_LOADED) && (s_ax_l.status != MECH_AXIS_DISABLED),
+          "上膛未找零位置不可信，拒绝 RELEASE");
+    s_ax_l.zeroed = true;
+    Cmd(TUNE_AXIS_LOADER, TUNE_CMD_STOP);
+    Cmd(TUNE_AXIS_LOADER, TUNE_CMD_RELEASE);
+    CHECK((g_dart_tune.cmd_ok == 1U) && (s_ax_l.status == MECH_AXIS_DISABLED),
+          "上膛在 UP(空行程)允许 RELEASE");
+    Cmd(TUNE_AXIS_LOADER, TUNE_CMD_STOP);
     g_dart_tune.jog_rpm = -600.0f;
     Cmd(TUNE_AXIS_LOADER, TUNE_CMD_JOG);
     CHECK(g_dart_tune.job == TUNE_CMD_JOG, "向上点动允许");

@@ -57,7 +57,8 @@
       "label": "05 舵机 PA0（固件 [2] 升降B）",
       "comment": "先写角度再写 enable=1；enable=1 时4路一起接管",
       "items": [
-        {"name": "g_servo_debug.enable", "comment": "写1接管，写0回状态机脉宽"},
+        {"name": "g_servo_debug.enable", "comment": "仅安全档可接管，写0或离开安全档退出"},
+        {"name": "g_servo_debug.trig_block", "comment": "1=已储能，撒放器不接管"},
         {"name": "g_servo_debug.angle_deg[2]", "comment": "PA0 目标角；上电1500us=135°"},
         {"name": "g_servo_debug.pulse_us[2]", "comment": "PA0 实际脉宽 us", "curve": "PA0 脉宽 us", "visible": true}
       ]

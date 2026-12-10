@@ -63,6 +63,24 @@
           "visible": true
         },
         {
+          "name": "g_loader_sync.diff_rpm",
+          "comment": "R-镜像L 转速差 rpm，应≈0",
+          "curve": "上膛 L/R 转速差 rpm",
+          "visible": true
+        },
+        {
+          "name": "g_loader_sync.diff_peak",
+          "comment": "|转速差|峰值 rpm，写0清"
+        },
+        {
+          "name": "g_loader_sync.peak_l_rpm",
+          "comment": "峰值时 L 转速 rpm"
+        },
+        {
+          "name": "g_loader_sync.valid",
+          "comment": "1 两侧在线"
+        },
+        {
           "name": "s_fsm.energy",
           "comment": "0未知 1已释放 2已储能；须为 1"
         },
@@ -268,6 +286,10 @@
         {
           "name": "g_dart_tune.par_clamped",
           "comment": "越界截断次数"
+        },
+        {
+          "name": "g_dart_tune.par_dirty[0]",
+          "comment": "上膛 未写回宏的字段数，切比赛前须为0"
         }
       ]
     }

@@ -10,6 +10,7 @@
  *  控制周期内顺序固定：遥控快照 -> 状态机 -> 各机构计算 -> 输出。
  *  output_enabled=false 时在发送前统一清零电机输出，作为最后一道保护。
  *  V1.0：上电载入 Flash 参数；CommunityTask 中处理测力、裁判、日志与参数保存。
+ *  V1.8：状态机之后下发舵机调试接管准入(仅安全档，已储能不接管撒放器)。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -73,6 +74,7 @@ void Dart_App_Init(void)
 void Dart_App_Control_Step(uint32_t now)
 {
     static bool s_boot_logged = false;   /* 上电事件已记录 */
+    const dart_fsm_t *fsm;
 
     if (!s_boot_logged) {
         s_boot_logged = true;
@@ -80,6 +82,10 @@ void Dart_App_Control_Step(uint32_t now)
     }
     Rc_Cmd_Update(now);
     Dart_Fsm_Step(now);
+    fsm = Dart_Fsm_Get();
+    /* 舵机调试接管仅限安全档 */
+    Servo_Debug_Permit((fsm->mode == DART_MODE_SAFE) && !fsm->retreat_active,
+                       fsm->energy != ENERGY_STORED);
 
     Loader_Step(now);
     Tension_Step(now);
@@ -87,7 +93,7 @@ void Dart_App_Control_Step(uint32_t now)
     Trigger_Step(now);
     Feeder_Step(now);
 
-    if (!Dart_Fsm_Get()->output_enabled) {
+    if (!fsm->output_enabled) {
         Dart_Motor_Zero_Output();
     }
     Dart_Motor_Send();

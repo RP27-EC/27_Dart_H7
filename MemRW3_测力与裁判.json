@@ -16,469 +16,469 @@
   "variables": [
     {
       "name": "g_loadcell_fb.valid",
-      "address": 604016168,
-      "ext_type": "U8",
-      "size": 1
-    },
-    {
-      "name": "g_loadcell_fb.reason",
-      "address": 604016169,
-      "ext_type": "U8",
-      "size": 1
-    },
-    {
-      "name": "g_loadcell_fb.force_n",
-      "address": 604016172,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "g_loadcell_fb.f1_n",
-      "address": 604016176,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "g_loadcell_fb.f2_n",
-      "address": 604016180,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "g_loadcell_fb.diff_n",
-      "address": 604016184,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "g_loadcell[0].online",
-      "address": 604016068,
-      "ext_type": "U8",
-      "size": 1
-    },
-    {
-      "name": "g_loadcell[0].stuck",
-      "address": 604016069,
-      "ext_type": "U8",
-      "size": 1
-    },
-    {
-      "name": "g_loadcell[0].saturated",
-      "address": 604016070,
-      "ext_type": "U8",
-      "size": 1
-    },
-    {
-      "name": "g_loadcell[0].tared",
-      "address": 604016071,
-      "ext_type": "U8",
-      "size": 1
-    },
-    {
-      "name": "g_loadcell[0].net",
-      "address": 604016040,
-      "ext_type": "I32",
-      "size": 4
-    },
-    {
-      "name": "g_loadcell[1].online",
-      "address": 604016140,
-      "ext_type": "U8",
-      "size": 1
-    },
-    {
-      "name": "g_loadcell[1].stuck",
-      "address": 604016141,
-      "ext_type": "U8",
-      "size": 1
-    },
-    {
-      "name": "g_loadcell[1].saturated",
-      "address": 604016142,
-      "ext_type": "U8",
-      "size": 1
-    },
-    {
-      "name": "g_loadcell[1].tared",
-      "address": 604016143,
-      "ext_type": "U8",
-      "size": 1
-    },
-    {
-      "name": "g_loadcell[1].net",
-      "address": 604016112,
-      "ext_type": "I32",
-      "size": 4
-    },
-    {
-      "name": "g_loadcell_cmd.unlock",
-      "address": 604016209,
-      "ext_type": "U8",
-      "size": 1
-    },
-    {
-      "name": "g_loadcell_cmd.tare_req",
       "address": 604016200,
       "ext_type": "U8",
       "size": 1
     },
     {
-      "name": "g_loadcell_cmd.cal_load_n",
-      "address": 604016204,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "g_loadcell_cmd.cal_req",
+      "name": "g_loadcell_fb.reason",
       "address": 604016201,
       "ext_type": "U8",
       "size": 1
     },
     {
-      "name": "g_loadcell_cmd.busy",
-      "address": 604016202,
-      "ext_type": "U8",
-      "size": 1
+      "name": "g_loadcell_fb.force_n",
+      "address": 604016204,
+      "ext_type": "Float",
+      "size": 4
     },
     {
-      "name": "g_loadcell_cmd.last_result",
-      "address": 604016203,
-      "ext_type": "U8",
-      "size": 1
-    },
-    {
-      "name": "g_loadcell_cmd.fb_sel",
+      "name": "g_loadcell_fb.f1_n",
       "address": 604016208,
-      "ext_type": "U8",
-      "size": 1
+      "ext_type": "Float",
+      "size": 4
     },
     {
-      "name": "g_loadcell_cmd.cons_abs_n",
+      "name": "g_loadcell_fb.f2_n",
       "address": 604016212,
       "ext_type": "Float",
       "size": 4
     },
     {
-      "name": "g_loadcell_cmd.cons_rel",
+      "name": "g_loadcell_fb.diff_n",
       "address": 604016216,
       "ext_type": "Float",
       "size": 4
     },
     {
+      "name": "g_loadcell[0].online",
+      "address": 604016100,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell[0].stuck",
+      "address": 604016101,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell[0].saturated",
+      "address": 604016102,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell[0].tared",
+      "address": 604016103,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell[0].net",
+      "address": 604016072,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "g_loadcell[1].online",
+      "address": 604016172,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell[1].stuck",
+      "address": 604016173,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell[1].saturated",
+      "address": 604016174,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell[1].tared",
+      "address": 604016175,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell[1].net",
+      "address": 604016144,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "g_loadcell_cmd.unlock",
+      "address": 604016241,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell_cmd.tare_req",
+      "address": 604016232,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell_cmd.cal_load_n",
+      "address": 604016236,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_loadcell_cmd.cal_req",
+      "address": 604016233,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell_cmd.busy",
+      "address": 604016234,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell_cmd.last_result",
+      "address": 604016235,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell_cmd.fb_sel",
+      "address": 604016240,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_loadcell_cmd.cons_abs_n",
+      "address": 604016244,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_loadcell_cmd.cons_rel",
+      "address": 604016248,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
       "name": "g_loadcell[0].cal.scale_cnt_per_n",
-      "address": 604016028,
+      "address": 604016060,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_loadcell[0].cal.sign",
-      "address": 604016032,
+      "address": 604016064,
       "ext_type": "I8",
       "size": 1
     },
     {
       "name": "g_loadcell[1].cal.scale_cnt_per_n",
-      "address": 604016100,
+      "address": 604016132,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_loadcell[1].cal.sign",
-      "address": 604016104,
+      "address": 604016136,
       "ext_type": "I8",
       "size": 1
     },
     {
       "name": "g_force_ctrl.state",
-      "address": 604018024,
+      "address": 604018080,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_force_ctrl.err",
-      "address": 604018025,
+      "address": 604018081,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_force_ctrl.target_n",
-      "address": 604018076,
+      "address": 604018132,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_force_ctrl.last_n",
-      "address": 604018112,
+      "address": 604018168,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_force_ctrl.last_err_n",
-      "address": 604018116,
+      "address": 604018172,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_force_ctrl.trim",
-      "address": 604018080,
+      "address": 604018136,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "g_force_ctrl.f0_n",
-      "address": 604018108,
+      "address": 604018164,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_force_ctrl.moves",
-      "address": 604018120,
+      "address": 604018176,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_force_ctrl.backoffs",
-      "address": 604018104,
+      "address": 604018160,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_force_rec.shot_no",
-      "address": 604018168,
+      "address": 604018224,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_force_rec.f_end_n",
-      "address": 604018188,
+      "address": 604018244,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_force_rec.end_valid",
-      "address": 604018173,
+      "address": 604018229,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_force_rec.ready_to_fire_ms",
-      "address": 604018208,
+      "address": 604018264,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_force_cfg.mode",
-      "address": 604017952,
+      "address": 604018008,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_force_cfg.target_n[0]",
-      "address": 604017956,
+      "address": 604018012,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_force_cfg.target_n[1]",
-      "address": 604017960,
+      "address": 604018016,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_force_cfg.target_n[2]",
-      "address": 604017964,
+      "address": 604018020,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_force_cfg.target_n[3]",
-      "address": 604017968,
+      "address": 604018024,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_force_cfg.p.kp_cnt_per_n",
-      "address": 604017984,
+      "address": 604018040,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_force_cfg.p.dir_sign",
-      "address": 604018002,
+      "address": 604018058,
       "ext_type": "I8",
       "size": 1
     },
     {
       "name": "g_force_cfg.p.tol_n",
-      "address": 604017976,
+      "address": 604018032,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_force_cfg.p.hold_drift_n",
-      "address": 604017980,
+      "address": 604018036,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_force_cfg.p.step_max_cnt",
-      "address": 604017988,
+      "address": 604018044,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "g_force_cfg.p.trim_max_cnt",
-      "address": 604017992,
+      "address": 604018048,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "g_force_cfg.p.backoff_cnt",
-      "address": 604017996,
+      "address": 604018052,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "g_force_cfg.p.settle_ms",
-      "address": 604018004,
+      "address": 604018060,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_force_cfg.p.avg_num",
-      "address": 604018003,
+      "address": 604018059,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_force_cfg.p.adjust_timeout_ms",
-      "address": 604018012,
+      "address": 604018068,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_force_cfg.trim_speed",
-      "address": 604017972,
+      "address": 604018028,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_judge.online",
-      "address": 604018660,
+      "address": 604018716,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_judge.deny",
-      "address": 604018656,
+      "address": 604018712,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_judge.test_bypass",
-      "address": 604018662,
+      "address": 604018718,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_judge.data.game_progress",
-      "address": 604018613,
+      "address": 604018669,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_judge.data.gate_raw",
-      "address": 604018616,
+      "address": 604018672,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_judge.data.dart_remain_s",
-      "address": 604018617,
+      "address": 604018673,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_judge.data.target_sel",
-      "address": 604018622,
+      "address": 604018678,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_judge.data.robot_id",
-      "address": 604018623,
+      "address": 604018679,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_judge.frames_ok",
-      "address": 604018664,
+      "address": 604018720,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_judge.crc16_err",
-      "address": 604018672,
+      "address": 604018728,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_usart1_stat.rx_bytes",
-      "address": 604017076,
+      "address": 604017108,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_dart_param.save_req",
-      "address": 604014784,
+      "address": 604014816,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_dart_param.last_result",
-      "address": 604014786,
+      "address": 604014818,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_dart_param.load_result",
-      "address": 604014787,
+      "address": 604014819,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_shot_total.total",
-      "address": 604014816,
+      "address": 604014848,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_shot_total.saved",
-      "address": 604014820,
+      "address": 604014852,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_shot_total.last_result",
-      "address": 604014824,
+      "address": 604014856,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_log_stat.queued",
-      "address": 604016512,
+      "address": 604016544,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_log_stat.dropped",
-      "address": 604016516,
+      "address": 604016548,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_log_stat.pending",
-      "address": 604016524,
+      "address": 604016556,
       "ext_type": "U16",
       "size": 2
     }
@@ -490,7 +490,7 @@
         "legends": [
           {
             "variable_name": "g_loadcell_fb.force_n",
-            "variable_address": 604016172,
+            "variable_address": 604016204,
             "variable_type": "Float",
             "variable_size": 4,
             "curve_name": "反馈力 N",
@@ -507,7 +507,7 @@
           },
           {
             "variable_name": "g_loadcell_fb.f1_n",
-            "variable_address": 604016176,
+            "variable_address": 604016208,
             "variable_type": "Float",
             "variable_size": 4,
             "curve_name": "第1路 N",
@@ -524,7 +524,7 @@
           },
           {
             "variable_name": "g_loadcell_fb.f2_n",
-            "variable_address": 604016180,
+            "variable_address": 604016212,
             "variable_type": "Float",
             "variable_size": 4,
             "curve_name": "第2路 N",
@@ -541,7 +541,7 @@
           },
           {
             "variable_name": "g_force_ctrl.target_n",
-            "variable_address": 604018076,
+            "variable_address": 604018132,
             "variable_type": "Float",
             "variable_size": 4,
             "curve_name": "目标力 N",
@@ -558,7 +558,7 @@
           },
           {
             "variable_name": "g_force_ctrl.trim",
-            "variable_address": 604018080,
+            "variable_address": 604018136,
             "variable_type": "I32",
             "variable_size": 4,
             "curve_name": "修正量 count",
@@ -596,7 +596,7 @@
                 "label": "g_loadcell_fb",
                 "comment": "",
                 "source_name": "g_loadcell_fb",
-                "source_address": 604016168,
+                "source_address": 604016200,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -604,11 +604,11 @@
                     "label": "valid",
                     "comment": "1=力环反馈可用；0 看 reason",
                     "source_name": "g_loadcell_fb.valid",
-                    "source_address": 604016168,
+                    "source_address": 604016200,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loadcell_fb.valid",
-                      "variable_address": 604016168,
+                      "variable_address": 604016200,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -620,11 +620,11 @@
                     "label": "reason",
                     "comment": "0 正常 1 第1路坏 2 第2路坏 3 两路差超限 4 来源非法",
                     "source_name": "g_loadcell_fb.reason",
-                    "source_address": 604016169,
+                    "source_address": 604016201,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loadcell_fb.reason",
-                      "variable_address": 604016169,
+                      "variable_address": 604016201,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -636,11 +636,11 @@
                     "label": "force_n",
                     "comment": "力环反馈 N（双路均值或单路）",
                     "source_name": "g_loadcell_fb.force_n",
-                    "source_address": 604016172,
+                    "source_address": 604016204,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loadcell_fb.force_n",
-                      "variable_address": 604016172,
+                      "variable_address": 604016204,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -652,11 +652,11 @@
                     "label": "f1_n",
                     "comment": "第1路 N（PC10/PC11）",
                     "source_name": "g_loadcell_fb.f1_n",
-                    "source_address": 604016176,
+                    "source_address": 604016208,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loadcell_fb.f1_n",
-                      "variable_address": 604016176,
+                      "variable_address": 604016208,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -668,11 +668,11 @@
                     "label": "f2_n",
                     "comment": "第2路 N（PE14/PB9）",
                     "source_name": "g_loadcell_fb.f2_n",
-                    "source_address": 604016180,
+                    "source_address": 604016212,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loadcell_fb.f2_n",
-                      "variable_address": 604016180,
+                      "variable_address": 604016212,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -684,11 +684,11 @@
                     "label": "diff_n",
                     "comment": "F1-F2 N，测同一根绳，应接近 0",
                     "source_name": "g_loadcell_fb.diff_n",
-                    "source_address": 604016184,
+                    "source_address": 604016216,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loadcell_fb.diff_n",
-                      "variable_address": 604016184,
+                      "variable_address": 604016216,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -702,7 +702,7 @@
                 "label": "g_loadcell",
                 "comment": "",
                 "source_name": "g_loadcell",
-                "source_address": 604016024,
+                "source_address": 604016056,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -710,7 +710,7 @@
                     "label": "[0]",
                     "comment": "",
                     "source_name": "g_loadcell[0]",
-                    "source_address": 604016024,
+                    "source_address": 604016056,
                     "expanded": true,
                     "variable": null,
                     "children": [
@@ -718,11 +718,11 @@
                         "label": "online",
                         "comment": "第1路 1=200ms 内有样本",
                         "source_name": "g_loadcell[0].online",
-                        "source_address": 604016068,
+                        "source_address": 604016100,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_loadcell[0].online",
-                          "variable_address": 604016068,
+                          "variable_address": 604016100,
                           "variable_type": "U8",
                           "variable_size": 1,
                           "enabled": true,
@@ -734,11 +734,11 @@
                         "label": "stuck",
                         "comment": "第1路 1=DOUT 卡低：没上电或对地短路",
                         "source_name": "g_loadcell[0].stuck",
-                        "source_address": 604016069,
+                        "source_address": 604016101,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_loadcell[0].stuck",
-                          "variable_address": 604016069,
+                          "variable_address": 604016101,
                           "variable_type": "U8",
                           "variable_size": 1,
                           "enabled": true,
@@ -750,11 +750,11 @@
                         "label": "saturated",
                         "comment": "第1路 1=饱和或超 490N 量程",
                         "source_name": "g_loadcell[0].saturated",
-                        "source_address": 604016070,
+                        "source_address": 604016102,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_loadcell[0].saturated",
-                          "variable_address": 604016070,
+                          "variable_address": 604016102,
                           "variable_type": "U8",
                           "variable_size": 1,
                           "enabled": true,
@@ -766,11 +766,11 @@
                         "label": "tared",
                         "comment": "第1路 1=已去皮或已从 Flash 载入零点",
                         "source_name": "g_loadcell[0].tared",
-                        "source_address": 604016071,
+                        "source_address": 604016103,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_loadcell[0].tared",
-                          "variable_address": 604016071,
+                          "variable_address": 604016103,
                           "variable_type": "U8",
                           "variable_size": 1,
                           "enabled": true,
@@ -782,11 +782,11 @@
                         "label": "net",
                         "comment": "第1路净码，空载应接近 0，受拉应为正",
                         "source_name": "g_loadcell[0].net",
-                        "source_address": 604016040,
+                        "source_address": 604016072,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_loadcell[0].net",
-                          "variable_address": 604016040,
+                          "variable_address": 604016072,
                           "variable_type": "I32",
                           "variable_size": 4,
                           "enabled": true,
@@ -800,7 +800,7 @@
                     "label": "[1]",
                     "comment": "",
                     "source_name": "g_loadcell[1]",
-                    "source_address": 604016096,
+                    "source_address": 604016128,
                     "expanded": true,
                     "variable": null,
                     "children": [
@@ -808,11 +808,11 @@
                         "label": "online",
                         "comment": "第2路 1=有样本；未接时为 0 属正常",
                         "source_name": "g_loadcell[1].online",
-                        "source_address": 604016140,
+                        "source_address": 604016172,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_loadcell[1].online",
-                          "variable_address": 604016140,
+                          "variable_address": 604016172,
                           "variable_type": "U8",
                           "variable_size": 1,
                           "enabled": true,
@@ -824,11 +824,11 @@
                         "label": "stuck",
                         "comment": "第2路 1=DOUT 卡低",
                         "source_name": "g_loadcell[1].stuck",
-                        "source_address": 604016141,
+                        "source_address": 604016173,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_loadcell[1].stuck",
-                          "variable_address": 604016141,
+                          "variable_address": 604016173,
                           "variable_type": "U8",
                           "variable_size": 1,
                           "enabled": true,
@@ -840,11 +840,11 @@
                         "label": "saturated",
                         "comment": "第2路 1=饱和或超量程",
                         "source_name": "g_loadcell[1].saturated",
-                        "source_address": 604016142,
+                        "source_address": 604016174,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_loadcell[1].saturated",
-                          "variable_address": 604016142,
+                          "variable_address": 604016174,
                           "variable_type": "U8",
                           "variable_size": 1,
                           "enabled": true,
@@ -856,11 +856,11 @@
                         "label": "tared",
                         "comment": "第2路 1=已去皮",
                         "source_name": "g_loadcell[1].tared",
-                        "source_address": 604016143,
+                        "source_address": 604016175,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_loadcell[1].tared",
-                          "variable_address": 604016143,
+                          "variable_address": 604016175,
                           "variable_type": "U8",
                           "variable_size": 1,
                           "enabled": true,
@@ -872,11 +872,11 @@
                         "label": "net",
                         "comment": "第2路净码",
                         "source_name": "g_loadcell[1].net",
-                        "source_address": 604016112,
+                        "source_address": 604016144,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_loadcell[1].net",
-                          "variable_address": 604016112,
+                          "variable_address": 604016144,
                           "variable_type": "I32",
                           "variable_size": 4,
                           "enabled": true,
@@ -902,7 +902,7 @@
                 "label": "g_loadcell_cmd",
                 "comment": "",
                 "source_name": "g_loadcell_cmd",
-                "source_address": 604016200,
+                "source_address": 604016232,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -910,11 +910,11 @@
                     "label": "unlock",
                     "comment": "写 0xA5(165) 解锁一次；已标定通道去皮/标定前写",
                     "source_name": "g_loadcell_cmd.unlock",
-                    "source_address": 604016209,
+                    "source_address": 604016241,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loadcell_cmd.unlock",
-                      "variable_address": 604016209,
+                      "variable_address": 604016241,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -926,11 +926,11 @@
                     "label": "tare_req",
                     "comment": "写 1/2/3 去皮第1/2/两路；装机后禁止，只在台面",
                     "source_name": "g_loadcell_cmd.tare_req",
-                    "source_address": 604016200,
+                    "source_address": 604016232,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loadcell_cmd.tare_req",
-                      "variable_address": 604016200,
+                      "variable_address": 604016232,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -942,11 +942,11 @@
                     "label": "cal_load_n",
                     "comment": "标定载荷 N（kg×9.8），先写这个",
                     "source_name": "g_loadcell_cmd.cal_load_n",
-                    "source_address": 604016204,
+                    "source_address": 604016236,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loadcell_cmd.cal_load_n",
-                      "variable_address": 604016204,
+                      "variable_address": 604016236,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -958,11 +958,11 @@
                     "label": "cal_req",
                     "comment": "写 1/2/3 标定第1/2/两路",
                     "source_name": "g_loadcell_cmd.cal_req",
-                    "source_address": 604016201,
+                    "source_address": 604016233,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loadcell_cmd.cal_req",
-                      "variable_address": 604016201,
+                      "variable_address": 604016233,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -974,11 +974,11 @@
                     "label": "busy",
                     "comment": "1=正在取 80 个样本平均，约 1s",
                     "source_name": "g_loadcell_cmd.busy",
-                    "source_address": 604016202,
+                    "source_address": 604016234,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loadcell_cmd.busy",
-                      "variable_address": 604016202,
+                      "variable_address": 604016234,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -990,11 +990,11 @@
                     "label": "last_result",
                     "comment": "1成功 2载荷无效 3断线 4未去皮 5净值≤0 6流程中 7未解锁 8受力禁止去皮",
                     "source_name": "g_loadcell_cmd.last_result",
-                    "source_address": 604016203,
+                    "source_address": 604016235,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loadcell_cmd.last_result",
-                      "variable_address": 604016203,
+                      "variable_address": 604016235,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1006,11 +1006,11 @@
                     "label": "fb_sel",
                     "comment": "反馈来源：0 双路均值 1 仅第1路 2 仅第2路",
                     "source_name": "g_loadcell_cmd.fb_sel",
-                    "source_address": 604016208,
+                    "source_address": 604016240,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loadcell_cmd.fb_sel",
-                      "variable_address": 604016208,
+                      "variable_address": 604016240,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1022,11 +1022,11 @@
                     "label": "cons_abs_n",
                     "comment": "双路差绝对允许 N",
                     "source_name": "g_loadcell_cmd.cons_abs_n",
-                    "source_address": 604016212,
+                    "source_address": 604016244,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loadcell_cmd.cons_abs_n",
-                      "variable_address": 604016212,
+                      "variable_address": 604016244,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1038,11 +1038,11 @@
                     "label": "cons_rel",
                     "comment": "双路差相对允许（0.05=5%）",
                     "source_name": "g_loadcell_cmd.cons_rel",
-                    "source_address": 604016216,
+                    "source_address": 604016248,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loadcell_cmd.cons_rel",
-                      "variable_address": 604016216,
+                      "variable_address": 604016248,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1056,7 +1056,7 @@
                 "label": "g_loadcell",
                 "comment": "",
                 "source_name": "g_loadcell",
-                "source_address": 604016024,
+                "source_address": 604016056,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1064,7 +1064,7 @@
                     "label": "[0]",
                     "comment": "",
                     "source_name": "g_loadcell[0]",
-                    "source_address": 604016024,
+                    "source_address": 604016056,
                     "expanded": true,
                     "variable": null,
                     "children": [
@@ -1072,7 +1072,7 @@
                         "label": "cal",
                         "comment": "",
                         "source_name": "g_loadcell[0].cal",
-                        "source_address": 604016024,
+                        "source_address": 604016056,
                         "expanded": true,
                         "variable": null,
                         "children": [
@@ -1080,11 +1080,11 @@
                             "label": "scale_cnt_per_n",
                             "comment": "第1路每牛码值；台面实测约 8886，0=未标定",
                             "source_name": "g_loadcell[0].cal.scale_cnt_per_n",
-                            "source_address": 604016028,
+                            "source_address": 604016060,
                             "expanded": true,
                             "variable": {
                               "variable_name": "g_loadcell[0].cal.scale_cnt_per_n",
-                              "variable_address": 604016028,
+                              "variable_address": 604016060,
                               "variable_type": "Float",
                               "variable_size": 4,
                               "enabled": true,
@@ -1096,11 +1096,11 @@
                             "label": "sign",
                             "comment": "第1路 +1/-1；受拉 net 为负时改 -1（台面）",
                             "source_name": "g_loadcell[0].cal.sign",
-                            "source_address": 604016032,
+                            "source_address": 604016064,
                             "expanded": true,
                             "variable": {
                               "variable_name": "g_loadcell[0].cal.sign",
-                              "variable_address": 604016032,
+                              "variable_address": 604016064,
                               "variable_type": "I8",
                               "variable_size": 1,
                               "enabled": true,
@@ -1116,7 +1116,7 @@
                     "label": "[1]",
                     "comment": "",
                     "source_name": "g_loadcell[1]",
-                    "source_address": 604016096,
+                    "source_address": 604016128,
                     "expanded": true,
                     "variable": null,
                     "children": [
@@ -1124,7 +1124,7 @@
                         "label": "cal",
                         "comment": "",
                         "source_name": "g_loadcell[1].cal",
-                        "source_address": 604016096,
+                        "source_address": 604016128,
                         "expanded": true,
                         "variable": null,
                         "children": [
@@ -1132,11 +1132,11 @@
                             "label": "scale_cnt_per_n",
                             "comment": "第2路每牛码值，0=未标定",
                             "source_name": "g_loadcell[1].cal.scale_cnt_per_n",
-                            "source_address": 604016100,
+                            "source_address": 604016132,
                             "expanded": true,
                             "variable": {
                               "variable_name": "g_loadcell[1].cal.scale_cnt_per_n",
-                              "variable_address": 604016100,
+                              "variable_address": 604016132,
                               "variable_type": "Float",
                               "variable_size": 4,
                               "enabled": true,
@@ -1148,11 +1148,11 @@
                             "label": "sign",
                             "comment": "第2路 +1/-1",
                             "source_name": "g_loadcell[1].cal.sign",
-                            "source_address": 604016104,
+                            "source_address": 604016136,
                             "expanded": true,
                             "variable": {
                               "variable_name": "g_loadcell[1].cal.sign",
-                              "variable_address": 604016104,
+                              "variable_address": 604016136,
                               "variable_type": "I8",
                               "variable_size": 1,
                               "enabled": true,
@@ -1180,7 +1180,7 @@
                 "label": "g_force_ctrl",
                 "comment": "",
                 "source_name": "g_force_ctrl",
-                "source_address": 604018024,
+                "source_address": 604018080,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1188,11 +1188,11 @@
                     "label": "state",
                     "comment": "0空闲 1等到位 2调节 3稳定计时 4就绪 5冻结 6失败",
                     "source_name": "g_force_ctrl.state",
-                    "source_address": 604018024,
+                    "source_address": 604018080,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_force_ctrl.state",
-                      "variable_address": 604018024,
+                      "variable_address": 604018080,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1204,11 +1204,11 @@
                     "label": "err",
                     "comment": "0无 1参数 2测力 3超时 4修正超限 5回退超限 6重调超限 7轴被接管 8取消",
                     "source_name": "g_force_ctrl.err",
-                    "source_address": 604018025,
+                    "source_address": 604018081,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_force_ctrl.err",
-                      "variable_address": 604018025,
+                      "variable_address": 604018081,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1220,11 +1220,11 @@
                     "label": "target_n",
                     "comment": "本发目标力 N",
                     "source_name": "g_force_ctrl.target_n",
-                    "source_address": 604018076,
+                    "source_address": 604018132,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_force_ctrl.target_n",
-                      "variable_address": 604018076,
+                      "variable_address": 604018132,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1236,11 +1236,11 @@
                     "label": "last_n",
                     "comment": "最近测量值 N（一组样本去极值均值）",
                     "source_name": "g_force_ctrl.last_n",
-                    "source_address": 604018112,
+                    "source_address": 604018168,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_force_ctrl.last_n",
-                      "variable_address": 604018112,
+                      "variable_address": 604018168,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1252,11 +1252,11 @@
                     "label": "last_err_n",
                     "comment": "目标-测量值 N",
                     "source_name": "g_force_ctrl.last_err_n",
-                    "source_address": 604018116,
+                    "source_address": 604018172,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_force_ctrl.last_err_n",
-                      "variable_address": 604018116,
+                      "variable_address": 604018172,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1268,11 +1268,11 @@
                     "label": "trim",
                     "comment": "累计位置修正 count",
                     "source_name": "g_force_ctrl.trim",
-                    "source_address": 604018080,
+                    "source_address": 604018136,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_force_ctrl.trim",
-                      "variable_address": 604018080,
+                      "variable_address": 604018136,
                       "variable_type": "I32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1284,11 +1284,11 @@
                     "label": "f0_n",
                     "comment": "微调前 F大0 N",
                     "source_name": "g_force_ctrl.f0_n",
-                    "source_address": 604018108,
+                    "source_address": 604018164,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_force_ctrl.f0_n",
-                      "variable_address": 604018108,
+                      "variable_address": 604018164,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1300,11 +1300,11 @@
                     "label": "moves",
                     "comment": "已下发修正次数，应少",
                     "source_name": "g_force_ctrl.moves",
-                    "source_address": 604018120,
+                    "source_address": 604018176,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_force_ctrl.moves",
-                      "variable_address": 604018120,
+                      "variable_address": 604018176,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1316,11 +1316,11 @@
                     "label": "backoffs",
                     "comment": "超调回退次数，应基本为 0",
                     "source_name": "g_force_ctrl.backoffs",
-                    "source_address": 604018104,
+                    "source_address": 604018160,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_force_ctrl.backoffs",
-                      "variable_address": 604018104,
+                      "variable_address": 604018160,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1334,7 +1334,7 @@
                 "label": "g_force_rec",
                 "comment": "",
                 "source_name": "g_force_rec",
-                "source_address": 604018168,
+                "source_address": 604018224,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1342,11 +1342,11 @@
                     "label": "shot_no",
                     "comment": "上一发发序（释放时生成）",
                     "source_name": "g_force_rec.shot_no",
-                    "source_address": 604018168,
+                    "source_address": 604018224,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_force_rec.shot_no",
-                      "variable_address": 604018168,
+                      "variable_address": 604018224,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1358,11 +1358,11 @@
                     "label": "f_end_n",
                     "comment": "释放时反馈力 N",
                     "source_name": "g_force_rec.f_end_n",
-                    "source_address": 604018188,
+                    "source_address": 604018244,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_force_rec.f_end_n",
-                      "variable_address": 604018188,
+                      "variable_address": 604018244,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1374,11 +1374,11 @@
                     "label": "end_valid",
                     "comment": "1=释放时反馈有效",
                     "source_name": "g_force_rec.end_valid",
-                    "source_address": 604018173,
+                    "source_address": 604018229,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_force_rec.end_valid",
-                      "variable_address": 604018173,
+                      "variable_address": 604018229,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1390,11 +1390,11 @@
                     "label": "ready_to_fire_ms",
                     "comment": "力就绪到释放的间隔 ms",
                     "source_name": "g_force_rec.ready_to_fire_ms",
-                    "source_address": 604018208,
+                    "source_address": 604018264,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_force_rec.ready_to_fire_ms",
-                      "variable_address": 604018208,
+                      "variable_address": 604018264,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1418,7 +1418,7 @@
                 "label": "g_force_cfg",
                 "comment": "",
                 "source_name": "g_force_cfg",
-                "source_address": 604017952,
+                "source_address": 604018008,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1426,11 +1426,11 @@
                     "label": "mode",
                     "comment": "0 位置模式 1 力闭环；每发开始时生效",
                     "source_name": "g_force_cfg.mode",
-                    "source_address": 604017952,
+                    "source_address": 604018008,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_force_cfg.mode",
-                      "variable_address": 604017952,
+                      "variable_address": 604018008,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1442,7 +1442,7 @@
                     "label": "target_n",
                     "comment": "",
                     "source_name": "g_force_cfg.target_n",
-                    "source_address": 604017956,
+                    "source_address": 604018012,
                     "expanded": true,
                     "variable": null,
                     "children": [
@@ -1450,11 +1450,11 @@
                         "label": "[0]",
                         "comment": "第1发目标力 N，0=未配置",
                         "source_name": "g_force_cfg.target_n[0]",
-                        "source_address": 604017956,
+                        "source_address": 604018012,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_force_cfg.target_n[0]",
-                          "variable_address": 604017956,
+                          "variable_address": 604018012,
                           "variable_type": "Float",
                           "variable_size": 4,
                           "enabled": true,
@@ -1466,11 +1466,11 @@
                         "label": "[1]",
                         "comment": "第2发目标力 N",
                         "source_name": "g_force_cfg.target_n[1]",
-                        "source_address": 604017960,
+                        "source_address": 604018016,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_force_cfg.target_n[1]",
-                          "variable_address": 604017960,
+                          "variable_address": 604018016,
                           "variable_type": "Float",
                           "variable_size": 4,
                           "enabled": true,
@@ -1482,11 +1482,11 @@
                         "label": "[2]",
                         "comment": "第3发目标力 N",
                         "source_name": "g_force_cfg.target_n[2]",
-                        "source_address": 604017964,
+                        "source_address": 604018020,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_force_cfg.target_n[2]",
-                          "variable_address": 604017964,
+                          "variable_address": 604018020,
                           "variable_type": "Float",
                           "variable_size": 4,
                           "enabled": true,
@@ -1498,11 +1498,11 @@
                         "label": "[3]",
                         "comment": "第4发目标力 N",
                         "source_name": "g_force_cfg.target_n[3]",
-                        "source_address": 604017968,
+                        "source_address": 604018024,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_force_cfg.target_n[3]",
-                          "variable_address": 604017968,
+                          "variable_address": 604018024,
                           "variable_type": "Float",
                           "variable_size": 4,
                           "enabled": true,
@@ -1516,7 +1516,7 @@
                     "label": "p",
                     "comment": "",
                     "source_name": "g_force_cfg.p",
-                    "source_address": 604017976,
+                    "source_address": 604018032,
                     "expanded": true,
                     "variable": null,
                     "children": [
@@ -1524,11 +1524,11 @@
                         "label": "kp_cnt_per_n",
                         "comment": "每 N 误差修正 count，0=未标定",
                         "source_name": "g_force_cfg.p.kp_cnt_per_n",
-                        "source_address": 604017984,
+                        "source_address": 604018040,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_force_cfg.p.kp_cnt_per_n",
-                          "variable_address": 604017984,
+                          "variable_address": 604018040,
                           "variable_type": "Float",
                           "variable_size": 4,
                           "enabled": true,
@@ -1540,11 +1540,11 @@
                         "label": "dir_sign",
                         "comment": "+1=位置增大力增大，实测后再定",
                         "source_name": "g_force_cfg.p.dir_sign",
-                        "source_address": 604018002,
+                        "source_address": 604018058,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_force_cfg.p.dir_sign",
-                          "variable_address": 604018002,
+                          "variable_address": 604018058,
                           "variable_type": "I8",
                           "variable_size": 1,
                           "enabled": true,
@@ -1556,11 +1556,11 @@
                         "label": "tol_n",
                         "comment": "目标带半宽 N",
                         "source_name": "g_force_cfg.p.tol_n",
-                        "source_address": 604017976,
+                        "source_address": 604018032,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_force_cfg.p.tol_n",
-                          "variable_address": 604017976,
+                          "variable_address": 604018032,
                           "variable_type": "Float",
                           "variable_size": 4,
                           "enabled": true,
@@ -1572,11 +1572,11 @@
                         "label": "hold_drift_n",
                         "comment": "就绪后允许漂移 N（≥目标带）",
                         "source_name": "g_force_cfg.p.hold_drift_n",
-                        "source_address": 604017980,
+                        "source_address": 604018036,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_force_cfg.p.hold_drift_n",
-                          "variable_address": 604017980,
+                          "variable_address": 604018036,
                           "variable_type": "Float",
                           "variable_size": 4,
                           "enabled": true,
@@ -1588,11 +1588,11 @@
                         "label": "step_max_cnt",
                         "comment": "单次修正上限 count",
                         "source_name": "g_force_cfg.p.step_max_cnt",
-                        "source_address": 604017988,
+                        "source_address": 604018044,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_force_cfg.p.step_max_cnt",
-                          "variable_address": 604017988,
+                          "variable_address": 604018044,
                           "variable_type": "I32",
                           "variable_size": 4,
                           "enabled": true,
@@ -1604,11 +1604,11 @@
                         "label": "trim_max_cnt",
                         "comment": "累计修正上限 count",
                         "source_name": "g_force_cfg.p.trim_max_cnt",
-                        "source_address": 604017992,
+                        "source_address": 604018048,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_force_cfg.p.trim_max_cnt",
-                          "variable_address": 604017992,
+                          "variable_address": 604018048,
                           "variable_type": "I32",
                           "variable_size": 4,
                           "enabled": true,
@@ -1620,11 +1620,11 @@
                         "label": "backoff_cnt",
                         "comment": "超调后多退 count",
                         "source_name": "g_force_cfg.p.backoff_cnt",
-                        "source_address": 604017996,
+                        "source_address": 604018052,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_force_cfg.p.backoff_cnt",
-                          "variable_address": 604017996,
+                          "variable_address": 604018052,
                           "variable_type": "I32",
                           "variable_size": 4,
                           "enabled": true,
@@ -1636,11 +1636,11 @@
                         "label": "settle_ms",
                         "comment": "目标带内持续 ms 才算就绪",
                         "source_name": "g_force_cfg.p.settle_ms",
-                        "source_address": 604018004,
+                        "source_address": 604018060,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_force_cfg.p.settle_ms",
-                          "variable_address": 604018004,
+                          "variable_address": 604018060,
                           "variable_type": "U32",
                           "variable_size": 4,
                           "enabled": true,
@@ -1652,11 +1652,11 @@
                         "label": "avg_num",
                         "comment": "每次判定样本数 1~8，0=默认 6（80Hz 下 6 个约 75ms）",
                         "source_name": "g_force_cfg.p.avg_num",
-                        "source_address": 604018003,
+                        "source_address": 604018059,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_force_cfg.p.avg_num",
-                          "variable_address": 604018003,
+                          "variable_address": 604018059,
                           "variable_type": "U8",
                           "variable_size": 1,
                           "enabled": true,
@@ -1668,11 +1668,11 @@
                         "label": "adjust_timeout_ms",
                         "comment": "单次调节最长 ms",
                         "source_name": "g_force_cfg.p.adjust_timeout_ms",
-                        "source_address": 604018012,
+                        "source_address": 604018068,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_force_cfg.p.adjust_timeout_ms",
-                          "variable_address": 604018012,
+                          "variable_address": 604018068,
                           "variable_type": "U32",
                           "variable_size": 4,
                           "enabled": true,
@@ -1686,11 +1686,11 @@
                     "label": "trim_speed",
                     "comment": "修正限速 rpm",
                     "source_name": "g_force_cfg.trim_speed",
-                    "source_address": 604017972,
+                    "source_address": 604018028,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_force_cfg.trim_speed",
-                      "variable_address": 604017972,
+                      "variable_address": 604018028,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1714,7 +1714,7 @@
                 "label": "g_judge",
                 "comment": "",
                 "source_name": "g_judge",
-                "source_address": 604018612,
+                "source_address": 604018668,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1722,11 +1722,11 @@
                     "label": "online",
                     "comment": "1=1s 内有校验通过的帧",
                     "source_name": "g_judge.online",
-                    "source_address": 604018660,
+                    "source_address": 604018716,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_judge.online",
-                      "variable_address": 604018660,
+                      "variable_address": 604018716,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1738,11 +1738,11 @@
                     "label": "deny",
                     "comment": "拒绝原因位，0=允许；1离线 2无状态 4非比赛中 8无0x020A 16舱门未全开 32无0x0105 64剩余时间0",
                     "source_name": "g_judge.deny",
-                    "source_address": 604018656,
+                    "source_address": 604018712,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_judge.deny",
-                      "variable_address": 604018656,
+                      "variable_address": 604018712,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1754,11 +1754,11 @@
                     "label": "test_bypass",
                     "comment": "1=测试模式旁路，许可恒允许",
                     "source_name": "g_judge.test_bypass",
-                    "source_address": 604018662,
+                    "source_address": 604018718,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_judge.test_bypass",
-                      "variable_address": 604018662,
+                      "variable_address": 604018718,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1770,7 +1770,7 @@
                     "label": "data",
                     "comment": "",
                     "source_name": "g_judge.data",
-                    "source_address": 604018612,
+                    "source_address": 604018668,
                     "expanded": true,
                     "variable": null,
                     "children": [
@@ -1778,11 +1778,11 @@
                         "label": "game_progress",
                         "comment": "比赛阶段：4=比赛中",
                         "source_name": "g_judge.data.game_progress",
-                        "source_address": 604018613,
+                        "source_address": 604018669,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_judge.data.game_progress",
-                          "variable_address": 604018613,
+                          "variable_address": 604018669,
                           "variable_type": "U8",
                           "variable_size": 1,
                           "enabled": true,
@@ -1794,11 +1794,11 @@
                         "label": "gate_raw",
                         "comment": "发射站：0 已开启 1 关闭 2 开关中",
                         "source_name": "g_judge.data.gate_raw",
-                        "source_address": 604018616,
+                        "source_address": 604018672,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_judge.data.gate_raw",
-                          "variable_address": 604018616,
+                          "variable_address": 604018672,
                           "variable_type": "U8",
                           "variable_size": 1,
                           "enabled": true,
@@ -1810,11 +1810,11 @@
                         "label": "dart_remain_s",
                         "comment": "己方飞镖发射剩余时间 s",
                         "source_name": "g_judge.data.dart_remain_s",
-                        "source_address": 604018617,
+                        "source_address": 604018673,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_judge.data.dart_remain_s",
-                          "variable_address": 604018617,
+                          "variable_address": 604018673,
                           "variable_type": "U8",
                           "variable_size": 1,
                           "enabled": true,
@@ -1826,11 +1826,11 @@
                         "label": "target_sel",
                         "comment": "选定目标：0前哨 1基地固定 2随机固定 3随机移动 4末端移动",
                         "source_name": "g_judge.data.target_sel",
-                        "source_address": 604018622,
+                        "source_address": 604018678,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_judge.data.target_sel",
-                          "variable_address": 604018622,
+                          "variable_address": 604018678,
                           "variable_type": "U8",
                           "variable_size": 1,
                           "enabled": true,
@@ -1842,11 +1842,11 @@
                         "label": "robot_id",
                         "comment": "8=红方飞镖 108=蓝方飞镖",
                         "source_name": "g_judge.data.robot_id",
-                        "source_address": 604018623,
+                        "source_address": 604018679,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_judge.data.robot_id",
-                          "variable_address": 604018623,
+                          "variable_address": 604018679,
                           "variable_type": "U8",
                           "variable_size": 1,
                           "enabled": true,
@@ -1860,11 +1860,11 @@
                     "label": "frames_ok",
                     "comment": "校验通过帧数，接上后持续增长",
                     "source_name": "g_judge.frames_ok",
-                    "source_address": 604018664,
+                    "source_address": 604018720,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_judge.frames_ok",
-                      "variable_address": 604018664,
+                      "variable_address": 604018720,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1876,11 +1876,11 @@
                     "label": "crc16_err",
                     "comment": "整包错误，应为 0 或极少",
                     "source_name": "g_judge.crc16_err",
-                    "source_address": 604018672,
+                    "source_address": 604018728,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_judge.crc16_err",
-                      "variable_address": 604018672,
+                      "variable_address": 604018728,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1894,7 +1894,7 @@
                 "label": "g_usart1_stat",
                 "comment": "",
                 "source_name": "g_usart1_stat",
-                "source_address": 604017072,
+                "source_address": 604017104,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1902,11 +1902,11 @@
                     "label": "rx_bytes",
                     "comment": "USART1 收到字节；不涨=线没接或接反",
                     "source_name": "g_usart1_stat.rx_bytes",
-                    "source_address": 604017076,
+                    "source_address": 604017108,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_usart1_stat.rx_bytes",
-                      "variable_address": 604017076,
+                      "variable_address": 604017108,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1930,7 +1930,7 @@
                 "label": "g_dart_param",
                 "comment": "",
                 "source_name": "g_dart_param",
-                "source_address": 604014784,
+                "source_address": 604014816,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1938,11 +1938,11 @@
                     "label": "save_req",
                     "comment": "写 1 保存；只在 SAFE（S1 下）时执行",
                     "source_name": "g_dart_param.save_req",
-                    "source_address": 604014784,
+                    "source_address": 604014816,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_dart_param.save_req",
-                      "variable_address": 604014784,
+                      "variable_address": 604014816,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1954,11 +1954,11 @@
                     "label": "last_result",
                     "comment": "1 成功 2 非 SAFE 拒绝 3 擦除失败 4 写失败 5 校验失败 10 看门狗开启禁止写",
                     "source_name": "g_dart_param.last_result",
-                    "source_address": 604014786,
+                    "source_address": 604014818,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_dart_param.last_result",
-                      "variable_address": 604014786,
+                      "variable_address": 604014818,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1970,11 +1970,11 @@
                     "label": "load_result",
                     "comment": "上电载入：1 已载入 7 空扇区用默认 8 无本版本记录 9 载入旧版(V2)记录",
                     "source_name": "g_dart_param.load_result",
-                    "source_address": 604014787,
+                    "source_address": 604014819,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_dart_param.load_result",
-                      "variable_address": 604014787,
+                      "variable_address": 604014819,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1988,7 +1988,7 @@
                 "label": "g_shot_total",
                 "comment": "",
                 "source_name": "g_shot_total",
-                "source_address": 604014816,
+                "source_address": 604014848,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1996,11 +1996,11 @@
                     "label": "total",
                     "comment": "累计释放次数（屏封面 xxx/7000），可直接写初值；比赛配置不自动存",
                     "source_name": "g_shot_total.total",
-                    "source_address": 604014816,
+                    "source_address": 604014848,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_shot_total.total",
-                      "variable_address": 604014816,
+                      "variable_address": 604014848,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -2012,11 +2012,11 @@
                     "label": "saved",
                     "comment": "Flash 中的值；SAFE 静置 3 s 自动存，存完应等于 total",
                     "source_name": "g_shot_total.saved",
-                    "source_address": 604014820,
+                    "source_address": 604014852,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_shot_total.saved",
-                      "variable_address": 604014820,
+                      "variable_address": 604014852,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -2028,11 +2028,11 @@
                     "label": "last_result",
                     "comment": "最近自动保存：1 成功 3 擦除失败 4 写失败 5 校验失败",
                     "source_name": "g_shot_total.last_result",
-                    "source_address": 604014824,
+                    "source_address": 604014856,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_shot_total.last_result",
-                      "variable_address": 604014824,
+                      "variable_address": 604014856,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -2046,7 +2046,7 @@
                 "label": "g_log_stat",
                 "comment": "",
                 "source_name": "g_log_stat",
-                "source_address": 604016512,
+                "source_address": 604016544,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -2054,11 +2054,11 @@
                     "label": "queued",
                     "comment": "已入队日志条数",
                     "source_name": "g_log_stat.queued",
-                    "source_address": 604016512,
+                    "source_address": 604016544,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_log_stat.queued",
-                      "variable_address": 604016512,
+                      "variable_address": 604016544,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -2070,11 +2070,11 @@
                     "label": "dropped",
                     "comment": "队满丢弃条数，涨得快说明日志太密",
                     "source_name": "g_log_stat.dropped",
-                    "source_address": 604016516,
+                    "source_address": 604016548,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_log_stat.dropped",
-                      "variable_address": 604016516,
+                      "variable_address": 604016548,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -2086,11 +2086,11 @@
                     "label": "pending",
                     "comment": "待发送条数，长期不降=UART7 不通",
                     "source_name": "g_log_stat.pending",
-                    "source_address": 604016524,
+                    "source_address": 604016556,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_log_stat.pending",
-                      "variable_address": 604016524,
+                      "variable_address": 604016556,
                       "variable_type": "U16",
                       "variable_size": 2,
                       "enabled": true,

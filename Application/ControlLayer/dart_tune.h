@@ -3,8 +3,8 @@
  * @file    dart_tune.h
  * @author  RobotPilots 镖架电控
  * @brief   调参接口：调试器写 g_dart_tune 下命令、改参数，读各轴 stat 判读
- * @version V0.2
- * @date    2026-11-28
+ * @version V0.3
+ * @date    2026-12-10
  ******************************************************************************
  * @attention
  *  1. 仅 DART_TUNE_ENABLE=1(随 DART_TEST_MODE)时编译生效，比赛固件必须关闭。
@@ -17,8 +17,13 @@
  *  5. 上膛(L 闭环 R 镜像)：储能必须为 RELEASED 且不在卸力/单侧状态；
  *     往返两端都不得超过 LOADER_POS_MID(空行程)；GOTO 超过 MID 时
  *     限速降到 LOADER_SPEED_SLOW；已找零点动向下越过 MID 即停。
+ *     上膛 RELEASE 只在已找零且位置不超过 MID 时受理：越过 MID 后滑台
+ *     靠电机顶住拉簧，失能即空放；未找零时位置不可信，一律拒绝。
+ *     要让上膛无输出，先 GOTO 回 UP 再 RELEASE，或拨到安全档走受控回退。
  *  6. par[] 每周期截断到合法范围后写入三轴(所有模式都生效)，越界计
- *     par_clamped；掉电恢复 dart_config.h 宏值。改完满意后要写回宏。
+ *     par_clamped；掉电恢复 dart_config.h 宏值。par_dirty[轴] 为该轴与
+ *     宏值不同的字段数，切比赛配置(调参接口被编译掉)前必须全为 0，
+ *     否则调好的参数没写回宏，比赛固件会悄悄用回旧值。
  *  7. 观测量在各轴对象 s_loader_axis/s_tension_axis/s_yaw_axis 的 stat 中。
  *
  * Copyright 2026 RobotPilots
@@ -71,6 +76,7 @@ typedef enum {
     TUNE_DENY_CMD        = (1UL << 5),  /* 命令号非法 */
     TUNE_DENY_PARAM      = (1UL << 6),  /* 点动/往返参数非法 */
     TUNE_DENY_RANGE      = (1UL << 7),  /* 目标越软限位或越 MID */
+    TUNE_DENY_LOADED     = (1UL << 8),  /* 上膛越 MID/未找零不可失能 */
 } tune_deny_e;
 
 /**
@@ -122,6 +128,7 @@ typedef struct {
     /* 参数(写即生效，下标同 tune_axis_e) */
     tune_axis_par_t par[TUNE_AXIS_NUM];
     uint32_t par_clamped;     /* 参数越界截断次数 */
+    uint8_t  par_dirty[TUNE_AXIS_NUM]; /* 与宏值不同的字段数 */
 } dart_tune_t;
 
 /* Exported variables --------------------------------------------------------*/

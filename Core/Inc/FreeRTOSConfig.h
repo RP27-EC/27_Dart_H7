@@ -165,6 +165,10 @@ standard names. */
 
 /* USER CODE BEGIN Defines */
 /* Section where parameter definitions can be added (for instance, to override default ones in FreeRTOS.h) */
+/* NOTE: stack overflow check method 2 (watermark pattern at each context switch).
+ * Hook is in freertos.c USER CODE Application; it records the task name and halts.
+ * Do not also enable this option in CubeMX, or the macro is defined twice. */
+#define configCHECK_FOR_STACK_OVERFLOW           2
 /* USER CODE END Defines */
 
 #endif /* FREERTOS_CONFIG_H */

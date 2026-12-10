@@ -83,6 +83,12 @@ V1.3 新增调参接口检查（真实 `dart_tune.c` + `mech_axis.c`，电机用
 gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application/ControlLayer -I Application/ModuleLayer host_check/check_tune.c Application/ControlLayer/dart_tune.c Application/ModuleLayer/mech_axis.c -o host_check/check_tune.exe
 ```
 
+V1.8 新增舵机调试接管检查（真实 `servo.c`，PWM 为假实现；需 `DART_TEST_MODE=1`）：
+
+```powershell
+gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application/DeviceLayer -I Application/DriverLayer host_check/check_servo.c Application/DeviceLayer/servo.c -o host_check/check_servo.exe
+```
+
 逐个运行生成的 exe。退出码为 0 表示全部通过。生成的 exe 是临时文件，用完后删除。
 
 | 检查 | 项数（2026-11-16） | 覆盖 |
@@ -90,7 +96,8 @@ gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application
 | check_fsm | 90；降级版 93（2026-11-28） | 状态机；V1.0 增加力闭环钩子（取消、冻结、F小记录、失败转故障）；V1.2 释放一发累计计数 +1；V1.3 调参命令字的模式门控、退出、上膛储能拒绝、参数截断；V1.4 第 2～4 发送镖勾镖顺序、储弹放行次数、勾镖段/放行中止后的恢复与不重复放行、视觉精瞄等待/失败/目标变化重瞄、力环与视觉降级 |
 | check_feeder | 22（2026-11-28） | 供弹三动作、放行后立即挡回、中止挡回与确认、发序规则 |
 | check_vision | 7（2026-11-28） | 视觉帧往返、垃圾字节重同步、粘包拆包、CRC8/CRC16 错误丢弃、回传帧字段位置 |
-| check_tune | 31（2026-11-28） | 未找零点动与速度统计、单轴找零回 home、GOTO 统计、往返计数与停止、参数截断与找零方向固定、卸力与退出、上膛 MID 保护和储能变化即停 |
+| check_tune | 37（2026-12-10） | 未找零点动与速度统计、单轴找零回 home、GOTO 统计、往返计数与停止、参数截断与找零方向固定、卸力与退出、上膛 MID 保护和储能变化即停；V1.8 未写回计数 `par_dirty`、上膛越过 MID 或未找零拒绝卸力 |
+| check_servo | 8（2026-12-10） | 调试接管角度初值等于上电脉宽、安全档内接管、已储能不接管撒放器、离开安全档清 enable 且回到安全档不自动恢复 |
 | check_axis | 13 | 通用轴 |
 | check_link24g | 全部通过 | 2.4G 帧 |
 | check_force_ctrl | 33 | 单向逼近、超调回退、稳定计时、漂移重调、各类失败、参数拒绝、NaN；V1.7 去极值均值、尖峰注入（调节/稳定/就绪三阶段）、出带确认、持续偏离仍修正 |

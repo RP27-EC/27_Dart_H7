@@ -3,8 +3,8 @@
  * @file    dart_tune.c
  * @author  RobotPilots 镖架电控
  * @brief   调参接口实现：命令字、点动/往返任务、在线参数截断下发
- * @version V0.2
- * @date    2026-11-28
+ * @version V0.3
+ * @date    2026-12-10
  ******************************************************************************
  * @attention
  *  1. 由 dart_fsm.c 每控制周期调用 Dart_Tune_Run；非手动模式传 manual_mode=false，
@@ -65,6 +65,13 @@ volatile dart_tune_t g_dart_tune = {
 #if DART_TUNE_ENABLE
 static uint32_t s_job_tick;      /* 点动起始 / 往返到端点时刻 ms */
 static bool     s_pp_arrived;    /* 往返：已记录本端到位 */
+
+/* 宏默认值，用于统计未写回的字段 */
+static const tune_axis_par_t s_par_default[TUNE_AXIS_NUM] = {
+    TUNE_PAR_DEFAULT(LOADER),
+    TUNE_PAR_DEFAULT(TENSION),
+    TUNE_PAR_DEFAULT(YAW),
+};
 
 /* Private functions ---------------------------------------------------------*/
 static mech_axis_t *Tune_Axis(uint8_t axis)
@@ -145,6 +152,31 @@ static void Tune_Apply_Par(volatile tune_axis_par_t *p, mech_axis_t *axis)
     axis->zero_pid.integral_max = p->zero_imax;
     axis->stall_out_min = p->stall_out_min;
     axis->stall_speed_max = p->stall_speed_max;
+}
+
+/**
+ * @brief  统计一轴在线参数与宏默认值不同的字段数
+ * @note   截断之后调用；非 0 表示调参结果还没写回 dart_config.h
+ */
+static uint8_t Tune_Par_Dirty(const volatile tune_axis_par_t *p, const tune_axis_par_t *d)
+{
+    uint8_t n = 0U;
+
+    n += (p->pos_kp != d->pos_kp) ? 1U : 0U;
+    n += (p->spd_kp != d->spd_kp) ? 1U : 0U;
+    n += (p->spd_ki != d->spd_ki) ? 1U : 0U;
+    n += (p->spd_imax != d->spd_imax) ? 1U : 0U;
+    n += (p->arrive_err != d->arrive_err) ? 1U : 0U;
+    n += (p->arrive_speed != d->arrive_speed) ? 1U : 0U;
+    n += (p->arrive_hold_ms != d->arrive_hold_ms) ? 1U : 0U;
+    n += (p->zero_speed != d->zero_speed) ? 1U : 0U;
+    n += (p->zero_out_max != d->zero_out_max) ? 1U : 0U;
+    n += (p->zero_kp != d->zero_kp) ? 1U : 0U;
+    n += (p->zero_ki != d->zero_ki) ? 1U : 0U;
+    n += (p->zero_imax != d->zero_imax) ? 1U : 0U;
+    n += (p->stall_out_min != d->stall_out_min) ? 1U : 0U;
+    n += (p->stall_speed_max != d->stall_speed_max) ? 1U : 0U;
+    return n;
 }
 
 /**
@@ -251,6 +283,10 @@ static uint32_t Tune_Exec(uint8_t cmd, mech_axis_t *axis, bool is_loader, uint32
         case TUNE_CMD_RELEASE:
             if (axis->status == MECH_AXIS_FAULT) {
                 return TUNE_DENY_REJECT;
+            }
+            /* WARNING: 越过 MID 滑台靠电机顶住拉簧，失能即空放 */
+            if (is_loader && (!axis->zeroed || (axis->pos > LOADER_POS_MID))) {
+                return TUNE_DENY_LOADED;
             }
             Mech_Axis_Disable(axis);
             return 0U;
@@ -362,6 +398,7 @@ bool Dart_Tune_Run(bool manual_mode, bool loader_safe, uint32_t now)
 
     for (i = 0U; i < (uint8_t)TUNE_AXIS_NUM; i++) {
         Tune_Apply_Par(&g_dart_tune.par[i], Tune_Axis(i));
+        g_dart_tune.par_dirty[i] = Tune_Par_Dirty(&g_dart_tune.par[i], &s_par_default[i]);
     }
 
     if (!manual_mode) {

@@ -2,6 +2,20 @@
 
 标定、调参的结果也记在这里：写明日期、镖架编号或版本、测量人、对应的机构状态。
 
+- 2026-12-10 V1.8（按笔记《27 镖架代码》2026-12-10 静态通读的问题清单，用户要求核实并修复）：
+  - **调参接口 V0.3**：上膛 RELEASE（命令 6）只在已找零且 `pos ≤ LOADER_POS_MID` 时受理，否则 `deny = 256`（新增 `TUNE_DENY_LOADED`）。原来 GOTO 把上膛拉过 MID 后发 RELEASE 会直接失能，滑台被拉簧弹回，等于空放。新增只读 `par_dirty[3]`：各轴在线参数与宏值不同的字段数，切比赛配置前须全为 0（Readme 比赛配置清单加一行）。
+  - **舵机调试接管 V0.2**：`g_servo_debug.angle_deg` 初值从全 135° 改为各路上电脉宽（撒放器 0°、供弹 135°），只写 `enable=1` 不再把撒放器从 500 µs 打到 1500 µs（已越过 880 µs 释放位）。接管只在安全档且不在受控回退中有效，离开安全档自动清 `enable`；储能为 STORED 时撒放器一路不接管，新增只读 `trig_block`。准入由 `dart_app.c` 在状态机之后经 `Servo_Debug_Permit` 下发，状态机本身未改。
+  - **上膛 L/R 同步观测**（`loader` V0.2）：新增 `g_loader_sync`（R 转速与镜像 L 的差、峰值、峰值时 L 转速）。只观测、不报故障，门限待台架看正常往返峰值后再定。
+  - **FreeRTOS 栈溢出检查**：`FreeRTOSConfig.h` USER CODE 定义 `configCHECK_FOR_STACK_OVERFLOW 2`；`freertos.c` USER CODE 新增钩子，记录任务名到 `g_stack_overflow_task`、次数到 `g_stack_overflow_cnt` 后关中断停机（与 `configASSERT` 一致：CAN 停发，舵机保持最后脉宽；电调失联后的行为仍待台架确认）。
+  - **上级目录 `damiao_board/README.md`**：串口表改为 V1.1 的实际分配（USART1 裁判、UART7 日志、USART10 屏），旧表照接会让裁判和屏都收不到数据。
+  - **没有改的**（原因见 Readme 第 4 节）：
+    - Flash 写入中途断电可能导致半写记录触发 ECC 双位错误。要处理得在 HardFault 或读 Flash 时做总线错误探测，无法离线验证。只写了用 J-Link 擦扇区 7 恢复的办法。
+    - `rc_protocol.c` 中 `ch3 == -660` 强制归零的特判是继承来的，原因不明，可能是某个遥控器的静止读数。上机时看左摇杆推到底和静止时的 `ch3` 再决定。
+    - 环形缓冲内存屏障：D-Cache 关着时没有影响，开 Cache 时一起补。
+    - 撒放器无到位传感器：属于设计限制。
+  - MemRW3：调参三份按 spec 重新生成（上膛加 `g_loader_sync` 4 项与转速差曲线，三轴各加 `par_dirty`），新旧对比只有新增项。舵机测试、外设联调两份保留原平铺布局和列宽，只重定位地址，并插入 `trig_block`。测力两份只重定位。全部为 SWD 10000 kHz。
+  - 验证：Keil 0 Error 0 Warning，Code=86680。host_check 全部通过：check_tune 37 项（+6），新增 check_servo 8 项，check_fsm 90 / 降级 93 未变。**未烧录**；准入切换、转速差数值、栈溢出停机都需上板确认。
+
 - 2026-12-06 测力去皮加锁（用户确认装机后绳上始终有预紧力、没有松弛状态，以后不再去皮）：
   - `loadcell_logic` 新增 `Lc_Tare_Check`、`Lc_Cal_Check` 与结果码 7（已标定未解锁）、8（受力超限禁止去皮）；`loadcell` V1.1：`g_loadcell_cmd.reserved[0]` 改为 `unlock`，已标定通道去皮/标定须先写 `LOADCELL_UNLOCK_KEY`(0xA5)，用一次清零；去皮另要求按现有标定的力 ≤ `LOADCELL_TARE_MAX_N`（5 N，占位）。未标定通道（scale=0）不加锁，换传感器时先写 0 再标定。命令结构大小不变，Flash 布局不变。
   - 文档：首次上机调试教程 6.1 改为“只在台面标定，装机后不去皮”；Readme 联调清单、Screen/README（屏去皮动作不接）、host_check/README 同步；MemRW3 测力配置加 `unlock` 并更新结果码注释。

@@ -3,8 +3,8 @@
  * @file    loader.c
  * @author  RobotPilots 镖架电控
  * @brief   上膛机构实现
- * @version V0.1
- * @date    2026-11-02
+ * @version V0.2
+ * @date    2026-12-10
  ******************************************************************************
  * @attention
  *  预设位置与速度见 dart_config.h 上膛段，全部待新机构标定。
@@ -61,6 +61,37 @@ static mech_axis_t s_loader_axis;
 static bool     s_single_side;        /* 仅 R 离线，L 单独工作 */
 static uint32_t s_single_side_tick;   /* 进入单侧状态时刻 ms */
 
+/* Exported variables --------------------------------------------------------*/
+volatile loader_sync_t g_loader_sync;
+
+/* Private functions ---------------------------------------------------------*/
+/**
+ * @brief  更新 L/R 同步观测(只记录，不报故障)
+ * @param  r_online R 是否在线
+ */
+static void Loader_Sync_Update(bool r_online)
+{
+    float l_rpm;
+    float r_rpm;
+    float diff;
+
+    if (!r_online || !Dart_Motor_Is_Online(DART_MOTOR_LOADER_L)) {
+        g_loader_sync.valid = 0U;
+        return;
+    }
+    l_rpm = Dart_Motor_Get_Speed_Rpm(DART_MOTOR_LOADER_L);
+    r_rpm = Dart_Motor_Get_Speed_Rpm(DART_MOTOR_LOADER_R);
+    diff = r_rpm - LOADER_R_MIRROR_SIGN * l_rpm;
+    g_loader_sync.valid = 1U;
+    g_loader_sync.l_rpm = l_rpm;
+    g_loader_sync.r_rpm = r_rpm;
+    g_loader_sync.diff_rpm = diff;
+    if (Dart_Abs_F(diff) > g_loader_sync.diff_peak) {
+        g_loader_sync.diff_peak = Dart_Abs_F(diff);
+        g_loader_sync.peak_l_rpm = l_rpm;
+    }
+}
+
 /* Exported functions --------------------------------------------------------*/
 /**
  * @brief  上膛机构初始化
@@ -93,6 +124,7 @@ void Loader_Step(uint32_t now)
 
     out_l_raw = (float)s_loader_cfg.dir_sign * s_loader_axis.output;
     Dart_Motor_Set_Output(DART_MOTOR_LOADER_R, r_online ? (LOADER_R_MIRROR_SIGN * out_l_raw) : 0.0f);
+    Loader_Sync_Update(r_online);
 }
 
 /**

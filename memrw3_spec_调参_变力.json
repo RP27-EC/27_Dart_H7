@@ -256,6 +256,10 @@
         {
           "name": "g_dart_tune.par_clamped",
           "comment": "越界截断次数"
+        },
+        {
+          "name": "g_dart_tune.par_dirty[1]",
+          "comment": "变力 未写回宏的字段数，切比赛前须为0"
         }
       ]
     }
