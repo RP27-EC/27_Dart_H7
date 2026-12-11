@@ -213,7 +213,11 @@ static void Check_Direct_Release(void)
     }
     CHECK((Dart_Fsm_Get()->step == SHOT_IDLE) && (g_trigger == TRIGGER_LOCKED) &&
           (Dart_Fsm_Get()->energy == ENERGY_RELEASED), "一发结束应锁止且 RELEASED");
+#if DART_LINK24G_ENABLE
     CHECK((g_link_sync_cnt == 1) && (g_link_sync_shot == 1U), "释放时应发出 1 次出镖同步，发序为 1");
+#else
+    CHECK(g_link_sync_cnt == 0, "2.4G 关闭时不应发出镖同步");
+#endif
     CHECK(g_shot_inc_cnt == 1, "释放一发，累计测试次数 +1");
     g_trigger_release_cnt = 0;
     Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
@@ -247,6 +251,7 @@ static void Check_Auto_Zero_And_Deny(void)
     CHECK(Dart_Fsm_Get()->step == SHOT_ARMED, "卸力确认后应能进入待发");
 }
 
+#if DART_TUNE_ENABLE
 static void Check_Tune(void)
 {
     printf("6. 调参接口(状态机侧)\n");
@@ -290,6 +295,23 @@ static void Check_Tune(void)
     g_dart_tune.par[TUNE_AXIS_YAW].spd_kp = YAW_SPD_KP;
     Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 1U);
 }
+#else
+/* 训练、比赛档：写调参命令不应接管任何轴 */
+static void Check_Tune(void)
+{
+    printf("6. 调参接口关闭(训练/比赛档)\n");
+    Boot();
+    g_dart_tune.axis = TUNE_AXIS_YAW;
+    g_dart_tune.jog_rpm = 300.0f;
+    g_dart_tune.jog_out_max = 2000.0f;
+    g_dart_tune.jog_ms = 5000U;
+    g_dart_tune.cmd = TUNE_CMD_JOG;
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 1U);
+    CHECK((g_dart_tune.active == 0U) && (Yaw_Axis()->status != MECH_AXIS_TUNE_SPEED),
+          "调参接口关闭时点动命令不应生效");
+    g_dart_tune.cmd = TUNE_CMD_NONE;
+}
+#endif
 
 static void Check_Single_Side(void)
 {

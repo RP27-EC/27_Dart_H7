@@ -1,7 +1,7 @@
 /**
  * @file    check_servo.c
  * @brief   上位机纯逻辑检查：servo.c 调试接管(g_servo_debug)的初值、准入与撒放器拦截
- * @note    PWM 用假实现记录最后写入的脉宽。需 DART_TEST_MODE=1(调试接管才编译)。
+ * @note    PWM 用假实现记录最后写入的脉宽。只在调试档编译。
  *          结论只表示"逻辑符合预期"，不代表功能或实机验证。
  */
 #include <stdio.h>
@@ -34,7 +34,7 @@ static void Cycle(bool allow, bool trigger_allow)
 int main(void)
 {
 #if !SERVO_DEBUG_ENABLE
-    printf("DART_TEST_MODE=0：调试接管未编译，跳过\n");
+    printf("非调试档：调试接管未编译，跳过\n");
     return 0;
 #else
     printf("1. 上电与初值\n");

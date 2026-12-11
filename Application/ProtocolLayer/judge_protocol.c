@@ -105,7 +105,7 @@ void Judge_Poll(uint32_t now)
     g_judge.deny = Judge_Permit_Eval(&g_judge.data, &cfg, now);
     g_judge.online = ((g_judge.deny & JUDGE_DENY_OFFLINE) == 0U) ? 1U : 0U;
     g_judge.permit_raw = (g_judge.deny == 0U) ? 1U : 0U;
-    g_judge.test_bypass = (DART_TEST_MODE != 0) ? 1U : 0U;
+    g_judge.test_bypass = DART_JUDGE_BYPASS ? 1U : 0U;
     g_judge.frames_ok = s_parser.frames_ok;
     g_judge.crc8_err = s_parser.crc8_err;
     g_judge.crc16_err = s_parser.crc16_err;
@@ -129,12 +129,12 @@ bool Judge_Is_Online(void)
 
 /**
  * @brief  裁判侧是否允许本次释放
- * @retval 测试模式恒 true；正式模式按比赛中、舱门全开、剩余时间与新鲜度
+ * @retval 调试、训练档恒 true；比赛档按比赛中、舱门全开、剩余时间与新鲜度
  */
 bool Judge_Fire_Permit(void)
 {
-#if DART_TEST_MODE
-    /* WARNING: 测试旁路，比赛固件必须置 DART_TEST_MODE=0 */
+#if DART_JUDGE_BYPASS
+    /* WARNING: 非比赛档旁路，上场必须用比赛档 */
     (void)s_permit_raw;
     return true;
 #else

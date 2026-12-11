@@ -79,6 +79,7 @@ void Dart_App_Control_Step(uint32_t now)
     if (!s_boot_logged) {
         s_boot_logged = true;
         (void)Log_Event(LOG_EVT_BOOT, (int32_t)DART_FW_VERSION);
+        (void)Log_Printf(LOG_LVL_INFO, "RUN_MODE=%d rehearsal=%d", (int)DART_RUN_MODE, (int)DART_TRAIN_REHEARSAL);
     }
     Rc_Cmd_Update(now);
     Dart_Fsm_Step(now);

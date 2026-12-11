@@ -57,7 +57,7 @@ UV4 有告警时也返回退出码 1，以日志末尾的 `0 Error(s)` 为准。
 | UART5 | PD2 RX，100000，9 位偶校验 2 停止位 | DBUS 遥控 | 已实现。模板没开 RX 反相，推断板上有硬件反相，待上板确认 |
 | USART1 | PA9 TX / PA10 RX，115200（3 针口，无 5V，耐 5V） | 裁判系统（电源管理模块 User 口，只接 GND/TX/RX） | V1.1 从 UART7 移来。解析 0x0001/0x0105/0x020A/0x0201，许可判定 `g_judge.deny` |
 | UART7 | PE8 TX，115200（4 针 GH 口，带 5V；PE7 不接） | RP_Log 外置 TF 日志板（V 脚取 GH 口 5V） | V1.1 从 USART10 移来，只发不收。PE7/PE8 为 TT 脚不耐 5V，日志板不往主控发数据，无风险 |
-| UART8 | PE1 TX / PE0 RX（扩展 IO 17/15 脚），115200 | DL20 2.4G 测试基地（扩展板串口 A，带 5V） | 只允许 `DART_TEST_MODE=1` |
+| UART8 | PE1 TX / PE0 RX（扩展 IO 17/15 脚），115200 | DL20 2.4G 测试基地（扩展板串口 A，带 5V） | 比赛档自动关闭 |
 | UART9 | PD15 / PD14（扩展 IO 9/11 脚） | 扩展板串口 B，备用 | 不初始化 |
 | USART10 | PE3 TX / PE2 RX，115200（4 针 GH 口，带 5V，耐 5V） | 串口屏（屏端 XH2.54 4Pin，需 GH 转 XH 线） | V1.1 从 USART1 移来，屏 5V 直接取 GH 口 |
 | GPIO 推挽 / 输入 | SCK PC10（23 脚）/ DOUT PC11（21 脚） | HX711 第 1 路 | V1.0 已实现，80 Hz 档，10 ms 轮询 |
@@ -160,7 +160,7 @@ docs/            文档（工具配置已改为 H7）
   3. **复位原因记录**：上电读 RCC 复位标志，看门狗复位写入日志并在屏上显示。
   4. **调试器暂停时冻结看门狗**（DBGMCU），打断点不被复位。
   - 上板验证（人工）：电调 CAN 失联后是否自行停输出；复位后撒放器保持锁止；人为制造一次控制任务卡死，确认能复位且日志有记录。
-- [ ] 比赛前按下文“比赛配置清单”切换。
+- [ ] 比赛前按下文“运行档位与比赛配置清单”切换。
 - [ ] **上膛 L/R 同步门限（V1.8 只观测）**：R 是镜像输出、不闭环。台架往返时看 `g_loader_sync.diff_peak`，正常往返的峰值定下来后，再决定是否加“转速差超限报故障”。镜像符号配反时差值约为 2 倍 L 转速，第一次上电点动就能看出来。
 - [ ] **栈余量（V1.8 开栈溢出检查）**：上机时在 Ozone 看各任务栈高水位，MonitorTask（2 KB）经 `Fault_Set → Log_Write` 栈占用较大；主栈 MSP 只有 1 KB（`startup_stm32h723xx.s`），中断可嵌套。停机后读 `g_stack_overflow_task` 看是哪个任务。
 - [ ] **Flash 写入中途断电**：H7 Flash 带 ECC，保存的几毫秒内断电可能留下半写记录，上电扫描读到双位 ECC 错误时可能 HardFault，每次上电都卡住。恢复办法：J-Link 只擦扇区 7（0x080E0000～0x080FFFFF）后重新上电，参数回到宏默认值，测力标定需重新写入。代码暂未处理，见 CHANGELOG V1.8。
@@ -190,18 +190,22 @@ docs/            文档（工具配置已改为 H7）
 
 协议、命令、调试变量 `g_link24g_ctrl` / `g_link24g_base` 与 C 板版完全相同，见 `code\C_BORAD\RP27_Dart\Readme.md` 的同名章节。妙板上的区别只有接线：V1.0 起改到 UART8，DL20 TXD 接 PE0（UART8_RX，扩展 IO 15 脚），RXD 接 PE1（UART8_TX，17 脚），115200。`DL20_LinkTest_H7` 仍用 UART7。链路可以先用 `code\damiao_board\DL20_LinkTest_H7` 单独测通。
 
-## 比赛配置清单（`dart_config.h`）
+## 运行档位与比赛配置清单（`dart_config.h`）
 
-| 宏 | 测试 | 比赛 | 说明 |
+换档**只改 `DART_RUN_MODE` 一个宏**，重新编译、烧录。总览页顶栏显示当前档位（调试 / 训练 / 彩排 / 比赛，需屏工程第八版），系统页版本号后面也有英文档位。
+
+| 自动跟随的开关 | 调试 `DART_RUN_DEBUG`（默认） | 训练 `DART_RUN_TRAIN` | 比赛 `DART_RUN_MATCH` |
 |---|---|---|---|
-| `DART_TEST_MODE` | 1 | **0** | 0 时裁判许可生效、测试旁路关闭；舵机调试接管 `g_servo_debug` 和调参接口 `g_dart_tune` 随之关闭 |
-| 调参结果写回 | `g_dart_tune.par_dirty[0..2]` | 切换前三项都为 0 | 调参改的 PID/到位/找零参数只在 RAM；`TEST_MODE=0` 编译掉调参接口后回到宏值。非 0 说明还有字段没写回 `dart_config.h`，比赛固件效果会和调试时不同 |
-| `DART_LINK24G_ENABLE` | 1 | **0** | 2.4G 只用于测试；`TEST_MODE=0` 时不关会编译报错 |
-| `DART_DEGRADE_ENABLE` | 0（自动） | 1（自动） | 跟随 `TEST_MODE`：比赛时测力或视觉失败就降级继续发，见状态机说明 3.1 |
-| `SHOT_TOTAL_AUTOSAVE_ENABLE` | 1（自动） | 0（自动） | 比赛时不自动写 Flash，避免 SAFE 间隙擦扇区停顿 |
-| `DART_IWDG_ENABLE` | 0 | 联调后 1 | 开启前先完成第 4 节看门狗待办 4 项；未完成时开启会禁止一切 Flash 写入 |
-| `DART_FEEDER_CALIBRATED` | 标定后 1 | 1 | 为 0 时只能打第 1 发 |
-| `DART_VISION_ENABLE` | 0 | 协议约定并联调后再开 | — |
+| 调参接口 `g_dart_tune`、舵机接管 `g_servo_debug` | 开 | 关 | 关 |
+| 2.4G 靶台 `DART_LINK24G_ENABLE` | 开 | 开 | 关 |
+| 裁判许可 | 旁路 | 旁路 | **检查** |
+| 测力、视觉失败（`DART_DEGRADE_ENABLE`） | 中止并报故障 | 中止并报故障 | **降级继续发** |
+| 累计次数自动写 Flash | 开 | 开 | 关 |
+
+- **赛前彩排**：训练档再把 `DART_TRAIN_REHEARSAL` 置 1，失败处理与比赛相同，但不检查裁判。用完改回 0。
+- **换到训练、比赛档之前**：调试档里 `g_dart_tune.par_dirty[0..2]` 三项都要为 0，否则没写回 `dart_config.h` 的 PID、到位、找零参数会回到旧宏值。
+- **比赛档的编译检查**：裁判未启用、2.4G 没关、降级没开、`DART_FEEDER_CALIBRATED=0`（只能打第 1 发）都会编译报错。看门狗、撒放器标定完成后再补进检查。
+- **不随档位变化，要单独处理**：`DART_IWDG_ENABLE`（联调后置 1，先完成第 4 节 4 项待办）、`DART_VISION_ENABLE`（协议约定并联调后再开）。
 
 ## 视觉接口（预留，V0）
 

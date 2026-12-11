@@ -7,7 +7,7 @@
  * @date    2026-12-10
  ******************************************************************************
  * @attention
- *  1. 仅 DART_TUNE_ENABLE=1(随 DART_TEST_MODE)时编译生效，比赛固件必须关闭。
+ *  1. 仅 DART_TUNE_ENABLE=1(随调试档)时编译生效，训练、比赛档自动关闭。
  *  2. 命令：先写 axis 和该命令用到的字段，最后写 cmd；1 个控制周期内执行，
  *     cmd 自动清零，结果见 cmd_ok/deny。只在手动模式(S1 上)接受命令。
  *  3. 任一命令被受理即接管手动(active=1)：遥控摇杆/拨轮手动操作被忽略。
@@ -39,7 +39,7 @@
 #include "dart_config.h"
 
 /* Exported macro ------------------------------------------------------------*/
-#define DART_TUNE_ENABLE        (DART_TEST_MODE)   /* 调参接口随测试模式 */
+#define DART_TUNE_ENABLE        (DART_DEBUG_IF_ENABLE) /* 调参接口随调试档 */
 #define TUNE_JOG_MS_MAX         (10000U)           /* 点动最长 ms */
 
 /* Exported types ------------------------------------------------------------*/

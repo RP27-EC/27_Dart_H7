@@ -145,6 +145,7 @@ for i, (n, lab, sub, tgt) in enumerate(NAV):
 PAGES['main'] = dict(widgets=[
     BACK,                                    # 返回封面
     wd('txt', 't_link', (378, 7, 94, 20), font=3, pco='dim', txt='NO LINK', maxl=10, xcen=2),
+    wd('txt', 't_run', (296, 5, 72, 24), font=0, pco='text', txt='--', maxl=8, xcen=1),  # 运行档位
     wd('txt', 't_state', (16, 66, 176, 30), font=0, pco='text', txt='--', maxl=24),
     wd('txt', 't_fault', (60, 104, 132, 22), font=3, pco='muted', txt='--', maxl=12),
     wd('shownum', 'n_shot', (212, 68, 40, 34), font=1, pco='blue', val=0),

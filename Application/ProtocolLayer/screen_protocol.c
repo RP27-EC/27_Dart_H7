@@ -111,6 +111,21 @@ static const char *const s_mode_name[] = {
     "\xD7\xD4\xB6\xAF",          /* 自动 */
 };
 
+/* 运行档位名(GB2312 中文 / 系统页英文) */
+#if (DART_RUN_MODE == DART_RUN_MATCH)
+static const char s_run_name[] = "\xB1\xC8\xC8\xFC";   /* 比赛 */
+#define SCREEN_RUN_EN   "MATCH"
+#elif (DART_RUN_MODE == DART_RUN_DEBUG)
+static const char s_run_name[] = "\xB5\xF7\xCA\xD4";   /* 调试 */
+#define SCREEN_RUN_EN   "DEBUG"
+#elif DART_TRAIN_REHEARSAL
+static const char s_run_name[] = "\xB2\xCA\xC5\xC5";   /* 彩排 */
+#define SCREEN_RUN_EN   "REHEAR"
+#else
+static const char s_run_name[] = "\xD1\xB5\xC1\xB7";   /* 训练 */
+#define SCREEN_RUN_EN   "TRAIN"
+#endif
+
 /* 单发步骤名(GB2312)，下标 shot_step_e */
 static const char *const s_step_name[SHOT_STEP_NUM] = {
     "\xBF\xD5\xCF\xD0",                  /* 空闲 */
@@ -251,6 +266,7 @@ static void Screen_Build_Main(void)
     lc_ok = v1 && v2;
 #endif
 
+    (void)Screen_Cmd("main.t_run.txt=\"%s\"", s_run_name);
     (void)Screen_Cmd("main.t_state.txt=\"%s %s\"", mode, step);
     if (fault == 0U) {
         (void)Screen_Cmd("main.t_fault.txt=\"--\"");
@@ -308,7 +324,7 @@ static const char *Screen_Load_Text(void)
  */
 static void Screen_Build_Sys(void)
 {
-    (void)Screen_Cmd("sys.t_fw.txt=\"V%lu.%lu.%lu\"",
+    (void)Screen_Cmd("sys.t_fw.txt=\"V%lu.%lu.%lu " SCREEN_RUN_EN "\"",
                      (unsigned long)((DART_FW_VERSION >> 16) & 0xFFU),
                      (unsigned long)((DART_FW_VERSION >> 8) & 0xFFU),
                      (unsigned long)(DART_FW_VERSION & 0xFFU));

@@ -23,6 +23,8 @@ gcc -std=c99 -Wall -I host_check/overlay -I host_check/stubs -I Application/Conf
 
 比赛降级分支（`DART_DEGRADE_ENABLE=1`）要单独编一次，在上面的命令里加 `-DDART_DEGRADE_ENABLE=1`，输出改名为 `check_fsm_degrade.exe` 再运行。
 
+各运行档位也可单独编：训练 `-DDART_RUN_MODE=1`，彩排再加 `-DDART_TRAIN_REHEARSAL=1`，比赛 `-DDART_RUN_MODE=2 -DDART_FEEDER_CALIBRATED=1`（不加后者应编译报错）。
+
 V1.4 新增供弹模块检查（真实 `feeder.c`，舵机为假实现）和视觉帧检查：
 
 ```powershell
@@ -83,7 +85,7 @@ V1.3 新增调参接口检查（真实 `dart_tune.c` + `mech_axis.c`，电机用
 gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application/ControlLayer -I Application/ModuleLayer host_check/check_tune.c Application/ControlLayer/dart_tune.c Application/ModuleLayer/mech_axis.c -o host_check/check_tune.exe
 ```
 
-V1.8 新增舵机调试接管检查（真实 `servo.c`，PWM 为假实现；需 `DART_TEST_MODE=1`）：
+V1.8 新增舵机调试接管检查（真实 `servo.c`，PWM 为假实现；只在调试档编译）：
 
 ```powershell
 gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application/DeviceLayer -I Application/DriverLayer host_check/check_servo.c Application/DeviceLayer/servo.c -o host_check/check_servo.exe

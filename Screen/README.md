@@ -18,6 +18,7 @@
 - 2026-11-17 第二版（当前）：重做“变力 · Yaw”调参页，主控 `screen_protocol.c` 接通，配色调浅。静态自检、Keil 编译 0 错误 0 告警、`host_check/check_screen` 20 项通过；人工用 USART HMI 打开，8 页加载、编译 0 错误，调试中开机页能进主页。**调参页模拟器点测、与妙板联调、下载到屏都还没做**，按下面“联调测试”从第 1 步第 2 条继续。
 - 2026-11-17 第三版（当前配色）：按 RobotPilots 视觉规范（VI）改配色，控件、坐标、事件和协议都没变。脚本自检通过（容器表、main.HMI、8 个页面校验可复算，13 张图解码与 PNG 逐像素一致）；**还没在编辑器里打开确认**。
 - 2026-11-17 第四版：总览页底部加一行标语与累计测试次数（已被第五版取代）。
+- 2026-12-11 第八版：总览页顶栏加运行档位 `t_run`（调试/训练/彩排/比赛），屏协议不变（仍 V3）；旧屏配新主控也能用，只是总览页不显示档位。脚本生成，main 页 23 个控件；**还没在编辑器里打开确认，没下载到屏**。
 - 2026-12-10 第七版：shot 页变力一列改为 **mm（两位小数）**，控件 `n_t*`/`n_tr` 改名 `x_t*`/`x_tr`；步长 细 0.10 mm / 粗 1.00 mm；0x10 载荷变力字段改为 0.01 mm，屏协议 V2 → **V3**，**屏和主控必须同时更新**。脚本生成，shot 页仍 42 控件；**还没在编辑器里打开确认，没下载到屏**。
 - 2026-12-10 第六版：shot 页底栏加“记位 TEACH”按钮（二次确认，按读取/应用取消），发 0x20 动作 15；底栏按钮缩窄重排。shot 页控件 42 个，已到 PAGE_D 上限，**再加控件须先删别的**。脚本已确认能逐字节复现第五版，再生成；**还没在编辑器里打开确认，没下载到屏**。
 - 2026-11-18 第五版：新增封面页 `cover`（页面 8）。开机页之后先进封面，大字显示“7 分钟的飞驰，源于 xxxx / 7000 次的测试”和进度条，点“进入控制台”进总览页；总览页左上角新增返回箭头回封面。总览页去掉第四版的标语行，导航按钮恢复原尺寸。主控改推 `cover.v_tot.val`，屏协议版本 1 → 2，**屏和主控必须同时更新**。脚本自检通过（9 页校验可复算），拆位脚本已在上位机按 TJC 语义模拟；**还没在编辑器里打开确认，没下载到屏**。
@@ -122,7 +123,7 @@ NOTE: HMI 格式是从样本逆向出来的，没有官方文档。页面校验�
 
 ```text
 lk=3                         每次状态推送都写；屏上每秒减 1，减到 0 显示 NO LINK
-main.t_state.txt="待机"       main.t_fault.txt="--"    main.n_shot.val=2
+main.t_run.txt="调试"   main.t_state.txt="待机"       main.t_fault.txt="--"    main.n_shot.val=2
 cover.v_tot.val=1234         （在封面页时推；累计测试次数，掉电保存，见主控 dart_param.c）
 main.x_f1.val=1234           main.x_f2.val=1230       （N×10）
 main.t_judge.txt="OK"        main.t_rc.txt / t_motor.txt / t_lc.txt
@@ -133,7 +134,7 @@ mech.n_lup.val=…  n_lmid / n_ldn / n_thome / n_lfast / n_lslow
 feed.n_s1a.val=…  n_s1b … n_s4b
 force.x_c1.val / x_c2.val / x_avg.val   force.t_lcs.txt="OK"
 force.va_mode.val=0   force.va_fb.val=0   force.x_tol.val=50
-sys.t_fw.txt="V0.2.0"  sys.n_pv.val=4  sys.t_load.txt="已载入"  sys.t_save.txt="--"  sys.n_sc.val=0   （在 sys 页时每 200 ms）
+sys.t_fw.txt="V0.2.0 DEBUG"  sys.n_pv.val=4  sys.t_load.txt="已载入"  sys.t_save.txt="--"  sys.n_sc.val=0   （在 sys 页时每 200 ms）
 <页>.t_msg.txt="已应用"       应用/保存结果提示
 ```
 

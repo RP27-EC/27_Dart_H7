@@ -14,7 +14,7 @@
  *     CommunityTask 解析，结果放在 g_judge(MemRW3 观察)。
  *  2. 舱门全开、比赛中、发射剩余时间必须来自有效且新鲜的裁判帧；
  *     离线或过期时一律视为不允许(拒绝原因见 g_judge.deny)。
- *  3. 测试模式(DART_TEST_MODE=1)下 Judge_Fire_Permit 旁路为允许，
+ *  3. 调试、训练档(DART_JUDGE_BYPASS)下 Judge_Fire_Permit 旁路为允许，
  *     但解析和 g_judge.deny 照常更新，可先观察再关旁路。
  *
  * Copyright 2026 RobotPilots

@@ -46,7 +46,7 @@ typedef struct {
 } servo_t;
 
 /* Exported macro ------------------------------------------------------------*/
-#define SERVO_DEBUG_ENABLE      (DART_TEST_MODE)   /* 调试接管随测试模式 */
+#define SERVO_DEBUG_ENABLE      (DART_DEBUG_IF_ENABLE) /* 接管随调试档 */
 #define SERVO_DEBUG_RANGE_DEG   (270.0f)           /* 270° 舵机满行程 */
 /* 脉宽 µs 换算为调试角 °，与 Servo_Angle_To_Pulse 互逆 */
 #define SERVO_PULSE_TO_DEG(p)   ((float)((p) - DART_SERVO_PULSE_MIN) * SERVO_DEBUG_RANGE_DEG / \

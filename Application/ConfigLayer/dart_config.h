@@ -76,14 +76,34 @@
 
 /* 供弹：开局第 1 发在滑块上；第 2~4 发由剪叉送镖、上膛勾镖 */
 #define DART_FEED_SLOT_PRELOAD       (1)    /* 1:开局剪叉槽预装第2发 */
+#ifndef DART_FEEDER_CALIBRATED
 #define DART_FEEDER_CALIBRATED       (0)    /* 1:供弹脉宽与勾镖位已标定 */
-#define DART_TEST_MODE               (1)    /* 1:测试，裁判许可旁路 */
+#endif
+
+/* 运行档位：换档只改 DART_RUN_MODE，下面的开关自动跟随 ----------------------
+ *   调试：调参与舵机接管开，裁判不检查，失败即中止
+ *   训练：调参与舵机接管关，裁判不检查，失败即中止；赛前彩排再把
+ *         DART_TRAIN_REHEARSAL 置 1，失败处理与比赛相同
+ *   比赛：调参与舵机接管、2.4G 关，裁判许可生效，失败降级继续发
+ * WARNING: 上场前必须为 DART_RUN_MATCH，总览页右上角应显示“比赛”。 */
+#define DART_RUN_DEBUG               (0)    /* 调试档 */
+#define DART_RUN_TRAIN               (1)    /* 训练档 */
+#define DART_RUN_MATCH               (2)    /* 比赛档 */
+#ifndef DART_RUN_MODE
+#define DART_RUN_MODE                (DART_RUN_DEBUG) /* 当前档位 */
+#endif
+#ifndef DART_TRAIN_REHEARSAL
+#define DART_TRAIN_REHEARSAL         (0)    /* 1:赛前彩排，仅训练档 */
+#endif
+#define DART_DEBUG_IF_ENABLE         (DART_RUN_MODE == DART_RUN_DEBUG) /* 调参/舵机接管 */
+#define DART_JUDGE_BYPASS            (DART_RUN_MODE != DART_RUN_MATCH) /* 裁判许可旁路 */
 
 /* 比赛降级：测力/力闭环失败改用该发位置表，视觉失败改用预设角，继续发；
- * 电机离线、轴故障、未找零仍禁止发射。默认随正式配置开启，测试配置
- * 下保持"失败即中止"以便暴露问题。 */
+ * 电机离线、轴故障、未找零仍禁止发射。比赛档与彩排开启，调试、训练
+ * 档保持"失败即中止"以便暴露问题。 */
 #ifndef DART_DEGRADE_ENABLE
-#define DART_DEGRADE_ENABLE          (DART_TEST_MODE == 0) /* 1:失败降级继续发 */
+#define DART_DEGRADE_ENABLE          ((DART_RUN_MODE == DART_RUN_MATCH) || \
+                                      (DART_TRAIN_REHEARSAL != 0)) /* 1:降级继续发 */
 #endif
 
 #define DART_IWDG_ENABLE             (0)    /* 看门狗，人工验证后再开 */
@@ -101,7 +121,7 @@
 #define DART_JUDGE_ENABLE            (1)    /* 裁判解析 USART1 */
 #define DART_VISION_ENABLE           (0)    /* 小电脑 USB CDC，协议待约定 */
 #define DART_SCREEN_ENABLE           (1)    /* 串口屏 USART10 */
-#define DART_LINK24G_ENABLE          (1)    /* 2.4G 占 UART8，仅测试 */
+#define DART_LINK24G_ENABLE          (DART_RUN_MODE != DART_RUN_MATCH) /* 2.4G，比赛关 */
 #define DART_LOADCELL_ENABLE         (1)    /* 双路 HX711 测力 */
 #define DART_TF_LOG_ENABLE           (1)    /* RP_Log 日志 UART7 */
 #define DART_PARAM_STORE_ENABLE      (1)    /* Flash 扇区 7 存参数 */
@@ -112,7 +132,7 @@
 #define SHOT_TOTAL_SAVE_DELAY_MS     (3000U)   /* 计数变化后静置再存 ms */
 #define SHOT_TOTAL_RETRY_MS          (30000U)  /* 自动保存失败后重试 ms */
 /* NOTE: 比赛配置不自动写 Flash，避免赛中 SAFE 间隙擦扇区停顿 */
-#define SHOT_TOTAL_AUTOSAVE_ENABLE   (DART_TEST_MODE) /* 1:自动保存计数 */
+#define SHOT_TOTAL_AUTOSAVE_ENABLE   (DART_RUN_MODE != DART_RUN_MATCH) /* 1:自动保存计数 */
 
 /* 测力 HX711 x2：A 通道增益 128，CommunityTask 10ms 查询 ----------------*/
 #define LOADCELL_TIMEOUT_MS          (200U)    /* 无新样本判离线 ms */
@@ -374,11 +394,26 @@
                                        TENSION_POS_HOME, TENSION_POS_HOME }
 
 /* 配置保护 ----------------------------------------------------------------*/
-#if (DART_TEST_MODE == 0) && (DART_JUDGE_ENABLE == 0)
-#error "正式配置(DART_TEST_MODE=0)必须先实现并启用裁判系统"
+#if (DART_RUN_MODE != DART_RUN_DEBUG) && (DART_RUN_MODE != DART_RUN_TRAIN) && \
+    (DART_RUN_MODE != DART_RUN_MATCH)
+#error "DART_RUN_MODE 只能是调试、训练、比赛三档之一"
 #endif
-#if (DART_LINK24G_ENABLE != 0) && (DART_TEST_MODE == 0)
-#error "2.4G 基地同步只用于测试，正式配置必须关闭"
+#if (DART_TRAIN_REHEARSAL != 0) && (DART_RUN_MODE != DART_RUN_TRAIN)
+#error "赛前彩排 DART_TRAIN_REHEARSAL 只能在训练档打开"
+#endif
+#if (DART_RUN_MODE == DART_RUN_MATCH)
+#if (DART_JUDGE_ENABLE == 0)
+#error "比赛档必须启用裁判系统"
+#endif
+#if (DART_LINK24G_ENABLE != 0)
+#error "比赛档必须关闭 2.4G 基地同步"
+#endif
+#if (DART_DEGRADE_ENABLE == 0)
+#error "比赛档必须开启失败降级"
+#endif
+#if (DART_FEEDER_CALIBRATED == 0)
+#error "比赛档要求供弹已标定(DART_FEEDER_CALIBRATED=1)，否则只能打第 1 发"
+#endif
 #endif
 
 /* Exported functions --------------------------------------------------------*/
