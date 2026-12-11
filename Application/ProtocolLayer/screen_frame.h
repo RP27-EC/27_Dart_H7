@@ -14,8 +14,9 @@
  *     CRC16-Modbus：反射多项式 0xA001，初值 0xFFFF，无最终异或
  *     (屏端 crcrest 1,0xffff；与 26 国赛屏协议相同)。
  *  3. 按字节流解析，不依赖空闲中断分帧；CRC 或长度错误时丢弃并从下一字节重新找帧头。
- *  4. 页面 ID 与屏工程页面顺序一致：0 start、1 main、2 shot、3 mech、4 feed、
- *     5 force、6 keybdB、7 sys、8 cover(封面，V2 新增，开机页之后进入)。
+ *  4. 页面 ID 与屏工程页面顺序一致：0 start、1 main、2 shot、3 diag、4 rec、
+ *     5 chk、6 keybdB、7 sys、8 cover(封面)、9~12 help1~help4(使用说明)。
+ *     V4 起 3~5 由上膛/舵机/力控改为故障/记录/检查，0x11~0x13 取消。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -28,7 +29,7 @@
 #include <stdint.h>
 
 /* Exported constants --------------------------------------------------------*/
-#define SCREEN_PROTO_VERSION     (3U)     /* V3 变力改 0.01mm */
+#define SCREEN_PROTO_VERSION     (4U)     /* V4 页面按场景重排 */
 #define SCREEN_SOF               (0xA6U)  /* 帧头 */
 #define SCREEN_HEAD_LEN          (3U)     /* 帧头+CMD+LEN B */
 #define SCREEN_PAYLOAD_MAX       (48U)    /* 载荷上限 B */
@@ -37,6 +38,8 @@
 #define SCREEN_SHOT_PAYLOAD_LEN  (40U)    /* 0x10 载荷：10 个 int32 */
 #define SCREEN_ACT_TEACH_BASE    (10)     /* 0x20 动作 11~14=记第1~4发位置 */
 #define SCREEN_ACT_TEACH_ALL     (15)     /* 0x20 动作 15=四发都记当前位置 */
+#define SCREEN_ACT_PAGE_PREV     (21)     /* 0x20 动作 21=列表上一页 */
+#define SCREEN_ACT_PAGE_NEXT     (22)     /* 0x20 动作 22=列表下一页 */
 
 /* Exported types ------------------------------------------------------------*/
 /**
@@ -46,10 +49,7 @@ typedef enum {
     SCREEN_CMD_PAGE   = 0x01,   /* 进入页面/请求回读，载荷 1B 页面 ID */
     SCREEN_CMD_HB     = 0x02,   /* 心跳，载荷 1B 页面 ID */
     SCREEN_CMD_SHOT   = 0x10,   /* 变力/Yaw 调参，载荷见 screen_shot_t */
-    SCREEN_CMD_MECH   = 0x11,   /* 上膛参数(主控暂未接) */
-    SCREEN_CMD_FEED   = 0x12,   /* 舵机脉宽(主控暂未接) */
-    SCREEN_CMD_FORCE  = 0x13,   /* 力控设置(主控暂未接) */
-    SCREEN_CMD_ACTION = 0x20,   /* 动作：1保存 2去皮(未接) 11~15记位 */
+    SCREEN_CMD_ACTION = 0x20,   /* 1保存 11~15记位 21/22翻页 */
 } screen_cmd_e;
 
 /**
@@ -59,12 +59,16 @@ typedef enum {
     SCREEN_PAGE_START = 0,      /* 开机 */
     SCREEN_PAGE_MAIN,           /* 总览/导航 */
     SCREEN_PAGE_SHOT,           /* 变力 / Yaw 调参 */
-    SCREEN_PAGE_MECH,           /* 上膛参数 */
-    SCREEN_PAGE_FEED,           /* 舵机 */
-    SCREEN_PAGE_FORCE,          /* 测力 / 力控 */
+    SCREEN_PAGE_DIAG,           /* 当前故障 */
+    SCREEN_PAGE_REC,            /* 最近记录 */
+    SCREEN_PAGE_CHK,            /* 赛前检查 */
     SCREEN_PAGE_KEYBD,          /* 系统键盘 */
     SCREEN_PAGE_SYS,            /* 系统 / 存储 */
     SCREEN_PAGE_COVER,          /* 封面：累计测试次数 */
+    SCREEN_PAGE_HELP1,          /* 说明：遥控器 */
+    SCREEN_PAGE_HELP2,          /* 说明：操作流程 */
+    SCREEN_PAGE_HELP3,          /* 说明：串口屏 */
+    SCREEN_PAGE_HELP4,          /* 说明：安全规则 */
     SCREEN_PAGE_NUM,            /* 页面总数 */
 } screen_page_e;
 

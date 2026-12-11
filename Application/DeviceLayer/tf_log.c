@@ -18,6 +18,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "tf_log.h"
 #include "cmsis_os.h"
+#include "main.h"
 #include <stdarg.h>
 #include <stdio.h>
 #if DART_TF_LOG_ENABLE
@@ -35,8 +36,10 @@ volatile log_stat_t g_log_stat;      /* 日志统计 */
 static const char *const s_evt_name[LOG_EVT_NUM] = {
     "BOOT", "MODE", "STEP", "RELEASED", "MANUAL_RELEASE", "UNLOAD_DONE",
     "SAFE_RETREAT", "FIRE_DENIED", "ABORTED", "FAULT_SET", "FAULT_CLEAR",
-    "DEGRADE", "PARK", "PRESET",
+    "DEGRADE", "PARK", "PRESET", "START_DENIED", "UNLOAD_DENIED", "FORCE_FAIL",
 };
+static log_rec_t s_rec[LOG_REC_MAX];   /* 最近事件环 */
+static uint32_t  s_rec_total;          /* 累计记录条数 */
 
 /* Private functions ---------------------------------------------------------*/
 static void Log_Count(bool ok)
@@ -47,6 +50,27 @@ static void Log_Count(bool ok)
     } else {
         g_log_stat.dropped++;
     }
+    taskEXIT_CRITICAL();
+}
+
+/**
+ * @brief  记入最近事件环；步骤、模式切换等正常事件不记
+ */
+static void Log_Rec_Push(log_event_e code, int32_t arg)
+{
+    log_rec_t *rec;
+
+    if ((code == LOG_EVT_SHOT_STEP) || (code == LOG_EVT_MODE_CHANGE) ||
+        (((code == LOG_EVT_PARK) || (code == LOG_EVT_PRESET)) && (arg == 1)) ||
+        ((code == LOG_EVT_SAFE_RETREAT) && (arg == 0))) {
+        return;
+    }
+    taskENTER_CRITICAL();
+    rec = &s_rec[s_rec_total % LOG_REC_MAX];
+    rec->ms = HAL_GetTick();
+    rec->arg = arg;
+    rec->code = (uint8_t)code;
+    s_rec_total++;
     taskEXIT_CRITICAL();
 }
 
@@ -111,9 +135,11 @@ bool Log_Event(log_event_e code, int32_t arg)
     if (code < LOG_EVT_NUM) {
         name = s_evt_name[code];
     }
-    if (code == LOG_EVT_FAULT_SET) {
+    Log_Rec_Push(code, arg);
+    if ((code == LOG_EVT_FAULT_SET) || (code == LOG_EVT_FORCE_FAIL)) {
         level = LOG_LVL_ERROR;
-    } else if ((code == LOG_EVT_FIRE_DENIED) || (code == LOG_EVT_SHOT_ABORTED)) {
+    } else if ((code == LOG_EVT_FIRE_DENIED) || (code == LOG_EVT_SHOT_ABORTED) ||
+               (code == LOG_EVT_START_DENIED) || (code == LOG_EVT_UNLOAD_DENIED)) {
         level = LOG_LVL_WARN;
     }
     return Log_Write(level, "evt", (int)code, "EVT %s arg=%ld", name, (long)arg);
@@ -146,4 +172,29 @@ uint32_t Log_Get_Total_Shot_Count(void)
 uint32_t Log_Get_Drop_Count(void)
 {
     return g_log_stat.dropped;
+}
+
+/**
+ * @brief  累计记录条数(只增，用于判断有无新事件)
+ */
+uint32_t Log_Rec_Total(void)
+{
+    return s_rec_total;
+}
+
+/**
+ * @brief  读取最近第 back 条事件，0 为最新
+ * @retval false 没有这一条
+ */
+bool Log_Rec_Get(uint32_t back, log_rec_t *rec)
+{
+    bool ok = false;
+
+    taskENTER_CRITICAL();
+    if ((back < s_rec_total) && (back < LOG_REC_MAX)) {
+        *rec = s_rec[(s_rec_total - 1U - back) % LOG_REC_MAX];
+        ok = true;
+    }
+    taskEXIT_CRITICAL();
+    return ok;
 }

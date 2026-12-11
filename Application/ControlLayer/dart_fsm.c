@@ -274,6 +274,7 @@ static void Fsm_Try_Start(uint32_t now)
 {
     s_fsm.last_start_deny = Fsm_Start_Check();
     if (s_fsm.last_start_deny != 0U) {
+        (void)Log_Event(LOG_EVT_START_DENIED, (int32_t)s_fsm.last_start_deny);
         s_fsm.batch_active = false;
         return;
     }
@@ -312,6 +313,7 @@ static void Fsm_Try_Resume(bool feed_confirmed, uint32_t now)
     }
     s_fsm.last_start_deny = deny;
     if (deny != 0U) {
+        (void)Log_Event(LOG_EVT_START_DENIED, (int32_t)deny);
         return;
     }
     if (feed_broken) {
@@ -406,6 +408,10 @@ static bool Fsm_Handle_Force_Fail(uint32_t now)
     if (!Tension_Force_Failed()) {
         return true;
     }
+    (void)Log_Event(LOG_EVT_FORCE_FAIL, (int32_t)g_force_ctrl.err);
+    (void)Log_Printf(LOG_LVL_ERROR, "FORCE shot=%u target=%ldmN last=%ldmN trim=%ld",
+                     (unsigned)s_fsm.shot_no, (long)(g_force_ctrl.target_n * 1000.0f),
+                     (long)(g_force_ctrl.last_n * 1000.0f), (long)g_force_ctrl.trim);
 #if DART_DEGRADE_ENABLE
     if (Tension_Force_Fallback(now)) {
         Fsm_Degrade(DART_DEGRADE_FORCE);
@@ -693,6 +699,7 @@ static void Fsm_Unload_Start(uint32_t now)
 {
     s_fsm.last_unload_deny = Fsm_Unload_Check();
     if (s_fsm.last_unload_deny != 0U) {
+        (void)Log_Event(LOG_EVT_UNLOAD_DENIED, (int32_t)s_fsm.last_unload_deny);
         return;
     }
     Fsm_Manual_Discard_Abort();

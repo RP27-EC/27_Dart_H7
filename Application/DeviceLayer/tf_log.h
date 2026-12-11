@@ -46,6 +46,9 @@ typedef enum {
     LOG_EVT_DEGRADE,          /* 比赛降级，arg=降级位 */
     LOG_EVT_PARK,             /* 收机，arg=1执行/0拒绝 */
     LOG_EVT_PRESET,           /* 找零后去记忆点 1执行/0拒绝 */
+    LOG_EVT_START_DENIED,     /* 启动被拒，arg=原因掩码 */
+    LOG_EVT_UNLOAD_DENIED,    /* 卸力被拒，arg=原因掩码 */
+    LOG_EVT_FORCE_FAIL,       /* 力环失败，arg=force_err_e */
     LOG_EVT_NUM,              /* 事件总数 */
 } log_event_e;
 
@@ -69,6 +72,17 @@ typedef struct {
     uint16_t reserved;        /* 保留 */
 } log_stat_t;
 
+/**
+ * @brief  最近事件(RAM，断电清空，供串口屏显示)
+ */
+typedef struct {
+    uint32_t ms;              /* 发生时刻 ms */
+    int32_t  arg;             /* 事件参数 */
+    uint8_t  code;            /* 事件码 log_event_e */
+} log_rec_t;
+
+#define LOG_REC_MAX  (32U)    /* 最近事件条数，够翻 5 页 */
+
 /* Exported variables --------------------------------------------------------*/
 extern volatile log_stat_t g_log_stat;
 
@@ -83,5 +97,7 @@ bool Log_Write(log_level_e level, const char *file, int line, const char *fmt, .
 void Log_Poll(uint32_t now);
 uint32_t Log_Get_Total_Shot_Count(void);
 uint32_t Log_Get_Drop_Count(void);
+uint32_t Log_Rec_Total(void);
+bool Log_Rec_Get(uint32_t back, log_rec_t *rec);
 
 #endif /* __TF_LOG_H */

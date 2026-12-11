@@ -297,6 +297,16 @@ bool Log_Event(log_event_e code, int32_t arg)
     return false;
 }
 
+force_ctrl_t g_force_ctrl;
+bool Log_Write(log_level_e level, const char *file, int line, const char *fmt, ...)
+{
+    (void)level;
+    (void)file;
+    (void)line;
+    (void)fmt;
+    return false;
+}
+
 /* ---------- 2.4G ---------- */
 void Link24g_Notify_Shot(uint8_t shot_no) { g_link_sync_cnt++; g_link_sync_shot = shot_no; }
 void Dart_Param_Shot_Inc(void) { g_shot_inc_cnt++; }

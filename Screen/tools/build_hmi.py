@@ -2,7 +2,7 @@
 """不经 USART HMI 编辑器，直接生成 RP27 镖架串口屏工程 RP27_Dart_Screen.HMI。
 
 输入：
-  ../images/NN_*.png      render_bg.py 渲染的 13 张背景(常态/按下态)
+  ../images/NN_*.png      render_bg.py 渲染的 30 张图(背景与封面数字)
   26 国赛工程 HMI          提供字库、控件模板和系统键盘页 keybdB
 输出：
   ../RP27_Dart_Screen.HMI
@@ -31,9 +31,9 @@ OUT = os.path.join(ROOT, 'RP27_Dart_Screen.HMI')
 SRC26 = r'G:\STM32_ALL\RM\code\26_code\uart_cotrol.HMI'
 
 # 与 render_bg.PIC_ORDER 一致；封面相关图片追加在末尾
-PIC_ORDER = ['start', 'main', 'main_p', 'shot', 'shot_p', 'mech', 'mech_p',
-             'feed', 'feed_p', 'force', 'force_p', 'sys', 'sys_p',
-             'cover', 'cover_p'] + ['cd%d' % i for i in range(10)] + ['cdz']
+PIC_ORDER = ['start', 'main', 'main_p', 'shot', 'shot_p', 'diag', 'diag_p',
+             'rec', 'rec_p', 'chk', 'chk_p', 'sys', 'sys_p',
+             'cover', 'cover_p'] + ['cd%d' % i for i in range(10)] + ['cdz'] + L.HELP
 PIC = {n: i for i, n in enumerate(PIC_ORDER)}
 PID = L.PID
 C565 = L.C565
@@ -362,8 +362,8 @@ def pad_and_sign(pg, make_dummy, pad_obj=0, pad_sec='codesload'):
 # ============================================================================
 # 串口屏 -> 主控 帧：A6 | CMD | LEN | 载荷(int32 小端) | CRC16-Modbus(低字节在前)
 # ============================================================================
-CMD_PAGE, CMD_HB, CMD_SHOT, CMD_MECH, CMD_FEED, CMD_FORCE, CMD_ACT = 0x01, 0x02, 0x10, 0x11, 0x12, 0x13, 0x20
-ACT_SAVE, ACT_TARE = 1, 2
+CMD_PAGE, CMD_HB, CMD_SHOT, CMD_ACT = 0x01, 0x02, 0x10, 0x20
+ACT_SAVE, ACT_PREV, ACT_NEXT = 1, 21, 22
 ACT_TEACH_ALL = 15          # 记变力当前位置为四发基准(主控 screen_protocol V1.2)
 
 
@@ -498,7 +498,7 @@ class PageBuilder:
         seta(ob, 'ycen', 1)
         txt = w.get('txt', '') if w.get('label') is None else ''
         seta(ob, 'txt', txt)
-        seta(ob, 'txt_maxl', max(8, len(txt.encode('gb2312'))))
+        seta(ob, 'txt_maxl', max(8, w.get('maxl', 0), len(txt.encode('gb2312'))))
         setcode(ob, 'codesup', up_code)
         return ob
 
@@ -540,13 +540,6 @@ def fields(page, kinds):
     return [w for w in L.PAGES[page]['widgets'] if w['kind'] in kinds]
 
 
-def common_tail(pb, page, apply_cmd=None, apply_vals=None):
-    pb.text(L.MSG)
-    pb.button(L.B_READ, page_frame(page) + ['t_msg.txt="已请求回读"'])
-    if apply_cmd is not None:
-        pb.button(L.B_APPLY, frame_vals(apply_cmd, apply_vals) + ['t_msg.txt="已发送，等待主控回读"'])
-
-
 def build_start(tpl):
     pb = PageBuilder(tpl, 'start')
     bar = pb.add(T_BAR, 'j0', W('start', 'j0')['rect'])
@@ -574,10 +567,8 @@ def build_main(tpl):
         elif k == 'btn':
             if w.get('back'):
                 pb.button(w, ['page cover'])     # 封面加载时自己发页面帧
-            elif w['target']:
-                pb.button(w, page_frame(w['target']) + ['page %s' % w['target']])
             else:
-                pb.button(w, page_frame('main'))
+                pb.button(w, page_frame(w['target']) + ['page %s' % w['target']])
     pb.timer(W('main', 'tm0'), link_update())
     pb.timer(W('main', 'tm1'), heartbeat('main'))
     return pb.build()
@@ -634,7 +625,10 @@ def build_cover(tpl):
             seta(bar, 'pco', C565['blue'])
             seta(bar, 'val', 0)
         elif k == 'btn':
-            pb.button(w, page_frame('main') + ['page main'])
+            # 防误触：3 s 内按两次才进
+            pb.button(w, ['if(va_cf.val==0)', '{', '  va_cf.val=1', '  b_enter.txt="再按一次进入"',
+                          '  tm3.en=1', '}else', '{', '  tm3.en=0']
+                      + ['  ' + x for x in page_frame('main')] + ['  page main', '}'])
         elif k == 'var':
             # v_tot 全局，主控写 cover.v_tot.val；v_last 初值取不可能的次数，进页必刷新
             val = 10000000 if w['name'] == 'v_last' else w.get('val', 0)
@@ -642,15 +636,33 @@ def build_cover(tpl):
     pb.timer(W('cover', 'tm0'), link_update())
     pb.timer(W('cover', 'tm1'), heartbeat('cover'))
     pb.timer(W('cover', 'tm2'), cover_digits_code())
+    pb.timer(W('cover', 'tm3'), ['va_cf.val=0', 'b_enter.txt="进入控制台"', 'tm3.en=0'])
     return pb.build()
 
 
-def build_param_page(tpl, page, cmd, order):
+def build_view(tpl, page):
+    """只显示的页面(故障/记录/检查)：返回、状态文字、可选上下翻页、心跳。"""
+    act = {'b_prev': ACT_PREV, 'b_next': ACT_NEXT}
     pb = PageBuilder(tpl, page)
-    pb.button(L.BACK, ['page main'])
-    for w in fields(page, ('xf', 'num')):
-        pb.number(w, editable=True)
-    common_tail(pb, page, cmd, ['%s.val' % n for n in order])
+    setcode(pb.objs[0], 'codesload', link_update())
+    for w in L.PAGES[page]['widgets']:
+        k = w['kind']
+        if k == 'txt':
+            pb.text(w)
+        elif k in ('shownum', 'showxf'):
+            pb.number(w, editable=False)
+        elif k == 'btn':
+            pb.button(w, ['page main'] if w.get('back') else frame_const(CMD_ACT, [act[w['name']], 0, 0, 0]))
+    pb.timer(W(page, 'tm0'), link_update())
+    pb.timer(W(page, 'tm1'), heartbeat(page))
+    return pb.build()
+
+
+def build_help(tpl, page):
+    pb = PageBuilder(tpl, page)
+    setcode(pb.objs[0], 'codesload', page_frame(page))
+    for w in L.PAGES[page]['widgets']:
+        pb.button(w, ['page %s' % ('main' if w.get('back') else w['to'])])
     return pb.build()
 
 
@@ -689,38 +701,9 @@ def build_shot(tpl):
         '  va_cf.val=0'] + ['  ' + s for s in frame_const(CMD_ACT, [ACT_TEACH_ALL, 0, 0, 0])] + [
         '  t_msg.txt="已发送记位"', '}'])
     pb.var(W('shot', 'va_cf'))
-    pb.button(W('shot', 'b_read'), ['va_cf.val=0'] + page_frame('shot') + ['t_msg.txt="已请求回读"'])
+    pb.button(W('shot', 'b_read'), ['va_cf.val=0'] + page_frame('shot') + ['t_msg.txt="已撤销改动"'])
     pb.button(W('shot', 'b_apply'), ['va_cf.val=0'] + frame_vals(CMD_SHOT, shot_apply_order())
               + ['t_msg.txt="已发送"'])
-    return pb.build()
-
-
-def force_btn_text():
-    """按 va_mode/va_fb 刷新两个选择按钮的文字。"""
-    return ['if(va_mode.val==0)', '{', '  b_mode.txt="位置"', '}else', '{', '  b_mode.txt="力闭环"', '}',
-            'if(va_fb.val==0)', '{', '  b_fb.txt="均值"', '}else if(va_fb.val==1)', '{', '  b_fb.txt="测力1"',
-            '}else', '{', '  b_fb.txt="测力2"', '}']
-
-
-def build_force(tpl):
-    pb = PageBuilder(tpl, 'force')
-    pb.button(L.BACK, ['page main'])
-    pb.text(dict(W('force', 't_link'), xcen=2))
-    for n in ('x_c1', 'x_c2', 'x_avg'):
-        pb.number(W('force', n), editable=False)
-    pb.text(W('force', 't_lcs'))
-    pb.button(W('force', 'b_mode'), ['if(va_mode.val==0)', '{', '  va_mode.val=1', '}else', '{',
-                                    '  va_mode.val=0', '}'] + force_btn_text(), vscope=1)
-    pb.button(W('force', 'b_fb'), ['va_fb.val++', 'if(va_fb.val>2)', '{', '  va_fb.val=0', '}']
-              + force_btn_text(), vscope=1)
-    pb.number(W('force', 'x_tol'), editable=True)
-    pb.var(W('force', 'va_mode'), vscope=1)
-    pb.var(W('force', 'va_fb'), vscope=1)
-    pb.button(W('force', 'b_tare'), frame_const(CMD_ACT, [ACT_TARE, 0, 0, 0]) + ['t_msg.txt="已发送去皮请求"'])
-    common_tail(pb, 'force', CMD_FORCE, ['va_mode.val', 'va_fb.val', 'x_tol.val'])
-    # 按钮文字由变量刷新，主控只需写 va_mode/va_fb
-    pb.timer(W('force', 'tm0'), link_update() + force_btn_text())
-    pb.timer(W('force', 'tm1'), heartbeat('force'))
     return pb.build()
 
 
@@ -737,8 +720,8 @@ def build_sys(tpl):
         '  t_msg.txt="已发送保存请求"', '}'])
     pb.var(W('sys', 'va_cf'))
     pb.text(L.MSG)
-    pb.button(L.B_READ, page_frame('sys') + ['t_msg.txt="已请求回读"'])
     pb.timer(W('sys', 'tm0'), ['va_cf.val=0', 't_msg.txt=""', 'tm0.en=0'])
+    pb.timer(W('sys', 'tm1'), heartbeat('sys'))
     return pb.build()
 
 
@@ -826,10 +809,10 @@ def main():
     pages[PID['start']] = build_start(tpl)
     pages[PID['main']] = build_main(tpl)
     pages[PID['shot']] = build_shot(tpl)
-    pages[PID['mech']] = build_param_page(tpl, 'mech', CMD_MECH, [n for n, _, _ in L.MECH_FIELDS])
-    pages[PID['feed']] = build_param_page(tpl, 'feed', CMD_FEED,
-                                          sum([['n_s%da' % i, 'n_s%db' % i] for i in range(1, 5)], []))
-    pages[PID['force']] = build_force(tpl)
+    for n in ('diag', 'rec', 'chk'):
+        pages[PID[n]] = build_view(tpl, n)
+    for n in L.HELP:
+        pages[PID[n]] = build_help(tpl, n)
     pages[PID['keybdB']] = restyle_keyboard(fs['6.pa'])
     pages[PID['sys']] = build_sys(tpl)
     pages[PID['cover']] = build_cover(tpl)

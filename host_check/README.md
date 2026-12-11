@@ -23,6 +23,12 @@ gcc -std=c99 -Wall -I host_check/overlay -I host_check/stubs -I Application/Conf
 
 比赛降级分支（`DART_DEGRADE_ENABLE=1`）要单独编一次，在上面的命令里加 `-DDART_DEGRADE_ENABLE=1`，输出改名为 `check_fsm_degrade.exe` 再运行。
 
+串口屏文字表与最近事件环（`screen_text.h`、`tf_log.c`）：
+
+```powershell
+gcc -std=c99 -Wall -I host_check/stubs_log -I host_check/stubs -I Application/ConfigLayer -I Application/ControlLayer -I Application/ModuleLayer -I Application/DeviceLayer -I Application/ProtocolLayer host_check/check_screen_text.c Application/DeviceLayer/tf_log.c -o host_check/check_screen_text.exe
+```
+
 各运行档位也可单独编：训练 `-DDART_RUN_MODE=1`，彩排再加 `-DDART_TRAIN_REHEARSAL=1`，比赛 `-DDART_RUN_MODE=2 -DDART_FEEDER_CALIBRATED=1`（不加后者应编译报错）。
 
 V1.4 新增供弹模块检查（真实 `feeder.c`，舵机为假实现）和视觉帧检查：
@@ -97,6 +103,7 @@ gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application
 |---|---|---|
 | check_fsm | 111；降级版 114（2026-12-10） | 状态机；V1.9 找零后变力自动去记忆点（只一次、等找零回 home、无预设不动、调参期间等待）；V1.0 增加力闭环钩子（取消、冻结、F小记录、失败转故障）；V1.2 释放一发累计计数 +1；V1.3 调参命令字的模式门控、退出、上膛储能拒绝、参数截断；V1.4 第 2～4 发送镖勾镖顺序、储弹放行次数、勾镖段/放行中止后的恢复与不重复放行、视觉精瞄等待/失败/目标变化重瞄、力环与视觉降级 |
 | check_feeder | 22（2026-11-28） | 供弹三动作、放行后立即挡回、中止挡回与确认、发序规则 |
+| check_screen_text | 116（2026-12-12） | 屏上文字表非空、GB2312 合法、一行放得下，表长与枚举一致；拒绝原因选字；事件文字越界保护；最近事件环 |
 | check_vision | 7（2026-11-28） | 视觉帧往返、垃圾字节重同步、粘包拆包、CRC8/CRC16 错误丢弃、回传帧字段位置 |
 | check_tune | 43（2026-12-10） | 未找零点动与速度统计、单轴找零回 home、GOTO 统计、往返计数与停止、参数截断与找零方向固定、卸力与退出、上膛 MID 保护和储能变化即停；V1.8 未写回计数 `par_dirty`、上膛越过 MID 或未找零拒绝卸力；越过 MID 的 GOTO 按 `move_rpm` 限速、上限 `LOADER_TUNE_SLOW_MAX`；在线最高转速 `par[].speed_max` 截断到 `*_SPEED_HARD_MAX`、默认限速跟随 |
 | check_servo | 8（2026-12-10） | 调试接管角度初值等于上电脉宽、安全档内接管、已储能不接管撒放器、离开安全档清 enable 且回到安全档不自动恢复 |

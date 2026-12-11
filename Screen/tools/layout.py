@@ -37,6 +37,7 @@ C = {
     'line':      (62, 70, 104),
     'field':     (12, 12, 16),      # 输入框底，最深便于读数
     'red':       (255, 96, 110),    # 仅功能提示
+    'amber':     (255, 190, 80),    # 仅功能提示：提醒
     'text':      (240, 242, 248),
     'muted':     (170, 176, 192),
     'dim':       (118, 124, 140),
@@ -67,16 +68,21 @@ C565 = {k: rgb565(v) for k, v in C.items()}
 
 # ---- 页面 -------------------------------------------------------------------
 # 页面 ID 顺序即文件顺序；keybdB 沿用 26 工程系统键盘页
-PAGE_ORDER = ['start', 'main', 'shot', 'mech', 'feed', 'force', 'keybdB', 'sys', 'cover']
+PAGE_ORDER = ['start', 'main', 'shot', 'diag', 'rec', 'chk', 'keybdB', 'sys', 'cover',
+              'help1', 'help2', 'help3', 'help4']
 PID = {n: i for i, n in enumerate(PAGE_ORDER)}
 
 TITLE = {
     'main':  ('RP27 DART', '镖架控制台'),
-    'shot':  ('SHOT', '变力 · Yaw'),
-    'mech':  ('MECH', '上膛 · 零位'),
-    'feed':  ('SERVO', '供弹 · 扳机'),
-    'force': ('FORCE', '测力 · 力控'),
+    'shot':  ('SHOT', '偏置'),
+    'diag':  ('FAULT', '故障'),
+    'rec':   ('LOG', '最近记录'),
+    'chk':   ('CHECK', '赛前检查'),
     'sys':   ('SYSTEM', '系统 · 存储'),
+    'help1': ('HELP', '1/4 遥控器'),
+    'help2': ('HELP', '2/4 操作流程'),
+    'help3': ('HELP', '3/4 串口屏'),
+    'help4': ('HELP', '4/4 安全与规则'),
 }
 
 # 输入框统一高度
@@ -97,8 +103,7 @@ def wd(kind, name, rect, **kw):
 
 BACK = wd('btn', 'b_back', (0, 0, 46, 34), label='', back=True)
 MSG = wd('txt', 't_msg', (8, 232, 250, 30), font=0, pco='muted', txt='', maxl=40)
-B_READ = wd('btn', 'b_read', (266, 228, 96, 38), label='读取', sub='READ')
-B_APPLY = wd('btn', 'b_apply', (370, 228, 102, 38), label='应用', sub='APPLY', primary=True)
+
 
 PAGES = {}
 
@@ -113,15 +118,15 @@ PAGES['start'] = dict(widgets=[
 # 页面脚本按 v_tot 拆位后改各位的 picc，指向 cd0~cd9(亮)/cdz(前导 0，暗)。
 SHOT_TOTAL_TARGET = 7000                     # 标语中的目标次数，只画在背景
 COVER_DIGITS = 4                             # 显示位数，超过 9999 显示 9999
-COVER_DIG_W, COVER_DIG_H = 40, 60            # 每位切图框
-COVER_DIG_X, COVER_DIG_Y = 96, 100           # 第 1 位左上角
+COVER_DIG_W, COVER_DIG_H = 34, 50            # 每位切图框
+COVER_DIG_X, COVER_DIG_Y = 70, 126           # 第 1 位左上角
 COVER_DIG_RECTS = [(COVER_DIG_X + i * COVER_DIG_W, COVER_DIG_Y, COVER_DIG_W, COVER_DIG_H)
                    for i in range(COVER_DIGITS)]
 PAGES['cover'] = dict(widgets=[
-    wd('txt', 't_link', (378, 7, 94, 20), font=3, pco='dim', txt='NO LINK', maxl=10, xcen=2),
+    wd('txt', 't_link', (378, 250, 94, 18), font=3, pco='dim', txt='NO LINK', maxl=10, xcen=2),
 ] + [wd('dig', 't_d%d' % i, r) for i, r in enumerate(COVER_DIG_RECTS)] + [
-    wd('bar', 'j0', (50, 178, 380, 6)),      # 进度 = 次数 / 7000
-    wd('btn', 'b_enter', (140, 210, 200, 44), label='进入控制台', sub='ENTER CONSOLE', primary=True),
+    wd('bar', 'j0', (66, 188, 348, 5)),      # 进度 = 次数 / 7000
+    wd('btn', 'b_enter', (140, 212, 200, 46), label=None, font=0, txt='进入控制台', maxl=16, primary=True),
     wd('var', 'v_tot', None, val=0),         # 主控写入的累计次数(全局)
     wd('var', 'v_last', None, val=0),        # 上次已显示的值
     wd('var', 'v_r', None, val=0),           # 拆位余数
@@ -131,30 +136,29 @@ PAGES['cover'] = dict(widgets=[
     wd('tmr', 'tm0', None, tim=500),         # LINK 显示
     wd('tmr', 'tm1', None, tim=1000),        # 心跳
     wd('tmr', 'tm2', None, tim=200),         # 次数刷新
+    wd('var', 'va_cf', None, val=0),         # 1 = 已按一次，等再按
+    wd('tmr', 'tm3', None, tim=3000, en=0),  # 3 s 内没再按则取消
 ])
 
-# main：总览与导航
-NAV =[('b_shot', '变力 · Yaw', 'SHOT', 'shot'), ('b_mech', '上膛参数', 'MECH', 'mech'),
-       ('b_feed', '供弹 · 扳机', 'SERVO', 'feed'), ('b_force', '测力 · 力控', 'FORCE', 'force'),
-       ('b_sys', '系统 · 存储', 'SYSTEM', 'sys'), ('b_ref', '刷新状态', 'REFRESH', None)]
-_nav = []
-for i, (n, lab, sub, tgt) in enumerate(NAV):
-    cx, cy = i % 3, i // 3
-    _nav.append(wd('btn', n, (8 + cx * 156, 170 + cy * 50, 152, 46), label=lab, sub=sub, target=tgt,
-                   icon=['shot', 'mech', 'feed', 'force', 'sys', 'ref'][i]))
+# main：总览(比赛首页)。导航一排六个
+LINK = wd('txt', 't_link', (378, 7, 94, 20), font=3, pco='dim', txt='NO LINK', maxl=10, xcen=2)
+NAV = [('b_shot', '偏置', 'BIAS', 'shot'), ('b_chk', '检查', 'CHECK', 'chk'),
+       ('b_diag', '故障', 'FAULT', 'diag'), ('b_rec', '记录', 'LOG', 'rec'),
+       ('b_sys', '系统', 'SYSTEM', 'sys'), ('b_help', '说明', 'HELP', 'help1')]
+_nav = [wd('btn', n, (8 + i * 78, 216, 74, 50), label=lab, sub=sub, target=tgt, icon=tgt,
+           primary=(tgt == 'shot')) for i, (n, lab, sub, tgt) in enumerate(NAV)]
 PAGES['main'] = dict(widgets=[
     BACK,                                    # 返回封面
-    wd('txt', 't_link', (378, 7, 94, 20), font=3, pco='dim', txt='NO LINK', maxl=10, xcen=2),
+    LINK,
     wd('txt', 't_run', (296, 5, 72, 24), font=0, pco='text', txt='--', maxl=8, xcen=1),  # 运行档位
-    wd('txt', 't_state', (16, 66, 176, 30), font=0, pco='text', txt='--', maxl=24),
-    wd('txt', 't_fault', (60, 104, 132, 22), font=3, pco='muted', txt='--', maxl=12),
-    wd('shownum', 'n_shot', (212, 68, 40, 34), font=1, pco='blue', val=0),
-    wd('showxf', 'x_f1', (356, 64, 108, 26), font=1, pco='text', vvs1=1),
-    wd('showxf', 'x_f2', (356, 96, 108, 26), font=1, pco='text', vvs1=1),
-    wd('txt', 't_judge', (50, 141, 64, 20), font=3, pco='text', txt='--', maxl=6),
-    wd('txt', 't_rc', (168, 141, 64, 20), font=3, pco='text', txt='--', maxl=6),
-    wd('txt', 't_motor', (286, 141, 64, 20), font=3, pco='text', txt='--', maxl=6),
-    wd('txt', 't_lc', (404, 141, 64, 20), font=3, pco='text', txt='--', maxl=6),
+    wd('txt', 't_state', (16, 66, 276, 32), font=0, pco='text', txt='--', maxl=24),
+    wd('txt', 't_shot', (314, 66, 152, 32), font=0, pco='blue', txt='--', maxl=16),
+    wd('showxf', 'x_ty', (78, 112, 68, 22), font=3, pco='text', vvs1=2),   # 下一发 Yaw 目标
+    wd('showxf', 'x_tt', (188, 112, 68, 22), font=3, pco='text', vvs1=2),  # 下一发变力目标
+    wd('showxf', 'x_f1', (316, 112, 58, 22), font=3, pco='text', vvs1=1),
+    wd('showxf', 'x_f2', (388, 112, 58, 22), font=3, pco='text', vvs1=1),
+    wd('txt', 't_fault', (56, 146, 408, 30), font=0, pco='dim', txt='--', maxl=40),
+    wd('txt', 't_deny', (56, 182, 408, 28), font=0, pco='muted', txt='--', maxl=40),
 ] + _nav + [
     wd('tmr', 'tm0', None, tim=500),
     wd('tmr', 'tm1', None, tim=1000),
@@ -162,7 +166,13 @@ PAGES['main'] = dict(widgets=[
 
 # shot：变力 / Yaw 调参(主力页)。第 1~4 发 + ALL 整体偏置，最终值 = 单发 + ALL
 SHOT_ROWS = ['1', '2', '3', '4', 'ALL']
-SHOT_Y0, SHOT_DY, SHOT_H = 58, 33, 29        # 行起点、行距、行高
+
+
+def shot_row(i):
+    """第 i 行(0~3 单发，4=整体偏置)的 (y, 高)。整体偏置最常改，放最上面且最高。"""
+    return (58, 38) if i == 4 else (103 + i * 30, 27)
+
+
 # 微调步长：Yaw 单位 0.01°，变力单位 0.01 mm。NOTE: 初值，按实测手感改
 YAW_STEP_FINE, YAW_STEP_COARSE = 5, 50       # 0.05° / 0.50°
 TEN_STEP_FINE, TEN_STEP_COARSE = 10, 100      # 0.10 mm / 1.00 mm
@@ -176,7 +186,7 @@ def shot_names(i):
 
 _shot = [BACK]
 for i in range(5):
-    y = SHOT_Y0 + i * SHOT_DY
+    y, SHOT_H = shot_row(i)
     n = shot_names(i)
     _shot += [
         wd('btn', n['ym'], (56, y, 32, SHOT_H), label='−', small=True),
@@ -190,54 +200,49 @@ PAGES['shot'] = dict(widgets=_shot + [
     # 顶栏右侧实测值(主控推送)
     wd('showxf', 'x_yr', (262, 8, 66, 20), font=3, pco='blue', vvs1=2, xcen=2),
     wd('showxf', 'x_tr', (372, 8, 100, 20), font=3, pco='blue', vvs1=2, xcen=2),
-    wd('txt', 't_msg', (6, 232, 120, 30), font=0, pco='muted', txt='', maxl=24),
+    wd('txt', 't_msg', (6, 232, 146, 30), font=0, pco='muted', txt='', maxl=24),
     # 记位：把变力当前位置记为四发基准并请求保存(二次确认)。NOTE: 本页控件已到
     # PAGE_D 上限 42 个，不再加定时器；按读取/应用即取消待确认
-    wd('btn', 'b_teach', (128, 228, 70, 38), label='记位', sub='TEACH'),
-    wd('btn', 'b_step', (202, 228, 88, 38), label=None, font=0, txt='步长 细'),
+    wd('btn', 'b_teach', (154, 228, 60, 38), label='记位', sub='TEACH'),
+    wd('btn', 'b_step', (218, 228, 86, 38), label=None, font=0, txt='步长 细'),
     wd('var', 'va_ys', None, val=YAW_STEP_FINE),
     wd('var', 'va_ts', None, val=TEN_STEP_FINE),
     wd('var', 'va_cf', None, val=0),
-    wd('btn', 'b_read', (294, 228, 84, 38), label='读取', sub='READ'),
-    wd('btn', 'b_apply', (382, 228, 90, 38), label='应用', sub='APPLY', primary=True),
+    wd('btn', 'b_read', (308, 228, 66, 38), label='撤销', sub='UNDO'),
+    wd('btn', 'b_apply', (378, 228, 94, 38), label='应用保存', sub='APPLY + SAVE', primary=True),
 ])
 
-# mech：上膛位置与速度、变力零位
-MECH_FIELDS = [('n_lup', '回升位', 'count'), ('n_lmid', '快段终点', 'count'), ('n_ldn', '下拉锁止位', 'count'),
-               ('n_thome', '变力零位', 'count'), ('n_lfast', '上膛快速', 'rpm'), ('n_lslow', '上膛慢速', 'rpm')]
-_mech = [BACK]
-for i, (n, lab, unit) in enumerate(MECH_FIELDS):
-    col, row = i // 3, i % 3
-    x0 = 8 + col * 236
-    _mech.append(field('num', n, x0 + 96, 72 + row * 40, 112))
-PAGES['mech'] = dict(widgets=_mech + [MSG, B_READ, B_APPLY])
+# diag：当前故障，每页 3 条，每条两行(名称 + 怎么查)
+DIAG_N, DIAG_Y0, DIAG_DY = 3, 40, 62
+_pg = [wd('btn', 'b_prev', (286, 232, 90, 34), label='上页'), wd('btn', 'b_next', (382, 232, 90, 34), label='下页')]
+_diag = [BACK, LINK]
+for i in range(DIAG_N):
+    y = DIAG_Y0 + i * DIAG_DY
+    _diag += [wd('txt', 't_n%d' % i, (22, y + 2, 444, 27), font=0, pco='red', txt='', maxl=40),
+              wd('txt', 't_h%d' % i, (22, y + 30, 444, 27), font=0, pco='muted', txt='', maxl=40)]
+_tmr = [wd('tmr', 'tm0', None, tim=500), wd('tmr', 'tm1', None, tim=1000)]
+PAGES['diag'] = dict(widgets=_diag + [
+    wd('txt', 't_sum', (8, 236, 270, 28), font=0, pco='muted', txt='', maxl=24)] + _pg + _tmr)
 
-# feed：四个舵机各两档脉宽
-SERVO_ROWS = [('扳机', '锁止', '释放'), ('剪叉 A', '接镖', '放镖'), ('剪叉 B', '接镖', '放镖'), ('储弹限位', '挡住', '放行')]
-_feed = [BACK]
-for i in range(4):
-    y = 70 + i * 38
-    _feed += [field('num', 'n_s%da' % (i + 1), 160, y, 104), field('num', 'n_s%db' % (i + 1), 330, y, 104)]
-PAGES['feed'] = dict(widgets=_feed + [MSG, B_READ, B_APPLY])
+# rec：最近记录，新的在上
+REC_N, REC_Y0, REC_DY = 7, 40, 27
+PAGES['rec'] = dict(widgets=[BACK, LINK] + [
+    wd('txt', 't_l%d' % i, (12, REC_Y0 + i * REC_DY, 456, 26), font=0, pco='text', txt='', maxl=44)
+    for i in range(REC_N)] + [
+    wd('txt', 't_sum', (8, 236, 270, 28), font=0, pco='muted', txt='', maxl=24)] + _pg + _tmr)
 
-# force：实时测力与力控设置
-PAGES['force'] = dict(widgets=[
-    BACK,
-    wd('txt', 't_link', (378, 7, 94, 20), font=3, pco='dim', txt='NO LINK', maxl=10, xcen=2),
-    wd('showxf', 'x_c1', (96, 64, 128, 28), font=1, pco='text', vvs1=1),
-    wd('showxf', 'x_c2', (96, 100, 128, 28), font=1, pco='text', vvs1=1),
-    wd('showxf', 'x_avg', (96, 136, 128, 28), font=1, pco='blue', vvs1=1),
-    wd('txt', 't_lcs', (96, 172, 128, 22), font=3, pco='dim', txt='--', maxl=10),
-    wd('btn', 'b_mode', (352, 62, 120, 32), label=None, font=0, txt='位置', glob=True),
-    wd('btn', 'b_fb', (352, 102, 120, 32), label=None, font=0, txt='均值', glob=True),
-    field('xf', 'x_tol', (352), 144, 120, vvs1=1),
-    wd('var', 'va_mode', None, val=0),
-    wd('var', 'va_fb', None, val=0),
-    wd('btn', 'b_tare', (244, 184, 228, 34), label='去皮清零', sub='TARE'),
-    MSG, B_READ, B_APPLY,
-    wd('tmr', 'tm0', None, tim=500),
-    wd('tmr', 'tm1', None, tim=1000),
-])
+# chk：赛前检查，左列设备在线，右列机构状态
+CHK_Y0, CHK_DY = 62, 28
+CHK_A = ['遥控', '上膛左电机', '上膛右电机', '变力电机', 'Yaw 电机', '测力', '裁判']
+CHK_B = ['上膛零点', '变力零点', 'Yaw 零点', '撒放器', '储能', '变力位置 mm', 'Yaw 角 °']
+PAGES['chk'] = dict(widgets=[BACK, LINK] + [
+    wd('txt', 'a%d' % i, (128, CHK_Y0 + i * CHK_DY, 98, 26), font=0, pco='dim', txt='--', maxl=10)
+    for i in range(7)] + [
+    wd('txt', 'b%d' % i, (368, CHK_Y0 + i * CHK_DY, 100, 26), font=0, pco='dim', txt='--', maxl=10)
+    for i in range(5)] + [
+    wd('showxf', 'x_tr', (368, CHK_Y0 + 5 * CHK_DY, 100, 26), font=1, pco='text', vvs1=2, xcen=0),
+    wd('showxf', 'x_yr', (368, CHK_Y0 + 6 * CHK_DY, 100, 26), font=1, pco='text', vvs1=2, xcen=0),
+] + _tmr)
 
 # sys：版本、参数保存
 SYS_ROWS = [80, 107, 134, 162, 190]   # 各行中心 y
@@ -250,6 +255,17 @@ PAGES['sys'] = dict(widgets=[
     wd('shownum', 'n_sc', (100, SYS_ROWS[4] - 11, 80, 22), font=3, pco='text', val=0),
     wd('btn', 'b_save', (256, 60, 216, 56), label='保存到 Flash', sub='SAVE · 需二次确认', primary=True),
     wd('var', 'va_cf', None, val=0),
-    MSG, B_READ,
+    MSG,
     wd('tmr', 'tm0', None, tim=3000, en=0),
+    wd('tmr', 'tm1', None, tim=1000),
 ])
+
+# help1~help4：使用说明，内容全画在背景里
+HELP = ['help1', 'help2', 'help3', 'help4']
+for i, p in enumerate(HELP):
+    _w = [BACK]
+    if i > 0:
+        _w.append(wd('btn', 'b_prev', (300, 2, 84, 30), label='上一页', to=HELP[i - 1]))
+    if i < len(HELP) - 1:
+        _w.append(wd('btn', 'b_next', (390, 2, 84, 30), label='下一页', to=HELP[i + 1]))
+    PAGES[p] = dict(widgets=_w)
