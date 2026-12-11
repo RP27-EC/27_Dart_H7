@@ -11,7 +11,7 @@
   var   变量控件
   tmr   定时器
   bar   进度条
-字库 ID(沿用 26 工程字库)：0=24px 黑体 GB2312 全字库，1=24px ASCII，
+字库 ID(沿用 26 工程，字形由 make_font.py 换成宋体)：0=24px 宋体 GB2312 全字库，1=24px ASCII，
   2=16px 子集(勿用)，3=16px ASCII，4=12px ASCII。
 """
 
@@ -34,28 +34,27 @@ C = {
     'bg2':       (31, 31, 35),
     'panel':     (34, 35, 42),
     'panel2':    (44, 46, 58),
-    'line':      (62, 70, 104),
+    'line':      (56, 62, 88),
     'field':     (12, 12, 16),      # 输入框底，最深便于读数
     'red':       (255, 96, 110),    # 仅功能提示
     'amber':     (255, 190, 80),    # 仅功能提示：提醒
     'text':      (240, 242, 248),
     'muted':     (170, 176, 192),
-    'dim':       (118, 124, 140),
+    'dim':       (150, 156, 174),
     # 渲染专用
     'top1':      (86, 120, 239),    # 顶栏横向渐变左=标准色
     'top2':      (28, 43, 138),     # 顶栏横向渐变右=深蓝
     'top_sub':   (222, 230, 252),   # 顶栏上的中文副标题
-    'hex':       (32, 32, 38),      # 背景六边形网格
-    'press':     (48, 64, 150),     # 普通按钮按下
+    'btn':       (56, 74, 160),     # 普通按钮底，和近黑背景拉开
+    'btn_line':  (96, 116, 206),   # 普通按钮描边
+    'press':     (110, 140, 246),   # 普通按钮按下
     'prim':      (86, 120, 239),    # 主按钮=标准色
     'prim_p':    (154, 174, 245),   # 主按钮按下=标准色 60% 色阶
-    'all_bg':    (57, 30, 60),      # ALL 行底=辅助紫 35%
-    'purple_l':  (186, 148, 189),   # ALL 字=辅助紫 50% 色阶
+    'all_bg':    (36, 44, 92),      # 整体偏置行底=暗蓝
     'groove':    (40, 40, 48),      # 进度条底槽
     'sig':       (90, 96, 110),     # 角落署名
     'start1':    (30, 30, 34),      # 开机页渐变上
     'start2':    (18, 18, 20),      # 开机页渐变下
-    'hex_start': (36, 36, 44),      # 开机页网格
 }
 
 
@@ -73,16 +72,16 @@ PAGE_ORDER = ['start', 'main', 'shot', 'diag', 'rec', 'chk', 'keybdB', 'sys', 'c
 PID = {n: i for i, n in enumerate(PAGE_ORDER)}
 
 TITLE = {
-    'main':  ('RP27 DART', '镖架控制台'),
-    'shot':  ('SHOT', '偏置'),
-    'diag':  ('FAULT', '故障'),
-    'rec':   ('LOG', '最近记录'),
-    'chk':   ('CHECK', '赛前检查'),
-    'sys':   ('SYSTEM', '系统 · 存储'),
-    'help1': ('HELP', '1/4 遥控器'),
-    'help2': ('HELP', '2/4 操作流程'),
-    'help3': ('HELP', '3/4 串口屏'),
-    'help4': ('HELP', '4/4 安全与规则'),
+    'main':  '镖架总览',
+    'shot':  '偏置',
+    'diag':  '故障',
+    'rec':   '最近记录',
+    'chk':   '赛前检查',
+    'sys':   '系统',
+    'help1': '遥控器 1/4',
+    'help2': '操作流程 2/4',
+    'help3': '串口屏 3/4',
+    'help4': '安全规则 4/4',
 }
 
 # 输入框统一高度
@@ -142,21 +141,20 @@ PAGES['cover'] = dict(widgets=[
 
 # main：总览(比赛首页)。导航一排六个
 LINK = wd('txt', 't_link', (378, 7, 94, 20), font=3, pco='dim', txt='NO LINK', maxl=10, xcen=2)
-NAV = [('b_shot', '偏置', 'BIAS', 'shot'), ('b_chk', '检查', 'CHECK', 'chk'),
-       ('b_diag', '故障', 'FAULT', 'diag'), ('b_rec', '记录', 'LOG', 'rec'),
-       ('b_sys', '系统', 'SYSTEM', 'sys'), ('b_help', '说明', 'HELP', 'help1')]
-_nav = [wd('btn', n, (8 + i * 78, 216, 74, 50), label=lab, sub=sub, target=tgt, icon=tgt,
-           primary=(tgt == 'shot')) for i, (n, lab, sub, tgt) in enumerate(NAV)]
+NAV = [('b_shot', '偏置', 'shot'), ('b_chk', '检查', 'chk'), ('b_diag', '故障', 'diag'),
+       ('b_rec', '记录', 'rec'), ('b_sys', '系统', 'sys'), ('b_help', '说明', 'help1')]
+_nav = [wd('btn', n, (8 + i * 78, 216, 74, 50), label=lab, target=tgt, icon=tgt,
+           primary=(tgt == 'shot')) for i, (n, lab, tgt) in enumerate(NAV)]
 PAGES['main'] = dict(widgets=[
     BACK,                                    # 返回封面
     LINK,
     wd('txt', 't_run', (296, 5, 72, 24), font=0, pco='text', txt='--', maxl=8, xcen=1),  # 运行档位
     wd('txt', 't_state', (16, 66, 276, 32), font=0, pco='text', txt='--', maxl=24),
     wd('txt', 't_shot', (314, 66, 152, 32), font=0, pco='blue', txt='--', maxl=16),
-    wd('showxf', 'x_ty', (78, 112, 68, 22), font=3, pco='text', vvs1=2),   # 下一发 Yaw 目标
-    wd('showxf', 'x_tt', (188, 112, 68, 22), font=3, pco='text', vvs1=2),  # 下一发变力目标
-    wd('showxf', 'x_f1', (316, 112, 58, 22), font=3, pco='text', vvs1=1),
-    wd('showxf', 'x_f2', (388, 112, 58, 22), font=3, pco='text', vvs1=1),
+    wd('showxf', 'x_ty', (86, 112, 62, 22), font=3, pco='text', vvs1=2),   # 下一发 Yaw 目标
+    wd('showxf', 'x_tt', (222, 112, 68, 22), font=3, pco='text', vvs1=2),  # 下一发变力目标
+    wd('showxf', 'x_f1', (364, 112, 48, 22), font=3, pco='text', vvs1=1),
+    wd('showxf', 'x_f2', (416, 112, 52, 22), font=3, pco='text', vvs1=1),
     wd('txt', 't_fault', (56, 146, 408, 30), font=0, pco='dim', txt='--', maxl=40),
     wd('txt', 't_deny', (56, 182, 408, 28), font=0, pco='muted', txt='--', maxl=40),
 ] + _nav + [
@@ -198,18 +196,18 @@ for i in range(5):
     ]
 PAGES['shot'] = dict(widgets=_shot + [
     # 顶栏右侧实测值(主控推送)
-    wd('showxf', 'x_yr', (262, 8, 66, 20), font=3, pco='blue', vvs1=2, xcen=2),
-    wd('showxf', 'x_tr', (372, 8, 100, 20), font=3, pco='blue', vvs1=2, xcen=2),
+    wd('showxf', 'x_yr', (262, 8, 66, 20), font=3, pco='text', vvs1=2, xcen=2),
+    wd('showxf', 'x_tr', (372, 8, 98, 20), font=3, pco='text', vvs1=2, xcen=2),
     wd('txt', 't_msg', (6, 232, 146, 30), font=0, pco='muted', txt='', maxl=24),
     # 记位：把变力当前位置记为四发基准并请求保存(二次确认)。NOTE: 本页控件已到
     # PAGE_D 上限 42 个，不再加定时器；按读取/应用即取消待确认
-    wd('btn', 'b_teach', (154, 228, 60, 38), label='记位', sub='TEACH'),
+    wd('btn', 'b_teach', (154, 228, 60, 38), label='记位'),
     wd('btn', 'b_step', (218, 228, 86, 38), label=None, font=0, txt='步长 细'),
     wd('var', 'va_ys', None, val=YAW_STEP_FINE),
     wd('var', 'va_ts', None, val=TEN_STEP_FINE),
     wd('var', 'va_cf', None, val=0),
-    wd('btn', 'b_read', (308, 228, 66, 38), label='撤销', sub='UNDO'),
-    wd('btn', 'b_apply', (378, 228, 94, 38), label='应用保存', sub='APPLY + SAVE', primary=True),
+    wd('btn', 'b_read', (308, 228, 66, 38), label='撤销'),
+    wd('btn', 'b_apply', (378, 228, 94, 38), label='应用保存', primary=True),
 ])
 
 # diag：当前故障，每页 3 条，每条两行(名称 + 怎么查)
@@ -253,7 +251,7 @@ PAGES['sys'] = dict(widgets=[
     wd('txt', 't_load', (100, SYS_ROWS[2] - 13, 140, 26), font=0, pco='text', txt='--', maxl=12),
     wd('txt', 't_save', (100, SYS_ROWS[3] - 13, 140, 26), font=0, pco='text', txt='--', maxl=12),
     wd('shownum', 'n_sc', (100, SYS_ROWS[4] - 11, 80, 22), font=3, pco='text', val=0),
-    wd('btn', 'b_save', (256, 60, 216, 56), label='保存到 Flash', sub='SAVE · 需二次确认', primary=True),
+    wd('btn', 'b_save', (256, 60, 216, 56), label='保存到 Flash', primary=True),
     wd('var', 'va_cf', None, val=0),
     MSG,
     wd('tmr', 'tm0', None, tim=3000, en=0),

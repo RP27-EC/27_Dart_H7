@@ -23,6 +23,7 @@ from PIL import Image
 import numpy as np
 
 import layout as L
+import make_font
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..'))
@@ -820,7 +821,7 @@ def main():
     main_hmi = build_main_hmi(m26, len(PIC_ORDER), fonts, pages)
     files.append(('main.HMI', main_hmi))
     files.append(('Program.s', PROGRAM_S))
-    files += [(f, fs[f]) for f in fonts]
+    files += [(f, make_font.songti(fs[f])) for f in fonts]
     files += pics
     files += [('%d.pa' % i, p) for i, p in enumerate(pages)]
     write_hmi(out, files)

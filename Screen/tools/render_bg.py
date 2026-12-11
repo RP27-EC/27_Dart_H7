@@ -27,9 +27,17 @@ SYS_ROWS = L.SYS_ROWS
 
 
 def font(name, size):
-    files = {'yh': 'msyh.ttc', 'yhb': 'msyhbd.ttc', 'din': 'DINNextLTPro-Medium.ttf',
-             'dinb': 'DINNextLTPro-Bold.ttf', 'dinl': 'DINNextLTPro-Light.ttf'}
-    return ImageFont.truetype(os.path.join(FONT_DIR, files[name]), size)
+    """y/yhb/din/dinb 是沿用的旧名：前两个为正文/标题宋体，dinb 为数字和英文标题，
+    wm 为队名字标(DIN，与队标一致)，din 为单位等小字。"""
+    files = {'yh': 'NotoSerifSC-VF.ttf', 'yhb': 'NotoSerifSC-VF.ttf', 'dinb': 'NotoSerifSC-VF.ttf',
+             'din': 'NotoSerifSC-VF.ttf', 'wm': 'DINNextLTPro-Bold.ttf'}
+    if name == 'din' and size <= 10:        # 按钮下的英文小字用窄体
+        return ImageFont.truetype(os.path.join(FONT_DIR, 'DINNextLTPro-Medium.ttf'), size)
+    f = ImageFont.truetype(os.path.join(FONT_DIR, files[name]), size)
+    if name != 'wm':
+        # 小字笔画细，屏上发虚，用粗一档
+        f.set_variation_by_axes([900 if name in ('yhb', 'dinb') else 700 if size <= 14 else 600])
+    return f
 
 
 LOGO_MASK = Image.open(os.path.join(HERE, 'rp_logo_mask.png')).convert('L')
@@ -59,24 +67,6 @@ def vgrad(img, box, c1, c2):
         d.line([(x0, yy), (x1 - 1, yy)], fill=tuple(round(c1[k] * (1 - t) + c2[k] * t) for k in range(3)))
 
 
-def hex_pattern(img, box, r=14, color=C['hex'], width=1):
-    """背景六边形网格(呼应 RP 队标外形)。"""
-    import math
-    d = ImageDraw.Draw(img)
-    x0, y0, x1, y1 = box
-    dx, dy = r * math.sqrt(3), r * 1.5
-    row = 0
-    y = y0
-    while y < y1 + r:
-        x = x0 + (dx / 2 if row % 2 else 0)
-        while x < x1 + r:
-            pts = [(x + r * math.cos(math.radians(60 * k + 30)), y + r * math.sin(math.radians(60 * k + 30))) for k in range(7)]
-            d.line(pts, fill=color, width=width)
-            x += dx
-        y += dy
-        row += 1
-
-
 def rrect(d, box, r, fill=None, outline=None, width=1):
     d.rounded_rectangle(box, r, fill=fill, outline=outline, width=width)
 
@@ -96,16 +86,14 @@ def text(d, xy, s, f, fill, anchor='la'):
 def base(page):
     img = Image.new('RGB', (L.W, L.H), C['bg'])
     vgrad(img, (0, 0, L.W, L.H), C['bg2'], C['bg'])
-    hex_pattern(img, (0, 34, L.W, L.H), r=16, color=C['hex'])
     return img
 
 
 def topbar(img, page, back=True):
     d = ImageDraw.Draw(img)
-    # VI 页眉：标准色到深蓝横向渐变，下沿辅助紫点缀线
+    # VI 页眉：标准色到深蓝横向渐变
     hgrad(img, (0, 0, L.W, 34), C['top1'], C['top2'])
     d.line([(0, 34), (L.W, 34)], fill=C['navy'], width=1)
-    d.line([(0, 35), (140, 35)], fill=C['purple'], width=2)
     x = 8
     if back:
         # 返回箭头
@@ -114,28 +102,21 @@ def topbar(img, page, back=True):
         x = 54
     # 蓝底上队标用白色(VI 禁止蓝标叠蓝底)
     w = logo(img, x, 6, 22, color=C['text'])
-    en, zh = L.TITLE[page]
-    text(d, (x + w + 8, 17), en, font('dinb', 17), C['text'], 'lm')
-    ew = d.textlength(en, font=font('dinb', 17))
-    text(d, (x + w + 16 + ew, 17), zh, font('yh', 14), C['top_sub'], 'lm')
+    text(d, (x + w + 10, 17), L.TITLE[page], font('yhb', 18), C['text'], 'lm')
 
 
-def card(img, box, title=None, sub=None):
+def card(img, box, title=None):
     d = ImageDraw.Draw(img)
     rrect(d, box, 8, fill=C['panel'], outline=C['line'])
     x0, y0, x1, y1 = box
-    d.line([(x0 + 10, y0), (x0 + 40, y0)], fill=C['blue'], width=2)
     if title:
-        text(d, (x0 + 10, y0 + 7), title, font('yh', 12), C['muted'])
-    if sub:
-        text(d, (x1 - 10, y0 + 8), sub, font('din', 10), C['dim'], 'ra')
+        text(d, (x0 + 10, y0 + 11), title, font('yh', 13), C['muted'], 'lm')
 
 
 def fieldbox(img, rect, unit=None):
     d = ImageDraw.Draw(img)
     x, y, w, h = rect
     rrect(d, (x, y, x + w - 1, y + h - 1), 5, fill=C['field'], outline=C['line'])
-    d.line([(x + 6, y + h - 2), (x + w - 7, y + h - 2)], fill=C['navy'], width=1)
     if unit:
         text(d, (x + w - 6, y + h // 2), unit, font('din', 10), C['dim'], 'rm')
 
@@ -195,39 +176,37 @@ def button(img, wdg, pressed):
     prim = wdg.get('primary')
     if prim:
         fill = C['prim'] if not pressed else C['prim_p']
-        out = C['blue']
+        out = fill
         fg = C['text'] if not pressed else C['bg']
     else:
-        fill = C['panel2'] if not pressed else C['press']
-        out = C['line'] if not pressed else C['blue']
+        fill = C['btn'] if not pressed else C['press']
+        out = C['btn_line'] if not pressed else C['text']
         fg = C['text']
     rrect(d, box, 7, fill=fill, outline=out, width=1 if not pressed else 2)
-    if not prim and not pressed:
-        d.line([(x + 8, y + 1), (x + 30, y + 1)], fill=C['navy'], width=1)
     lab = wdg.get('label')
     if lab is None:          # 文字由控件显示(切换按钮)
         if not pressed:
             cy = y + h // 2
-            d.polygon([(x + w - 16, cy - 5), (x + w - 10, cy), (x + w - 16, cy + 5)], fill=C['navy'])
+            d.polygon([(x + w - 16, cy - 5), (x + w - 10, cy), (x + w - 16, cy + 5)], fill=C['text'])
         return
     sub = wdg.get('sub')
     ic = wdg.get('icon')
     cx = x + w // 2
     if ic:
-        icon(d, ic, x + 19, y + h // 2, C['blue'] if not (pressed or prim) else C['text'])
+        icon(d, ic, x + 19, y + h // 2, C['text'])
         text(d, (x + 36, y + h // 2 - (7 if sub else 0)), lab, font('yhb', 16), fg, 'lm')
         if sub:
-            text(d, (x + 36, y + h // 2 + 11), sub, subfont(sub, 10), C['muted'] if not (pressed or prim) else C['text'], 'lm')
+            text(d, (x + 36, y + h // 2 + 11), sub, subfont(sub, 10), C['top_sub'], 'lm')
     elif wdg.get('small'):        # ± 微调键
         cy = y + h // 2
-        col = C['blue'] if not pressed else C['text']
+        col = C['text']
         d.line([(cx - 6, cy), (cx + 6, cy)], fill=col, width=2)
         if lab == '+':
             d.line([(cx, cy - 6), (cx, cy + 6)], fill=col, width=2)
     else:
         if sub and h >= 34:
             text(d, (cx, y + h // 2 - 7), lab, font('yhb', 15), fg, 'mm')
-            text(d, (cx, y + h // 2 + 11), sub, subfont(sub, 9), fg if prim else C['muted'], 'mm')
+            text(d, (cx, y + h // 2 + 11), sub, subfont(sub, 9), fg if prim else C['top_sub'], 'mm')
         else:
             text(d, (cx, y + h // 2), lab, font('yhb', 15), fg, 'mm')
 
@@ -244,12 +223,11 @@ def draw_widgets(img, page, pressed):
 def page_start():
     img = Image.new('RGB', (L.W, L.H), C['bg'])
     vgrad(img, (0, 0, L.W, L.H), C['start1'], C['start2'])
-    hex_pattern(img, (0, 0, L.W, L.H), r=18, color=C['hex_start'])
     d = ImageDraw.Draw(img)
     # 左侧大队标
     logo(img, 34, 70, 120)
     x = 204
-    text(d, (x, 66), 'ROBOTPILOTS', font('dinb', 34), C['text'])
+    text(d, (x, 66), 'ROBOTPILOTS', font('wm', 34), C['text'])
     text(d, (x + 2, 108), '深圳大学 RobotPilots · 镖架电控', font('yh', 15), C['muted'])
     d.line([(x, 138), (x + 248, 138)], fill=C['line'], width=1)
     d.line([(x, 138), (x + 60, 138)], fill=C['purple'], width=2)
@@ -258,7 +236,7 @@ def page_start():
     text(d, (x, 228), 'LOADING', font('din', 10), C['dim'])
     # 进度条底槽
     rrect(d, (203, 213, 452, 220), 3, fill=C['groove'])
-    text(d, (L.W - 10, L.H - 8), 'SZU · RP', font('din', 9), C['sig'], 'rs')
+    text(d, (L.W - 10, L.H - 8), 'SZU · RP', font('din', 9), C['dim'], 'rs')
     return img
 
 
@@ -266,17 +244,14 @@ def page_main(pressed):
     img = base('main')
     topbar(img, 'main')
     d = ImageDraw.Draw(img)
-    card(img, (8, 42, 300, 104), '当前', 'STATE')
-    card(img, (306, 42, 472, 104), '下一发 / 已发', 'SHOTS')
+    card(img, (8, 42, 300, 104), '当前')
+    card(img, (306, 42, 472, 104), '下一发 / 已发')
     # 下一发目标与拉力
     rrect(d, (8, 110, 472, 136), 6, fill=C['panel'], outline=C['line'])
-    for tx, lab in ((16, '目标 Yaw'), (150, '变力'), (266, '拉力 N')):
+    for tx, lab in ((18, '目标 Yaw'), (156, '变力 mm'), (310, '拉力 N')):
         text(d, (tx, 123), lab, font('yh', 13), C['muted'], 'lm')
-    text(d, (148, 123), '°', font('din', 12), C['dim'], 'rm')
-    text(d, (258, 123), 'mm', font('din', 11), C['dim'], 'rm')
-    text(d, (381, 123), '/', font('din', 13), C['dim'], 'mm')
     # 故障条与最近被拒
-    rrect(d, (8, 142, 472, 178), 7, fill=C['field'], outline=C['blue'])
+    rrect(d, (8, 142, 472, 178), 7, fill=C['field'], outline=C['line'])
     text(d, (16, 160), '故障', font('yhb', 15), C['text'], 'lm')
     rrect(d, (8, 182, 472, 211), 6, fill=C['panel'], outline=C['line'])
     text(d, (16, 197), '被拒', font('yh', 14), C['muted'], 'lm')
@@ -288,7 +263,6 @@ def page_cover(pressed):
     """封面：标语 + 大号累计次数 + 进入控制台。次数各位由切图控件显示。"""
     img = Image.new('RGB', (L.W, L.H), C['bg'])
     vgrad(img, (0, 0, L.W, L.H), C['start1'], C['start2'])
-    hex_pattern(img, (0, 0, L.W, L.H), r=18, color=C['hex_start'])
     d = ImageDraw.Draw(img)
     # 队标与队名：一组，水平居中
     lh = 66
@@ -338,7 +312,7 @@ def cover_digit(cover, ch, col):
     img = cover.copy()
     d = ImageDraw.Draw(img)
     for x, y, w, h in L.COVER_DIG_RECTS:
-        text(d, (x + w // 2, y + h // 2 + 2), ch, font('dinb', 46), col, 'mm')
+        text(d, (x + w // 2, y + h // 2 - 1), ch, font('dinb', 42), col, 'mm')
     return img
 
 
@@ -359,7 +333,7 @@ def page_shot(pressed):
     topbar(img, 'shot')
     d = ImageDraw.Draw(img)
     # 顶栏右侧实测值标签与底框
-    text(d, (232, 18), '实测', font('yh', 11), C['top_sub'], 'lm')
+    text(d, (222, 17), '实测', font('yh', 13), C['top_sub'], 'lm')
     rrect(d, (258, 7, 331, 28), 4, fill=C['field'], outline=C['line'])
     text(d, (336, 18), '°', font('din', 11), C['top_sub'], 'lm')
     rrect(d, (368, 7, 473, 28), 4, fill=C['field'], outline=C['line'])
@@ -375,14 +349,13 @@ def page_shot(pressed):
         cy = y + rh // 2
         if i == 4:                      # 整体偏置行，紫底区分
             rrect(d, (8, y - 1, 472, y + rh + 1), 6, fill=C['all_bg'])
-            text(d, (32, cy - 8), '整体', font('yhb', 14), C['purple_l'], 'mm')
-            text(d, (32, cy + 9), '偏置', font('yhb', 14), C['purple_l'], 'mm')
+            text(d, (32, cy - 8), '整体', font('yhb', 14), C['text'], 'mm')
+            text(d, (32, cy + 9), '偏置', font('yhb', 14), C['text'], 'mm')
             continue
-        pts = [(26 + 12 * math.cos(math.radians(60 * k + 30)), cy + 12 * math.sin(math.radians(60 * k + 30)))
+        pts = [(32 + 12 * math.cos(math.radians(60 * k + 30)), cy + 12 * math.sin(math.radians(60 * k + 30)))
                for k in range(6)]
         d.polygon(pts, fill=C['panel2'], outline=C['navy'])
-        text(d, (26, cy), lab, font('dinb', 14), C['blue'], 'mm')
-        text(d, (44, cy), '发', font('yh', 10), C['dim'], 'lm')
+        text(d, (32, cy), lab, font('dinb', 14), C['text'], 'mm')
     draw_widgets(img, 'shot', pressed)
     return img
 
@@ -416,8 +389,8 @@ def page_chk(pressed):
     img = base('chk')
     topbar(img, 'chk')
     d = ImageDraw.Draw(img)
-    card(img, (8, 42, 234, 264), '设备', 'DEVICE')
-    card(img, (242, 42, 472, 264), '机构', 'MECHANISM')
+    card(img, (8, 42, 234, 264), '设备')
+    card(img, (242, 42, 472, 264), '机构')
     for col, labs in ((20, L.CHK_A), (254, L.CHK_B)):
         for i, lab in enumerate(labs):
             text(d, (col, L.CHK_Y0 + i * L.CHK_DY + 13), lab, font('yh', 14), C['text'], 'lm')
@@ -474,15 +447,15 @@ def page_help(page):
                                        ('S1 中', '半自动', '上膛、发射')]):
             x = 8 + i * 157
             rrect(d, (x, 40, x + 150, 78), 6, fill=C['panel2'], outline=C['line'])
-            text(d, (x + 10, 59), k, font('yhb', 16), C['blue'], 'lm')
+            text(d, (x + 10, 59), k, font('yhb', 16), C['prim_p'], 'lm')
             text(d, (x + 58, 51), m, font('yhb', 14), C['text'], 'lm')
             text(d, (x + 58, 68), t, font('yh', 12), C['muted'], 'lm')
         rows = [('手动', '上', '右摇杆上下：上膛', '开 / 锁撒放器 *', '三轴找零'),
-                ('', '中', '左摇杆：变力 右摇杆：Yaw', '供弹走一步', '换下一发'),
-                ('', '下', '—', '收机', '去预设位置'),
-                ('半自动', '上', '—', '上膛，再拨发射', '中止'),
-                ('', '中', '—', '连续上膛', '中止'),
-                ('', '下', '—', '挂好镖后继续', '中止')]
+                ('', '中', '左摇杆变力，右 Yaw', '供弹走一步', '换下一发'),
+                ('', '下', '', '收机', '去预设位置'),
+                ('半自动', '上', '', '上膛，再拨发射', '中止'),
+                ('', '中', '', '连续上膛', '中止'),
+                ('', '下', '', '挂好镖后继续', '中止')]
         xs = (14, 66, 98, 262, 388)
         for x, h in zip(xs, ('S1', 'S2', '摇杆', '拨轮上拨', '拨轮下拨')):
             text(d, (x, 90), h, font('yhb', 13), C['muted'], 'lm')
@@ -490,20 +463,20 @@ def page_help(page):
             y = 100 + i * 24
             rrect(d, (8, y, 472, y + 22), 4, fill=C['panel'] if i < 3 else C['all_bg'])
             for k, (x, v) in enumerate(zip(xs, r)):
-                text(d, (x, y + 11), v, font('yhb' if k < 2 else 'yh', 13), C['blue'] if k < 2 else C['text'], 'lm')
+                text(d, (x, y + 11), v, font('yhb' if k < 2 else 'yh', 13), C['prim_p'] if k < 2 else C['text'], 'lm')
         text(d, (12, 254), '* 可能已储能时要 3 秒内拨两次，执行卸力。   开机、重连后 S1 要先拨到下一次',
-             font('yh', 12), C['purple_l'], 'lm')
+             font('yh', 12), C['muted'], 'lm')
     else:
         y = 41
         for title, items in HELP_TEXT[page]:
             dy = 112 // len(items)
             rrect(d, (8, y, 472, y + 111), 7, fill=C['panel'], outline=C['line'])
-            text(d, (44, y + 55), title, font('yhb', 16), C['blue'], 'mm')
+            text(d, (44, y + 55), title, font('yhb', 16), C['prim_p'], 'mm')
             d.line([(80, y + 10), (80, y + 101)], fill=C['line'])
             off = (111 - dy * len(items)) // 2
             for i, t in enumerate(items):
                 cy = y + off + i * dy + dy // 2
-                text(d, (92, cy), '%d' % (i + 1), font('dinb', 13), C['purple_l'], 'lm')
+                text(d, (92, cy), '%d' % (i + 1), font('dinb', 13), C['prim_p'], 'lm')
                 text(d, (108, cy), t, font('yh', 15), C['text'], 'lm')
             y += 115
     draw_widgets(img, page, False)
@@ -514,19 +487,33 @@ def page_sys(pressed):
     img = base('sys')
     topbar(img, 'sys')
     d = ImageDraw.Draw(img)
-    card(img, (8, 42, 248, 214), '固件与参数', 'FIRMWARE')
+    card(img, (8, 42, 248, 214), '固件与参数')
     for i, (lab, y) in enumerate(zip(['固件版本', '参数版本', '上电载入', '最近保存', '保存次数'], SYS_ROWS)):
         text(d, (20, y), lab, font('yh', 13), C['muted'], 'lm')
     card(img, (256, 124, 472, 214), None)
     text(d, (268, 140), '保存说明', font('yh', 12), C['blue'], 'lm')
-    for i, s in enumerate(['只在 SAFE、电机无输出时执行', '扇区满需擦除，主控停顿约 1~2 s',
-                           '内容：偏置表、测力标定、力闭环']):
-        text(d, (268, 160 + i * 17), '· ' + s, font('yh', 10), C['muted'], 'lm')
-    # 底部 RP 署名
-    logo(img, 372, 236, 14, color=C['blue'])
-    text(d, (472, 243), 'RobotPilots · SZU', font('din', 10), C['dim'], 'rm')
+    for i, s in enumerate(['S1 拨到下才能存，要按两次', '存的时候主控会停 1 到 2 秒',
+                           '内容：偏置、测力标定、力闭环']):
+        text(d, (268, 160 + i * 18), s, font('yh', 12), C['muted'], 'lm')
     draw_widgets(img, 'sys', pressed)
     return img
+
+
+def watermark(img, page):
+    """背景隐约的队标和队名。只提亮暗处，文字、按钮等亮处不受影响。"""
+    m = Image.new('L', img.size, 0)
+    # 说明页字多，水印再淡一些；封面和开机页已有大队标，水印放右下出血
+    h, cx, cy, k = {'cover': (250, 400, 190, 20), 'start': (300, 400, 170, 20)}.get(
+        page, (190, 240, 146, 18 if page.startswith('help') else 26))
+    w = round(LOGO_MASK.width * h / LOGO_MASK.height)
+    m.paste(LOGO_MASK.resize((w, h), Image.LANCZOS), (cx - w // 2, cy - h // 2))
+    a = np.asarray(img).astype(np.float32)
+    wm = np.asarray(m).astype(np.float32) / 255
+    if page not in ('cover', 'start'):
+        wm[:36] = 0                         # 不进顶栏
+    dark = np.clip((95 - a.max(axis=2)) / 45, 0, 1)
+    a += (wm * dark)[:, :, None] * np.array([0.36, 0.5, 1.0]) * k * 1.5
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
 def to565(img):
@@ -545,16 +532,17 @@ def to565(img):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    imgs = {'start': page_start(), 'cover': page_cover(False), 'cover_p': page_cover(True)}
+    imgs = {'start': watermark(page_start(), 'start'), 'cover': watermark(page_cover(False), 'cover'),
+            'cover_p': watermark(page_cover(True), 'cover')}
     for i in range(10):
         imgs['cd%d' % i] = cover_digit(imgs['cover'], str(i), C['blue'])
     imgs['cdz'] = cover_digit(imgs['cover'], '0', C['line'])
     for p, fn in [('main', page_main), ('shot', page_shot), ('diag', page_diag),
                   ('rec', page_rec), ('chk', page_chk), ('sys', page_sys)]:
-        imgs[p] = fn(False)
-        imgs[p + '_p'] = fn(True)
+        imgs[p] = watermark(fn(False), p)
+        imgs[p + '_p'] = watermark(fn(True), p)
     for p in L.HELP:
-        imgs[p] = page_help(p)
+        imgs[p] = watermark(page_help(p), p)
     for i, n in enumerate(PIC_ORDER):
         q = to565(imgs[n])
         if n.startswith('cd'):
