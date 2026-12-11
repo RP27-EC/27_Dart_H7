@@ -275,7 +275,7 @@
 #define TENSION_STALL_SPEED_MAX      (10.0f)   /* 26：转速≤10 rpm */
 #define TENSION_POS_HOME             (4786247) /* 26 值，发射位占位 */
 #define TENSION_ZERO_BACKOFF         (650000)  /* 实调，零点下 5.9 mm */
-#define TENSION_POS_MIN              (0)       /* 软限位下限 */
+#define TENSION_POS_MIN              (TENSION_CNT_PER_MM) /* 零点下1mm，不顶死 */
 #define TENSION_POS_MAX              (18323680)/* 实调，零点下 16.6 cm */
 #define TENSION_SPEED_MAX            (8000.0f) /* 实调：2.25s，9000冲过 */
 /* NOTE: 机械确认丝杆可提速；3508 24V 空载转子约 9000 rpm */
@@ -289,7 +289,7 @@
 /* NOTE: 丝杆自锁，到位后误差≤死区即松开输出；2 倍死区须 < ARRIVE_ERR */
 #define TENSION_HOLD_BAND            (1000)    /* 松开死区 count≈9 µm */
 #define TENSION_JOG_LEAD_MAX         (50000)   /* 点动最大超前 count，待确认 */
-#define TENSION_JOG_GAIN             (0.5f)    /* 点动 count/ms 每摇杆原始量 */
+#define TENSION_JOG_GAIN             (1.65f)   /* 满杆≈8000rpm，实调上限 */
 
 /* 平 Yaw 2006(CAN2 0x204) -------------------------------------------------*/
 #define YAW_DIR_SIGN                 (-1)      /* 使找零物理方向同 26，待标定 */

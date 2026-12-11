@@ -2,6 +2,7 @@
 
 标定、调参的结果也记在这里：写明日期、镖架编号或版本、测量人、对应的机构状态。
 
+- 2026-12-11 变力遥控点动提速：`TENSION_JOG_GAIN` 0.5 → **1.65**（满杆 1.65×660 = 1089 count/ms ≈ 7976 rpm，取已实测的 `TENSION_SPEED_MAX` 8000；约 3.0 → 9.8 mm/s）。上端软限位 `TENSION_POS_MIN` 0 → **110592**（零点下 1 mm）：原值 0 就是硬限位，点动到顶会一直顶着；1 mm 大于找零深度差 0.35 mm 加 8000 rpm 冲过 0.02 mm。下端不变（18323680，离底约 1 cm）。未找零时点动仍不受软限位约束。check_tune 43、check_axis 31、check_fsm 111；Keil 0 Error 0 Warning。**未烧录**。
 - 2026-12-10 屏上变力改用 mm：shot 页变力一列与实测改为 0.01 mm 显示/输入（两位小数，控件改名 `x_t*`/`x_tr`），步长 0.10/1.00 mm；屏协议 V3，0x10 变力字段为 0.01 mm，主控 `screen_protocol` V1.7 按新增的 `TENSION_CNT_PER_MM`(110592) 换算，未改动的格保留原 count。check_screen 通过，Keil 0 Error 0 Warning。**屏工程第七版未在编辑器打开、未下载；主控未烧录；两者须同时更新**。
 - 2026-12-10 变力提速实调：home↔记忆点(235 万 count)往返各约 10 单程。7000：2.53~2.57 s、0 冲过；8000：2.23~2.26 s、仅往上回 home 冲过 ≤1955 count(约 18 µm)，往下 0；9000：2.02~2.06 s、两向冲过最大 5213/3550 count 超出到位带，且接近 3508 空载极限。全程 0 故障。`TENSION_SPEED_MAX` 6000 → **8000**。Keil 0 Error 0 Warning，未烧录。
 - 2026-12-10 变力提速准备：机械确认丝杆可提速。轴模块 V0.5 新增运行最高转速 `speed_max`（初值取配置，默认限速和 Request_Move 截断都用它）；调参 V0.4 新增 `par[].speed_max`，截断到 `[100, *_SPEED_HARD_MAX]`。`TENSION_SPEED_HARD_MAX` 9000（3508 24V 空载约 9000），上膛和 Yaw 硬上限等于原值，只能调低。默认值不变（变力仍 6000）。check_tune 43、check_axis 31、check_fsm 111/114；Keil 0 Error 0 Warning。**未烧录**；实调后把 `TENSION_SPEED_MAX` 写回。
