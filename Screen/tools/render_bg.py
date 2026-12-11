@@ -67,6 +67,24 @@ def vgrad(img, box, c1, c2):
         d.line([(x0, yy), (x1 - 1, yy)], fill=tuple(round(c1[k] * (1 - t) + c2[k] * t) for k in range(3)))
 
 
+def hex_pattern(img, box, r=14, color=C['hex'], width=1):
+    """背景六边形网格(呼应 RP 队标外形)。"""
+    import math
+    d = ImageDraw.Draw(img)
+    x0, y0, x1, y1 = box
+    dx, dy = r * math.sqrt(3), r * 1.5
+    row = 0
+    y = y0
+    while y < y1 + r:
+        x = x0 + (dx / 2 if row % 2 else 0)
+        while x < x1 + r:
+            pts = [(x + r * math.cos(math.radians(60 * k + 30)), y + r * math.sin(math.radians(60 * k + 30))) for k in range(7)]
+            d.line(pts, fill=color, width=width)
+            x += dx
+        y += dy
+        row += 1
+
+
 def rrect(d, box, r, fill=None, outline=None, width=1):
     d.rounded_rectangle(box, r, fill=fill, outline=outline, width=width)
 
@@ -86,6 +104,7 @@ def text(d, xy, s, f, fill, anchor='la'):
 def base(page):
     img = Image.new('RGB', (L.W, L.H), C['bg'])
     vgrad(img, (0, 0, L.W, L.H), C['bg2'], C['bg'])
+    hex_pattern(img, (0, 34, L.W, L.H), r=16, color=C['hex'])
     return img
 
 
@@ -223,6 +242,7 @@ def draw_widgets(img, page, pressed):
 def page_start():
     img = Image.new('RGB', (L.W, L.H), C['bg'])
     vgrad(img, (0, 0, L.W, L.H), C['start1'], C['start2'])
+    hex_pattern(img, (0, 0, L.W, L.H), r=18, color=C['hex_start'])
     d = ImageDraw.Draw(img)
     # 左侧大队标
     logo(img, 34, 70, 120)
@@ -263,6 +283,7 @@ def page_cover(pressed):
     """封面：标语 + 大号累计次数 + 进入控制台。次数各位由切图控件显示。"""
     img = Image.new('RGB', (L.W, L.H), C['bg'])
     vgrad(img, (0, 0, L.W, L.H), C['start1'], C['start2'])
+    hex_pattern(img, (0, 0, L.W, L.H), r=18, color=C['hex_start'])
     d = ImageDraw.Draw(img)
     # 队标与队名：一组，水平居中
     lh = 66
