@@ -33,6 +33,7 @@
 #include "tension.h"
 #include "yaw.h"
 #include "tf_log.h"
+#include "dart_app.h"
 #include <string.h>
 
 /* Private macro -------------------------------------------------------------*/
@@ -340,7 +341,9 @@ void Dart_Param_Poll(bool save_allowed)
             res = (uint8_t)DART_PARAM_RES_DENIED;
         } else {
             g_dart_param.busy = 1U;
+            Dart_Wdg_Long_Begin();
             res = Dart_Param_Save(true);
+            Dart_Wdg_Long_End();
             g_dart_param.busy = 0U;
             if (res == (uint8_t)DART_PARAM_RES_OK) {
                 g_dart_param.save_cnt++;
@@ -366,7 +369,9 @@ void Dart_Param_Poll(bool save_allowed)
         return;
     }
     g_dart_param.busy = 1U;
+    Dart_Wdg_Long_Begin();
     res = Dart_Param_Save(false);
+    Dart_Wdg_Long_End();
     g_dart_param.busy = 0U;
     g_shot_total.last_result = res;
     s_auto_failed = (res != (uint8_t)DART_PARAM_RES_OK);

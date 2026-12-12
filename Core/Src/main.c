@@ -124,6 +124,8 @@ int main(void)
   /* Init order: motor objects before CAN RX IRQ, then drivers, devices, app */
   Board_Power_Init();
 #if DART_IWDG_ENABLE
+  /* Freeze IWDG1 while the core is halted by a debugger */
+  __HAL_DBGMCU_FREEZE_IWDG1();
   MX_IWDG1_Init();
 #endif
   MX_USB_DEVICE_Init();

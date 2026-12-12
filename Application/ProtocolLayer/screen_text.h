@@ -27,6 +27,7 @@
 #include "tf_log.h"
 #include "force_ctrl.h"
 #include "mech_axis.h"
+#include "dart_app.h"
 
 /* Exported types ------------------------------------------------------------*/
 /**
@@ -61,6 +62,7 @@ static const char *const s_fault_name[FAULT_NUM] = {
     "\xB6\xAF\xD7\xF7\xC7\xEB\xC7\xF3\xB1\xBB\xBE\xDC",   /* 动作请求被拒 */
     "\xC1\xA6\xB1\xD5\xBB\xB7\xCA\xA7\xB0\xDC",   /* 力闭环失败 */
     "\xCA\xD3\xBE\xF5\xBE\xAB\xC3\xE9\xCA\xA7\xB0\xDC",   /* 视觉精瞄失败 */
+    "CAN\xC6\xF4\xB6\xAF\xCA\xA7\xB0\xDC",   /* CAN启动失败 */
 };
 
 /* 故障怎么查 */
@@ -77,6 +79,7 @@ static const char *const s_fault_hint[FAULT_NUM] = {
     "\xB2\xE9\xD5\xD2\xC1\xE3\xBA\xCD\xCF\xDE\xCE\xBB,S1\xB2\xA6\xCF\xC2\xC7\xE5\xB3\xFD",   /* 查找零和限位,S1拨下清除 */
     "\xB2\xE9\xB2\xE2\xC1\xA6\xCF\xDF,\xBF\xB4\xBC\xC7\xC2\xBC\xD2\xB3\xD4\xAD\xD2\xF2",   /* 查测力线,看记录页原因 */
     "\xB2\xE9\xD0\xA1\xB5\xE7\xC4\xD4\xBA\xCDUSB\xCF\xDF",   /* 查小电脑和USB线 */
+    "\xD6\xD8\xD0\xC2\xC9\xCF\xB5\xE7,\xC8\xD4\xB1\xA8\xD4\xF2\xB2\xE9\xB9\xCC\xBC\xFE",   /* 重新上电,仍报则查固件 */
 };
 
 /* 提醒名称，下标 screen_note_e */
@@ -270,6 +273,11 @@ static void Screen_Event_Text(char *out, size_t len, const log_rec_t *rec)
         break;
     case LOG_EVT_PARK:
         (void)snprintf(out, len, "\xCA\xD5\xBB\xFA\xB1\xBB\xBE\xDC");
+        break;
+    case LOG_EVT_RESET:
+        (void)snprintf(out, len, "%s", (arg == (uint32_t)DART_RESET_IWDG) ? "\xBF\xB4\xC3\xC5\xB9\xB7\xB8\xB4\xCE\xBB" :
+                       (arg == (uint32_t)DART_RESET_BROWNOUT) ? "\xC7\xB7\xD1\xB9\xB8\xB4\xCE\xBB" :
+                       (arg == (uint32_t)DART_RESET_SOFT) ? "\xC8\xED\xBC\xFE\xB8\xB4\xCE\xBB" : "\xB8\xB4\xCE\xBB\xBC\xFC\xB8\xB4\xCE\xBB");
         break;
     case LOG_EVT_PRESET:
         (void)snprintf(out, len, "\xD7\xD4\xB6\xAF\xC8\xA5\xD4\xA4\xC9\xE8\xB1\xBB\xBE\xDC");

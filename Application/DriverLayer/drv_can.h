@@ -23,6 +23,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "stm32h7xx_hal.h"
 #include "rp_driver_config.h"
+#include <stdbool.h>
 
 /* Exported macro ------------------------------------------------------------*/
 #define CAN_HandleTypeDef  FDCAN_HandleTypeDef  /* RM_motor 兼容 */
@@ -36,6 +37,7 @@ typedef struct {
     uint32_t tx_fail;      /* 进入发送 FIFO 失败次数 */
     uint32_t rx_cnt;       /* 收到并分发的帧数 */
     uint32_t bus_off;      /* 进入 Bus-Off 次数 */
+    uint32_t init_err;     /* 启动失败步骤，0=正常，1~5 见 drv_can.c */
 } drv_can_stat_t;
 
 /* Exported variables --------------------------------------------------------*/
@@ -46,6 +48,7 @@ extern volatile drv_can_stat_t g_can2_stat;
 
 /* Exported functions --------------------------------------------------------*/
 void CAN_Filter_Init(void);
+bool CAN_Init_Ok(void);
 HAL_StatusTypeDef CAN_SendData(CAN_HandleTypeDef *hcan, uint32_t stdId, uint8_t *dat);
 void CAN1_rxDataHandler(uint32_t canId, uint8_t *rxBuf);
 void CAN2_rxDataHandler(uint32_t canId, uint8_t *rxBuf);

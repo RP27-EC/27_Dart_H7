@@ -84,7 +84,7 @@ uint8_t HX711_IsReady(const hx711_hw_t *hw)
 
 /**
  * @brief  读一次 24 位补码，并选通下一次为 A 通道增益 128
- * @note   调用前必须确认 HX711_IsReady 为 1。读取期间关中断约 50 us。
+ * @note   调用前必须确认 HX711_IsReady 为 1。每个脉冲的高电平期间关中断约 1.5 us。
  * @retval 符号扩展后的原始码，范围 HX711_RAW_MIN ~ HX711_RAW_MAX
  */
 int32_t HX711_Read(const hx711_hw_t *hw)
@@ -93,11 +93,12 @@ int32_t HX711_Read(const hx711_hw_t *hw)
 	uint32_t primask;
 	uint32_t i;
 
-	primask = __get_PRIMASK();
-	__disable_irq();
-
+	/* NOTE: 只在 SCK 高电平期间关中断：SCK 高 >60 us 芯片会掉电，
+	 * 低电平没有上限，被中断打断只会拉长读取时间 */
 	for (i = 0u; i < HX711_PULSE_A128; i++)
 	{
+		primask = __get_PRIMASK();
+		__disable_irq();
 		hw->sck_port->BSRR = hw->sck_pin;
 		hx711_delay_us(HX711_HALF_PERIOD_US);
 		if (i < 24u)
@@ -109,10 +110,9 @@ int32_t HX711_Read(const hx711_hw_t *hw)
 			}
 		}
 		hw->sck_port->BSRR = (uint32_t)hw->sck_pin << 16;
+		__set_PRIMASK(primask);
 		hx711_delay_us(HX711_HALF_PERIOD_US);
 	}
-
-	__set_PRIMASK(primask);
 
 	/* 24 位补码符号扩展到 32 位 */
 	if ((value & 0x800000u) != 0u)

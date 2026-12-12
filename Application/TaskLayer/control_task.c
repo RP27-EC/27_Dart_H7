@@ -8,7 +8,8 @@
  ******************************************************************************
  * @attention
  *  任务由 CubeMX freertos.c 创建(弱定义被本文件覆盖)，常驻不删除。
- *  Realtime，周期 DART_CTRL_PERIOD_MS(1ms)。
+ *  Realtime，周期 DART_CTRL_PERIOD_MS(1ms)，按绝对时刻唤醒(osDelayUntil)。
+ *  一轮超过周期时不补跑，从当前时刻重新对齐，并计入 g_ctrl_overrun。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -18,6 +19,9 @@
 #include "control_task.h"
 #include "dart_app.h"
 
+/* Exported variables --------------------------------------------------------*/
+volatile uint32_t g_ctrl_overrun;   /* 控制周期超时次数 */
+
 /* Exported functions --------------------------------------------------------*/
 /**
  * @brief  任务入口
@@ -25,9 +29,17 @@
  */
 void StartControlTask(void *argument)
 {
+    uint32_t next = osKernelGetTickCount();   /* 下次唤醒时刻 tick */
+
     (void)argument;
     for (;;) {
         Dart_App_Control_Step(HAL_GetTick());
-        osDelay(DART_CTRL_PERIOD_MS);
+        next += DART_CTRL_PERIOD_MS;
+        if ((int32_t)(next - osKernelGetTickCount()) <= 0) {
+            /* 已错过：不连续补跑，重新对齐 */
+            g_ctrl_overrun++;
+            next = osKernelGetTickCount() + DART_CTRL_PERIOD_MS;
+        }
+        (void)osDelayUntil(next);
     }
 }

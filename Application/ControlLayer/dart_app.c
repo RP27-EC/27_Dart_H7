@@ -38,6 +38,8 @@
 #include "led.h"
 #include "buzzer.h"
 #include "dart_param.h"
+#include "drv_can.h"
+#include "cmsis_os.h"
 
 #if DART_IWDG_ENABLE
 #include "iwdg.h"
@@ -47,8 +49,104 @@
 /**
  * @brief  模块初始化(调度器启动前)
  */
+volatile dart_wdg_stat_t g_wdg_stat;     /* 看门狗统计 */
+static volatile uint32_t s_alive;        /* 本窗口已报到的任务位 */
+static volatile bool     s_wdg_long;     /* 正在写 Flash，不喂、不计缺席 */
+
+/**
+ * @brief  读取并清除 RCC 复位标志
+ * @note   上电复位同时置 BOR、PIN 标志，按看门狗→软件→上电→欠压→复位键判断
+ */
+static dart_reset_e Dart_Reset_Cause(void)
+{
+    dart_reset_e cause;
+
+    if (__HAL_RCC_GET_FLAG(RCC_FLAG_IWDG1RST) != 0U) {
+        cause = DART_RESET_IWDG;
+    } else if (__HAL_RCC_GET_FLAG(RCC_FLAG_SFTRST) != 0U) {
+        cause = DART_RESET_SOFT;
+    } else if (__HAL_RCC_GET_FLAG(RCC_FLAG_PORRST) != 0U) {
+        cause = DART_RESET_POWER_ON;
+    } else if (__HAL_RCC_GET_FLAG(RCC_FLAG_BORRST) != 0U) {
+        cause = DART_RESET_BROWNOUT;
+    } else {
+        cause = DART_RESET_PIN;
+    }
+    __HAL_RCC_CLEAR_RESET_FLAGS();
+    return cause;
+}
+
+/**
+ * @brief  存活检查：窗口内控制、通信任务都报到才喂狗
+ * @note   MonitorTask 调用；写 Flash 期间通信任务被卡住，不喂也不计缺席，
+ *         此时看门狗已放宽到约 8 s
+ */
+static void Dart_Wdg_Check(uint32_t now)
+{
+    static uint32_t s_win_ms;   /* 窗口起点 */
+    uint32_t alive;
+
+    if ((now - s_win_ms) < DART_WDG_WINDOW_MS) {
+        return;
+    }
+    s_win_ms = now;
+    taskENTER_CRITICAL();
+    alive = s_alive;
+    s_alive = 0U;
+    taskEXIT_CRITICAL();
+    if (s_wdg_long) {
+        return;
+    }
+    if ((alive & DART_ALIVE_ALL) == DART_ALIVE_ALL) {
+        g_wdg_stat.feed_cnt++;
+#if DART_IWDG_ENABLE
+        (void)HAL_IWDG_Refresh(&hiwdg1);
+#endif
+    } else {
+        g_wdg_stat.miss_cnt++;
+        g_wdg_stat.miss_mask = DART_ALIVE_ALL & ~alive;
+    }
+}
+
+/**
+ * @brief  任务报到
+ */
+static void Dart_Wdg_Alive(uint32_t bit)
+{
+    taskENTER_CRITICAL();
+    s_alive |= bit;
+    taskEXIT_CRITICAL();
+}
+
+/**
+ * @brief  写 Flash 前调用：看门狗切到 64 分频(约 8 s)
+ * @note   只在通信任务里调用；先置标志，避免监控任务在重配途中喂狗
+ */
+void Dart_Wdg_Long_Begin(void)
+{
+    s_wdg_long = true;
+    g_wdg_stat.long_cnt++;
+#if DART_IWDG_ENABLE
+    hiwdg1.Init.Prescaler = IWDG_PRESCALER_64;
+    (void)HAL_IWDG_Init(&hiwdg1);
+#endif
+}
+
+/**
+ * @brief  写 Flash 后调用：恢复 4 分频(约 512 ms)，重配时已喂狗
+ */
+void Dart_Wdg_Long_End(void)
+{
+#if DART_IWDG_ENABLE
+    hiwdg1.Init.Prescaler = IWDG_PRESCALER_4;
+    (void)HAL_IWDG_Init(&hiwdg1);
+#endif
+    s_wdg_long = false;
+}
+
 void Dart_App_Init(void)
 {
+    g_wdg_stat.reset_cause = (uint32_t)Dart_Reset_Cause();
     uint32_t now = HAL_GetTick();
 
     Fault_Init();
@@ -79,8 +177,12 @@ void Dart_App_Control_Step(uint32_t now)
     if (!s_boot_logged) {
         s_boot_logged = true;
         (void)Log_Event(LOG_EVT_BOOT, (int32_t)DART_FW_VERSION);
+        if (g_wdg_stat.reset_cause != (uint32_t)DART_RESET_POWER_ON) {
+            (void)Log_Event(LOG_EVT_RESET, (int32_t)g_wdg_stat.reset_cause);
+        }
         (void)Log_Printf(LOG_LVL_INFO, "RUN_MODE=%d rehearsal=%d", (int)DART_RUN_MODE, (int)DART_TRAIN_REHEARSAL);
     }
+    Dart_Wdg_Alive(DART_ALIVE_CONTROL);
     Rc_Cmd_Update(now);
     Dart_Fsm_Step(now);
     fsm = Dart_Fsm_Get();
@@ -106,7 +208,6 @@ void Dart_App_Control_Step(uint32_t now)
  */
 void Dart_App_Monitor_Step(uint32_t now)
 {
-    (void)now;
     rc_sensor.heart_beat(&rc_sensor);
     Dart_Motor_Heart_Beat();
 
@@ -116,10 +217,9 @@ void Dart_App_Monitor_Step(uint32_t now)
     Fault_Update(FAULT_LOADER_R_OFFLINE, !Dart_Motor_Is_Online(DART_MOTOR_LOADER_R));
     Fault_Update(FAULT_TENSION_OFFLINE, !Dart_Motor_Is_Online(DART_MOTOR_TENSION));
     Fault_Update(FAULT_YAW_OFFLINE, !Dart_Motor_Is_Online(DART_MOTOR_YAW));
+    Fault_Update(FAULT_CAN_INIT, !CAN_Init_Ok());
 
-#if DART_IWDG_ENABLE
-    (void)HAL_IWDG_Refresh(&hiwdg1);
-#endif
+    Dart_Wdg_Check(now);
 }
 
 /**
@@ -130,6 +230,7 @@ void Dart_App_Monitor_Step(uint32_t now)
  */
 void Dart_App_Community_Step(uint32_t now)
 {
+    Dart_Wdg_Alive(DART_ALIVE_COMM);
     const dart_fsm_t *fsm = Dart_Fsm_Get();
     bool idle = (fsm->step == SHOT_IDLE) || (fsm->step == SHOT_ABORTED);
 

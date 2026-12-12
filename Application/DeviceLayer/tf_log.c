@@ -36,7 +36,7 @@ volatile log_stat_t g_log_stat;      /* 日志统计 */
 static const char *const s_evt_name[LOG_EVT_NUM] = {
     "BOOT", "MODE", "STEP", "RELEASED", "MANUAL_RELEASE", "UNLOAD_DONE",
     "SAFE_RETREAT", "FIRE_DENIED", "ABORTED", "FAULT_SET", "FAULT_CLEAR",
-    "DEGRADE", "PARK", "PRESET", "START_DENIED", "UNLOAD_DENIED", "FORCE_FAIL",
+    "DEGRADE", "PARK", "PRESET", "START_DENIED", "UNLOAD_DENIED", "FORCE_FAIL", "RESET",
 };
 static log_rec_t s_rec[LOG_REC_MAX];   /* 最近事件环 */
 static uint32_t  s_rec_total;          /* 累计记录条数 */

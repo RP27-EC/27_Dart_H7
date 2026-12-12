@@ -49,6 +49,7 @@ typedef enum {
     LOG_EVT_START_DENIED,     /* 启动被拒，arg=原因掩码 */
     LOG_EVT_UNLOAD_DENIED,    /* 卸力被拒，arg=原因掩码 */
     LOG_EVT_FORCE_FAIL,       /* 力环失败，arg=force_err_e */
+    LOG_EVT_RESET,            /* 非上电复位，arg=dart_reset_e */
     LOG_EVT_NUM,              /* 事件总数 */
 } log_event_e;
 

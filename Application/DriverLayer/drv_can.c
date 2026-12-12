@@ -12,6 +12,8 @@
  *  3. Bus-Off 时硬件置 INIT 停止收发；回调里计数并清 INIT 重新接入总线。
  *  4. 发送失败(发送 FIFO 满或 HAL 报错)只计数并返回 HAL_ERROR，
  *     由上层离线判定负责停机，驱动不重试、不阻塞。
+ *  5. 启动失败时把出错步骤记在 init_err，上层据此报 FAULT_CAN_INIT；
+ *     不重试，避免与 FDCAN 初始化状态机冲突。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -48,9 +50,10 @@ static volatile drv_can_stat_t *Drv_Can_Stat(const FDCAN_HandleTypeDef *hcan)
 /**
  * @brief  配置单路 FDCAN 的过滤器、通知并启动
  * @param  hcan FDCAN 句柄
- * @retval 无
+ * @retval 0 成功；否则为第一个失败的步骤：1 过滤器、2 全局过滤、
+ *         3 接收通知、4 Bus-Off 通知、5 启动
  */
-static void Drv_Can_Start_One(FDCAN_HandleTypeDef *hcan)
+static uint32_t Drv_Can_Start_One(FDCAN_HandleTypeDef *hcan)
 {
     FDCAN_FilterTypeDef filter = {0};
 
@@ -60,15 +63,25 @@ static void Drv_Can_Start_One(FDCAN_HandleTypeDef *hcan)
     filter.FilterConfig = FDCAN_FILTER_TO_RXFIFO0;
     filter.FilterID1    = DRV_CAN_FILTER_ID_LOW;
     filter.FilterID2    = DRV_CAN_FILTER_ID_HIGH;
-    (void)HAL_FDCAN_ConfigFilter(hcan, &filter);
+    if (HAL_FDCAN_ConfigFilter(hcan, &filter) != HAL_OK) {
+        return 1U;
+    }
 
     /* 不匹配的标准帧、扩展帧、远程帧全部拒收 */
-    (void)HAL_FDCAN_ConfigGlobalFilter(hcan, FDCAN_REJECT, FDCAN_REJECT,
-                                       FDCAN_REJECT_REMOTE, FDCAN_REJECT_REMOTE);
-
-    (void)HAL_FDCAN_ActivateNotification(hcan, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0U);
-    (void)HAL_FDCAN_ActivateNotification(hcan, FDCAN_IT_BUS_OFF, 0U);
-    (void)HAL_FDCAN_Start(hcan);
+    if (HAL_FDCAN_ConfigGlobalFilter(hcan, FDCAN_REJECT, FDCAN_REJECT,
+                                     FDCAN_REJECT_REMOTE, FDCAN_REJECT_REMOTE) != HAL_OK) {
+        return 2U;
+    }
+    if (HAL_FDCAN_ActivateNotification(hcan, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0U) != HAL_OK) {
+        return 3U;
+    }
+    if (HAL_FDCAN_ActivateNotification(hcan, FDCAN_IT_BUS_OFF, 0U) != HAL_OK) {
+        return 4U;
+    }
+    if (HAL_FDCAN_Start(hcan) != HAL_OK) {
+        return 5U;
+    }
+    return 0U;
 }
 
 /* Exported functions --------------------------------------------------------*/
@@ -79,8 +92,16 @@ static void Drv_Can_Start_One(FDCAN_HandleTypeDef *hcan)
  */
 void CAN_Filter_Init(void)
 {
-    Drv_Can_Start_One(&hfdcan1);
-    Drv_Can_Start_One(&hfdcan2);
+    g_can1_stat.init_err = Drv_Can_Start_One(&hfdcan1);
+    g_can2_stat.init_err = Drv_Can_Start_One(&hfdcan2);
+}
+
+/**
+ * @brief  FDCAN1、FDCAN2 是否都启动成功
+ */
+bool CAN_Init_Ok(void)
+{
+    return (g_can1_stat.init_err == 0U) && (g_can2_stat.init_err == 0U);
 }
 
 /**

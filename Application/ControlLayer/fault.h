@@ -38,6 +38,7 @@ typedef enum {
     FAULT_SHOT_REQUEST_REJECT,   /* 单发内部请求被拒，锁存 */
     FAULT_FORCE_LOOP,            /* 力闭环失败，锁存 */
     FAULT_VISION_AIM,            /* 视觉精瞄失败，锁存 */
+    FAULT_CAN_INIT,              /* FDCAN 启动失败，上电后不恢复 */
     FAULT_NUM,                   /* 故障总数(≤32) */
 } fault_code_e;
 

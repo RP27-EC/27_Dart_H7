@@ -107,12 +107,16 @@
 #endif
 
 #define DART_IWDG_ENABLE             (0)    /* 看门狗，人工验证后再开 */
-/* NOTE: 擦 Flash 扇区时 CPU 停顿(典型 1.1 s，最大 2.2 s)，看门狗超时短于此
- * 时写 Flash 会复位，所以此时禁止一切 Flash 写入(手动保存返回 10)。 */
+/* NOTE: 擦 Flash 扇区时 CPU 停顿(典型 1.1 s，最大 2.2 s)。保存期间看门狗临时
+ * 切到 64 分频(约 8 s)，保存完恢复；放宽后的超时不够时禁止写(返回 10)。 */
 #define DART_IWDG_TIMEOUT_MS         (512U) /* LSI 32k/4 分频×4096，同 CubeMX */
+#define DART_IWDG_SAVE_TIMEOUT_MS    (8192U)/* 保存时 64 分频×4096 */
 #define DART_FLASH_STALL_MAX_MS      (2200U)/* 擦扇区最长停顿 ms */
 #define DART_FLASH_WRITE_SAFE        ((DART_IWDG_ENABLE == 0) || \
-                                      (DART_IWDG_TIMEOUT_MS > (DART_FLASH_STALL_MAX_MS + 500U)))
+                                      (DART_IWDG_SAVE_TIMEOUT_MS > (DART_FLASH_STALL_MAX_MS + 500U)))
+/* 喂狗：每个窗口内控制、通信任务都跑过才喂；超时约 512 ms，
+ * 窗口须长于通信周期 10 ms，并远小于超时 */
+#define DART_WDG_WINDOW_MS           (100U) /* 存活检查窗口 ms */
 #define DART_AUTO_ZERO_ENABLE        (1)    /* 方向已实测，自动找零 */
 #define DART_AUTO_PRESET_ENABLE      (1)    /* 找零后变力自动去记忆点 */
 #define DART_BUZZER_ENABLE           (0)    /* 1:板载蜂鸣器提示音，暂关 */
