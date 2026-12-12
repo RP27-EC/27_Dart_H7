@@ -44,7 +44,7 @@
 #include <stdint.h>
 
 /* 板卡：妙板 DM-MC02 / STM32H723VGT6 + 24 针扩展 IO(说明书第 17 节) ------
- * FDCAN1 PD0/PD1   经典 CAN 1Mbps：0x201 上膛L、0x202 上膛R、0x203 变力
+ * FDCAN1 PD0/PD1   经典 CAN 1Mbps：0x201 变力、0x202 上膛R、0x203 上膛L
  * FDCAN2 PB5/PB6   经典 CAN 1Mbps：0x204 Yaw
  * UART5  PD2 RX    DBUS 遥控(PC12 被 UART5_TX 复用，不接线)
  * USART1 PA9/PA10  裁判系统(3 针口，耐 5V)
