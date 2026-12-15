@@ -227,9 +227,10 @@
 #define DART_SERVO_PULSE_MIN         (500U)   /* 舵机绝对下限 */
 #define DART_SERVO_PULSE_MAX         (2500U)  /* 舵机绝对上限 */
 
-/* 撒放器 TIM1_CH1 PE9，待标定 */
-#define TRIGGER_PULSE_LOCK           (500U)   /* 26 值：锁止 */
-#define TRIGGER_PULSE_RELEASE        (880U)   /* 26 值：释放 */
+/* 撒放器 TIM1_CH1 PE9：270° 舵机，脉宽 = 500 + 角度/270*2000。
+ * NOTE: 2026-12-15 空钩标定，带簧实扣后还需确认 */
+#define TRIGGER_PULSE_LOCK           (500U)   /* 锁止 0°，已在脉宽下限 */
+#define TRIGGER_PULSE_RELEASE        (1041U)  /* 释放(打开) 73° */
 #define TRIGGER_SETTLE_MS            (300U)   /* 舵机动作等待 */
 
 /* 供弹三舵机(剪叉 A/B + 储弹限位)，脉宽与时间均为占位，待标定。
