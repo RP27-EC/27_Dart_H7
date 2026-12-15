@@ -16,343 +16,343 @@
   "variables": [
     {
       "name": "s_yaw_axis.status",
-      "address": 604018468,
+      "address": 604018956,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "s_yaw_axis.err",
-      "address": 604018469,
+      "address": 604018957,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "s_yaw_axis.zeroed",
-      "address": 604018470,
+      "address": 604018958,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "s_yaw_axis.pos",
-      "address": 604018476,
+      "address": 604018964,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "s_yaw_axis.target",
-      "address": 604018484,
+      "address": 604018972,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "s_yaw_axis.speed",
-      "address": 604018480,
+      "address": 604018968,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "s_yaw_axis.spd_pid.target",
-      "address": 604018348,
+      "address": 604018836,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "s_yaw_axis.output",
-      "address": 604018512,
+      "address": 604019004,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "s_yaw_axis.spd_pid.iout",
-      "address": 604018380,
+      "address": 604018868,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "s_fsm.mode",
-      "address": 604014752,
+      "address": 604014816,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "s_fault_mask",
-      "address": 603980468,
+      "address": 603980492,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "s_yaw_axis.stat.move_cnt",
-      "address": 604018576,
+      "address": 604019068,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "s_yaw_axis.stat.fail_cnt",
-      "address": 604018580,
+      "address": 604019072,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "s_yaw_axis.stat.last_ms",
-      "address": 604018592,
+      "address": 604019084,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "s_yaw_axis.stat.last_in_ms",
-      "address": 604018596,
+      "address": 604019088,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "s_yaw_axis.stat.last_over",
-      "address": 604018600,
+      "address": 604019092,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "s_yaw_axis.stat.last_end_err",
-      "address": 604018616,
+      "address": 604019108,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "s_yaw_axis.stat.hold_err_max",
-      "address": 604018620,
+      "address": 604019112,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "s_yaw_axis.stat.last_spd_peak",
-      "address": 604018604,
+      "address": 604019096,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "s_yaw_axis.stat.last_out_peak",
-      "address": 604018608,
+      "address": 604019100,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "s_yaw_axis.stat.last_sat_ms",
-      "address": 604018612,
+      "address": 604019104,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "s_yaw_axis.stat.zero_cnt",
-      "address": 604018624,
+      "address": 604019116,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "s_yaw_axis.stat.zero_raw",
-      "address": 604018628,
+      "address": 604019120,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "s_yaw_axis.stat.spd_rise_ms",
-      "address": 604018632,
+      "address": 604019124,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "s_yaw_axis.stat.spd_peak",
-      "address": 604018636,
+      "address": 604019128,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "s_yaw_axis.stat.spd_sat_ms",
-      "address": 604018644,
+      "address": 604019136,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_dart_tune.axis",
-      "address": 603980237,
+      "address": 603980249,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_dart_tune.cmd",
-      "address": 603980238,
+      "address": 603980250,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_dart_tune.cmd_ok",
-      "address": 603980240,
+      "address": 603980252,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_dart_tune.deny",
-      "address": 603980248,
+      "address": 603980260,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_dart_tune.goto_pos",
-      "address": 603980252,
+      "address": 603980264,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "g_dart_tune.move_rpm",
-      "address": 603980256,
+      "address": 603980268,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_dart_tune.jog_rpm",
-      "address": 603980260,
+      "address": 603980272,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_dart_tune.jog_out_max",
-      "address": 603980264,
+      "address": 603980276,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_dart_tune.jog_ms",
-      "address": 603980268,
-      "ext_type": "U32",
-      "size": 4
-    },
-    {
-      "name": "g_dart_tune.pp_a",
-      "address": 603980272,
-      "ext_type": "I32",
-      "size": 4
-    },
-    {
-      "name": "g_dart_tune.pp_b",
-      "address": 603980276,
-      "ext_type": "I32",
-      "size": 4
-    },
-    {
-      "name": "g_dart_tune.pp_dwell_ms",
       "address": 603980280,
       "ext_type": "U32",
       "size": 4
     },
     {
-      "name": "g_dart_tune.pp_count",
+      "name": "g_dart_tune.pp_a",
+      "address": 603980284,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.pp_b",
       "address": 603980288,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.pp_dwell_ms",
+      "address": 603980292,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.pp_count",
+      "address": 603980300,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_dart_tune.enable",
-      "address": 603980236,
+      "address": 603980248,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_dart_tune.par[2].pos_kp",
-      "address": 603980404,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "g_dart_tune.par[2].spd_kp",
-      "address": 603980408,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "g_dart_tune.par[2].spd_ki",
-      "address": 603980412,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "g_dart_tune.par[2].spd_imax",
-      "address": 603980416,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "g_dart_tune.par[2].arrive_err",
-      "address": 603980420,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "g_dart_tune.par[2].arrive_speed",
       "address": 603980424,
       "ext_type": "Float",
       "size": 4
     },
     {
-      "name": "g_dart_tune.par[2].arrive_hold_ms",
+      "name": "g_dart_tune.par[2].spd_kp",
       "address": 603980428,
-      "ext_type": "U32",
+      "ext_type": "Float",
       "size": 4
     },
     {
-      "name": "g_dart_tune.par[2].zero_speed",
+      "name": "g_dart_tune.par[2].spd_ki",
       "address": 603980432,
       "ext_type": "Float",
       "size": 4
     },
     {
-      "name": "g_dart_tune.par[2].zero_out_max",
+      "name": "g_dart_tune.par[2].spd_imax",
       "address": 603980436,
       "ext_type": "Float",
       "size": 4
     },
     {
-      "name": "g_dart_tune.par[2].zero_imax",
-      "address": 603980448,
+      "name": "g_dart_tune.par[2].arrive_err",
+      "address": 603980440,
       "ext_type": "Float",
       "size": 4
     },
     {
-      "name": "g_dart_tune.par[2].stall_out_min",
+      "name": "g_dart_tune.par[2].arrive_speed",
+      "address": 603980444,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.par[2].arrive_hold_ms",
+      "address": 603980448,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.par[2].zero_speed",
       "address": 603980452,
       "ext_type": "Float",
       "size": 4
     },
     {
-      "name": "g_dart_tune.par[2].stall_speed_max",
+      "name": "g_dart_tune.par[2].zero_out_max",
       "address": 603980456,
       "ext_type": "Float",
       "size": 4
     },
     {
+      "name": "g_dart_tune.par[2].zero_imax",
+      "address": 603980468,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.par[2].stall_out_min",
+      "address": 603980472,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_dart_tune.par[2].stall_speed_max",
+      "address": 603980476,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
       "name": "s_yaw_axis.home_pos",
-      "address": 604018488,
+      "address": 604018976,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "s_yaw_axis.pos_min",
-      "address": 604018492,
+      "address": 604018980,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "s_yaw_axis.pos_max",
-      "address": 604018496,
+      "address": 604018984,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "g_dart_tune.par_clamped",
-      "address": 603980460,
+      "address": 603980484,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "g_dart_tune.par_dirty[2]",
-      "address": 603980466,
+      "address": 603980490,
       "ext_type": "U8",
       "size": 1
     }
@@ -364,7 +364,7 @@
         "legends": [
           {
             "variable_name": "s_yaw_axis.pos",
-            "variable_address": 604018476,
+            "variable_address": 604018964,
             "variable_type": "I32",
             "variable_size": 4,
             "curve_name": "Yaw 实际位置 count",
@@ -381,7 +381,7 @@
           },
           {
             "variable_name": "s_yaw_axis.target",
-            "variable_address": 604018484,
+            "variable_address": 604018972,
             "variable_type": "I32",
             "variable_size": 4,
             "curve_name": "Yaw 目标位置 count",
@@ -398,7 +398,7 @@
           },
           {
             "variable_name": "s_yaw_axis.speed",
-            "variable_address": 604018480,
+            "variable_address": 604018968,
             "variable_type": "Float",
             "variable_size": 4,
             "curve_name": "Yaw 实际转速 rpm",
@@ -415,7 +415,7 @@
           },
           {
             "variable_name": "s_yaw_axis.spd_pid.target",
-            "variable_address": 604018348,
+            "variable_address": 604018836,
             "variable_type": "Float",
             "variable_size": 4,
             "curve_name": "Yaw 速度目标 rpm",
@@ -432,7 +432,7 @@
           },
           {
             "variable_name": "s_yaw_axis.output",
-            "variable_address": 604018512,
+            "variable_address": 604019004,
             "variable_type": "Float",
             "variable_size": 4,
             "curve_name": "Yaw 电流指令 raw",
@@ -470,7 +470,7 @@
                 "label": "s_yaw_axis",
                 "comment": "",
                 "source_name": "s_yaw_axis",
-                "source_address": 604018284,
+                "source_address": 604018772,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -478,11 +478,11 @@
                     "label": "status",
                     "comment": "0失能 1找零 2保持 3运动 4到位 5点动 6故障",
                     "source_name": "s_yaw_axis.status",
-                    "source_address": 604018468,
+                    "source_address": 604018956,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_yaw_axis.status",
-                      "variable_address": 604018468,
+                      "variable_address": 604018956,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -494,11 +494,11 @@
                     "label": "err",
                     "comment": "0无 1找零超时 2运动超时 3堵转 4离线",
                     "source_name": "s_yaw_axis.err",
-                    "source_address": 604018469,
+                    "source_address": 604018957,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_yaw_axis.err",
-                      "variable_address": 604018469,
+                      "variable_address": 604018957,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -510,11 +510,11 @@
                     "label": "zeroed",
                     "comment": "1 零点有效",
                     "source_name": "s_yaw_axis.zeroed",
-                    "source_address": 604018470,
+                    "source_address": 604018958,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_yaw_axis.zeroed",
-                      "variable_address": 604018470,
+                      "variable_address": 604018958,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -526,11 +526,11 @@
                     "label": "pos",
                     "comment": "实际位置 count",
                     "source_name": "s_yaw_axis.pos",
-                    "source_address": 604018476,
+                    "source_address": 604018964,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_yaw_axis.pos",
-                      "variable_address": 604018476,
+                      "variable_address": 604018964,
                       "variable_type": "I32",
                       "variable_size": 4,
                       "enabled": true,
@@ -542,11 +542,11 @@
                     "label": "target",
                     "comment": "目标位置 count",
                     "source_name": "s_yaw_axis.target",
-                    "source_address": 604018484,
+                    "source_address": 604018972,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_yaw_axis.target",
-                      "variable_address": 604018484,
+                      "variable_address": 604018972,
                       "variable_type": "I32",
                       "variable_size": 4,
                       "enabled": true,
@@ -558,11 +558,11 @@
                     "label": "speed",
                     "comment": "实际转速 rpm",
                     "source_name": "s_yaw_axis.speed",
-                    "source_address": 604018480,
+                    "source_address": 604018968,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_yaw_axis.speed",
-                      "variable_address": 604018480,
+                      "variable_address": 604018968,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -574,7 +574,7 @@
                     "label": "spd_pid",
                     "comment": "",
                     "source_name": "s_yaw_axis.spd_pid",
-                    "source_address": 604018348,
+                    "source_address": 604018836,
                     "expanded": true,
                     "variable": null,
                     "children": [
@@ -582,11 +582,11 @@
                         "label": "target",
                         "comment": "速度目标 rpm",
                         "source_name": "s_yaw_axis.spd_pid.target",
-                        "source_address": 604018348,
+                        "source_address": 604018836,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_yaw_axis.spd_pid.target",
-                          "variable_address": 604018348,
+                          "variable_address": 604018836,
                           "variable_type": "Float",
                           "variable_size": 4,
                           "enabled": true,
@@ -598,11 +598,11 @@
                         "label": "iout",
                         "comment": "积分输出 raw，看是否顶满",
                         "source_name": "s_yaw_axis.spd_pid.iout",
-                        "source_address": 604018380,
+                        "source_address": 604018868,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_yaw_axis.spd_pid.iout",
-                          "variable_address": 604018380,
+                          "variable_address": 604018868,
                           "variable_type": "Float",
                           "variable_size": 4,
                           "enabled": true,
@@ -616,11 +616,11 @@
                     "label": "output",
                     "comment": "电流指令 raw(不是安培)",
                     "source_name": "s_yaw_axis.output",
-                    "source_address": 604018512,
+                    "source_address": 604019004,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_yaw_axis.output",
-                      "variable_address": 604018512,
+                      "variable_address": 604019004,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -634,7 +634,7 @@
                 "label": "s_fsm",
                 "comment": "",
                 "source_name": "s_fsm",
-                "source_address": 604014752,
+                "source_address": 604014816,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -642,11 +642,11 @@
                     "label": "mode",
                     "comment": "0安全 1手动 2半自动；调参须为 1",
                     "source_name": "s_fsm.mode",
-                    "source_address": 604014752,
+                    "source_address": 604014816,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_fsm.mode",
-                      "variable_address": 604014752,
+                      "variable_address": 604014816,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -660,11 +660,11 @@
                 "label": "s_fault_mask",
                 "comment": "故障位，0=无；见教程附 A",
                 "source_name": "s_fault_mask",
-                "source_address": 603980468,
+                "source_address": 603980492,
                 "expanded": true,
                 "variable": {
                   "variable_name": "s_fault_mask",
-                  "variable_address": 603980468,
+                  "variable_address": 603980492,
                   "variable_type": "U32",
                   "variable_size": 4,
                   "enabled": true,
@@ -686,7 +686,7 @@
                 "label": "s_yaw_axis",
                 "comment": "",
                 "source_name": "s_yaw_axis",
-                "source_address": 604018284,
+                "source_address": 604018772,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -694,7 +694,7 @@
                     "label": "stat",
                     "comment": "",
                     "source_name": "s_yaw_axis.stat",
-                    "source_address": 604018576,
+                    "source_address": 604019068,
                     "expanded": true,
                     "variable": null,
                     "children": [
@@ -702,11 +702,11 @@
                         "label": "move_cnt",
                         "comment": "到位完成次数",
                         "source_name": "s_yaw_axis.stat.move_cnt",
-                        "source_address": 604018576,
+                        "source_address": 604019068,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_yaw_axis.stat.move_cnt",
-                          "variable_address": 604018576,
+                          "variable_address": 604019068,
                           "variable_type": "U32",
                           "variable_size": 4,
                           "enabled": true,
@@ -718,11 +718,11 @@
                         "label": "fail_cnt",
                         "comment": "运动中故障次数，必须为 0",
                         "source_name": "s_yaw_axis.stat.fail_cnt",
-                        "source_address": 604018580,
+                        "source_address": 604019072,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_yaw_axis.stat.fail_cnt",
-                          "variable_address": 604018580,
+                          "variable_address": 604019072,
                           "variable_type": "U32",
                           "variable_size": 4,
                           "enabled": true,
@@ -734,11 +734,11 @@
                         "label": "last_ms",
                         "comment": "受理到到位 ms(含到位持续)",
                         "source_name": "s_yaw_axis.stat.last_ms",
-                        "source_address": 604018592,
+                        "source_address": 604019084,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_yaw_axis.stat.last_ms",
-                          "variable_address": 604018592,
+                          "variable_address": 604019084,
                           "variable_type": "U32",
                           "variable_size": 4,
                           "enabled": true,
@@ -750,11 +750,11 @@
                         "label": "last_in_ms",
                         "comment": "受理到首次进到位带 ms",
                         "source_name": "s_yaw_axis.stat.last_in_ms",
-                        "source_address": 604018596,
+                        "source_address": 604019088,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_yaw_axis.stat.last_in_ms",
-                          "variable_address": 604018596,
+                          "variable_address": 604019088,
                           "variable_type": "U32",
                           "variable_size": 4,
                           "enabled": true,
@@ -766,11 +766,11 @@
                         "label": "last_over",
                         "comment": "冲过目标 count，0=没冲过",
                         "source_name": "s_yaw_axis.stat.last_over",
-                        "source_address": 604018600,
+                        "source_address": 604019092,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_yaw_axis.stat.last_over",
-                          "variable_address": 604018600,
+                          "variable_address": 604019092,
                           "variable_type": "I32",
                           "variable_size": 4,
                           "enabled": true,
@@ -782,11 +782,11 @@
                         "label": "last_end_err",
                         "comment": "到位时 目标-实际 count",
                         "source_name": "s_yaw_axis.stat.last_end_err",
-                        "source_address": 604018616,
+                        "source_address": 604019108,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_yaw_axis.stat.last_end_err",
-                          "variable_address": 604018616,
+                          "variable_address": 604019108,
                           "variable_type": "I32",
                           "variable_size": 4,
                           "enabled": true,
@@ -798,11 +798,11 @@
                         "label": "hold_err_max",
                         "comment": "到位后 |误差| 峰值 count",
                         "source_name": "s_yaw_axis.stat.hold_err_max",
-                        "source_address": 604018620,
+                        "source_address": 604019112,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_yaw_axis.stat.hold_err_max",
-                          "variable_address": 604018620,
+                          "variable_address": 604019112,
                           "variable_type": "I32",
                           "variable_size": 4,
                           "enabled": true,
@@ -814,11 +814,11 @@
                         "label": "last_spd_peak",
                         "comment": "|转速|峰值 rpm，看是否到限速",
                         "source_name": "s_yaw_axis.stat.last_spd_peak",
-                        "source_address": 604018604,
+                        "source_address": 604019096,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_yaw_axis.stat.last_spd_peak",
-                          "variable_address": 604018604,
+                          "variable_address": 604019096,
                           "variable_type": "Float",
                           "variable_size": 4,
                           "enabled": true,
@@ -830,11 +830,11 @@
                         "label": "last_out_peak",
                         "comment": "|电流指令|峰值 raw",
                         "source_name": "s_yaw_axis.stat.last_out_peak",
-                        "source_address": 604018608,
+                        "source_address": 604019100,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_yaw_axis.stat.last_out_peak",
-                          "variable_address": 604018608,
+                          "variable_address": 604019100,
                           "variable_type": "Float",
                           "variable_size": 4,
                           "enabled": true,
@@ -846,11 +846,11 @@
                         "label": "last_sat_ms",
                         "comment": "电流顶限幅 ms，>0 出力到头",
                         "source_name": "s_yaw_axis.stat.last_sat_ms",
-                        "source_address": 604018612,
+                        "source_address": 604019104,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_yaw_axis.stat.last_sat_ms",
-                          "variable_address": 604018612,
+                          "variable_address": 604019104,
                           "variable_type": "U32",
                           "variable_size": 4,
                           "enabled": true,
@@ -862,11 +862,11 @@
                         "label": "zero_cnt",
                         "comment": "找零成功次数",
                         "source_name": "s_yaw_axis.stat.zero_cnt",
-                        "source_address": 604018624,
+                        "source_address": 604019116,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_yaw_axis.stat.zero_cnt",
-                          "variable_address": 604018624,
+                          "variable_address": 604019116,
                           "variable_type": "U32",
                           "variable_size": 4,
                           "enabled": true,
@@ -878,11 +878,11 @@
                         "label": "zero_raw",
                         "comment": "零点原始 count，比重复性",
                         "source_name": "s_yaw_axis.stat.zero_raw",
-                        "source_address": 604018628,
+                        "source_address": 604019120,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_yaw_axis.stat.zero_raw",
-                          "variable_address": 604018628,
+                          "variable_address": 604019120,
                           "variable_type": "I32",
                           "variable_size": 4,
                           "enabled": true,
@@ -894,11 +894,11 @@
                         "label": "spd_rise_ms",
                         "comment": "点动到 90% 目标转速 ms",
                         "source_name": "s_yaw_axis.stat.spd_rise_ms",
-                        "source_address": 604018632,
+                        "source_address": 604019124,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_yaw_axis.stat.spd_rise_ms",
-                          "variable_address": 604018632,
+                          "variable_address": 604019124,
                           "variable_type": "U32",
                           "variable_size": 4,
                           "enabled": true,
@@ -910,11 +910,11 @@
                         "label": "spd_peak",
                         "comment": "点动同向转速峰值 rpm，算超调",
                         "source_name": "s_yaw_axis.stat.spd_peak",
-                        "source_address": 604018636,
+                        "source_address": 604019128,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_yaw_axis.stat.spd_peak",
-                          "variable_address": 604018636,
+                          "variable_address": 604019128,
                           "variable_type": "Float",
                           "variable_size": 4,
                           "enabled": true,
@@ -926,11 +926,11 @@
                         "label": "spd_sat_ms",
                         "comment": "点动电流顶限幅 ms",
                         "source_name": "s_yaw_axis.stat.spd_sat_ms",
-                        "source_address": 604018644,
+                        "source_address": 604019136,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_yaw_axis.stat.spd_sat_ms",
-                          "variable_address": 604018644,
+                          "variable_address": 604019136,
                           "variable_type": "U32",
                           "variable_size": 4,
                           "enabled": true,
@@ -956,7 +956,7 @@
                 "label": "g_dart_tune",
                 "comment": "",
                 "source_name": "g_dart_tune",
-                "source_address": 603980236,
+                "source_address": 603980248,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -964,11 +964,11 @@
                     "label": "axis",
                     "comment": "命令对象：0上膛 1变力 2Yaw",
                     "source_name": "g_dart_tune.axis",
-                    "source_address": 603980237,
+                    "source_address": 603980249,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_dart_tune.axis",
-                      "variable_address": 603980237,
+                      "variable_address": 603980249,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -980,11 +980,11 @@
                     "label": "cmd",
                     "comment": "最后写：1找零 2GOTO 3停 4点动 5往返 6卸力",
                     "source_name": "g_dart_tune.cmd",
-                    "source_address": 603980238,
+                    "source_address": 603980250,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_dart_tune.cmd",
-                      "variable_address": 603980238,
+                      "variable_address": 603980250,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -996,11 +996,11 @@
                     "label": "cmd_ok",
                     "comment": "1 已执行 0 被拒(看 deny)",
                     "source_name": "g_dart_tune.cmd_ok",
-                    "source_address": 603980240,
+                    "source_address": 603980252,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_dart_tune.cmd_ok",
-                      "variable_address": 603980240,
+                      "variable_address": 603980252,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1012,11 +1012,11 @@
                     "label": "deny",
                     "comment": "1非手动 2轴号 4未找零 8储能 16轴拒绝 32命令号 64参数 128越限",
                     "source_name": "g_dart_tune.deny",
-                    "source_address": 603980248,
+                    "source_address": 603980260,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_dart_tune.deny",
-                      "variable_address": 603980248,
+                      "variable_address": 603980260,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1028,11 +1028,11 @@
                     "label": "goto_pos",
                     "comment": "GOTO 目标 count",
                     "source_name": "g_dart_tune.goto_pos",
-                    "source_address": 603980252,
+                    "source_address": 603980264,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_dart_tune.goto_pos",
-                      "variable_address": 603980252,
+                      "variable_address": 603980264,
                       "variable_type": "I32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1044,11 +1044,11 @@
                     "label": "move_rpm",
                     "comment": "GOTO/往返限速 rpm，0=默认最大",
                     "source_name": "g_dart_tune.move_rpm",
-                    "source_address": 603980256,
+                    "source_address": 603980268,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_dart_tune.move_rpm",
-                      "variable_address": 603980256,
+                      "variable_address": 603980268,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1060,11 +1060,11 @@
                     "label": "jog_rpm",
                     "comment": "点动转速 rpm，逻辑方向",
                     "source_name": "g_dart_tune.jog_rpm",
-                    "source_address": 603980260,
+                    "source_address": 603980272,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_dart_tune.jog_rpm",
-                      "variable_address": 603980260,
+                      "variable_address": 603980272,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1076,11 +1076,11 @@
                     "label": "jog_out_max",
                     "comment": "点动电流限幅 raw，>0",
                     "source_name": "g_dart_tune.jog_out_max",
-                    "source_address": 603980264,
+                    "source_address": 603980276,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_dart_tune.jog_out_max",
-                      "variable_address": 603980264,
+                      "variable_address": 603980276,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -1092,11 +1092,11 @@
                     "label": "jog_ms",
                     "comment": "点动时长 ms，1~10000",
                     "source_name": "g_dart_tune.jog_ms",
-                    "source_address": 603980268,
+                    "source_address": 603980280,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_dart_tune.jog_ms",
-                      "variable_address": 603980268,
+                      "variable_address": 603980280,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1108,11 +1108,11 @@
                     "label": "pp_a",
                     "comment": "往返端点 A count",
                     "source_name": "g_dart_tune.pp_a",
-                    "source_address": 603980272,
+                    "source_address": 603980284,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_dart_tune.pp_a",
-                      "variable_address": 603980272,
+                      "variable_address": 603980284,
                       "variable_type": "I32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1124,11 +1124,11 @@
                     "label": "pp_b",
                     "comment": "往返端点 B count",
                     "source_name": "g_dart_tune.pp_b",
-                    "source_address": 603980276,
+                    "source_address": 603980288,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_dart_tune.pp_b",
-                      "variable_address": 603980276,
+                      "variable_address": 603980288,
                       "variable_type": "I32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1140,11 +1140,11 @@
                     "label": "pp_dwell_ms",
                     "comment": "端点停留 ms",
                     "source_name": "g_dart_tune.pp_dwell_ms",
-                    "source_address": 603980280,
+                    "source_address": 603980292,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_dart_tune.pp_dwell_ms",
-                      "variable_address": 603980280,
+                      "variable_address": 603980292,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1156,11 +1156,11 @@
                     "label": "pp_count",
                     "comment": "往返已到位单程数",
                     "source_name": "g_dart_tune.pp_count",
-                    "source_address": 603980288,
+                    "source_address": 603980300,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_dart_tune.pp_count",
-                      "variable_address": 603980288,
+                      "variable_address": 603980300,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1172,11 +1172,11 @@
                     "label": "enable",
                     "comment": "写 0 退出接管",
                     "source_name": "g_dart_tune.enable",
-                    "source_address": 603980236,
+                    "source_address": 603980248,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_dart_tune.enable",
-                      "variable_address": 603980236,
+                      "variable_address": 603980248,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1200,7 +1200,7 @@
                 "label": "g_dart_tune",
                 "comment": "",
                 "source_name": "g_dart_tune",
-                "source_address": 603980236,
+                "source_address": 603980248,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1208,7 +1208,7 @@
                     "label": "par",
                     "comment": "",
                     "source_name": "g_dart_tune.par",
-                    "source_address": 603980292,
+                    "source_address": 603980304,
                     "expanded": true,
                     "variable": null,
                     "children": [
@@ -1216,7 +1216,7 @@
                         "label": "[2]",
                         "comment": "",
                         "source_name": "g_dart_tune.par[2]",
-                        "source_address": 603980404,
+                        "source_address": 603980424,
                         "expanded": true,
                         "variable": null,
                         "children": [
@@ -1224,11 +1224,11 @@
                             "label": "pos_kp",
                             "comment": "位置环 rpm/count，0~5",
                             "source_name": "g_dart_tune.par[2].pos_kp",
-                            "source_address": 603980404,
+                            "source_address": 603980424,
                             "expanded": true,
                             "variable": {
                               "variable_name": "g_dart_tune.par[2].pos_kp",
-                              "variable_address": 603980404,
+                              "variable_address": 603980424,
                               "variable_type": "Float",
                               "variable_size": 4,
                               "enabled": true,
@@ -1240,11 +1240,11 @@
                             "label": "spd_kp",
                             "comment": "速度环 raw/rpm，0~100",
                             "source_name": "g_dart_tune.par[2].spd_kp",
-                            "source_address": 603980408,
+                            "source_address": 603980428,
                             "expanded": true,
                             "variable": {
                               "variable_name": "g_dart_tune.par[2].spd_kp",
-                              "variable_address": 603980408,
+                              "variable_address": 603980428,
                               "variable_type": "Float",
                               "variable_size": 4,
                               "enabled": true,
@@ -1256,11 +1256,11 @@
                             "label": "spd_ki",
                             "comment": "速度环积分，0~10",
                             "source_name": "g_dart_tune.par[2].spd_ki",
-                            "source_address": 603980412,
+                            "source_address": 603980432,
                             "expanded": true,
                             "variable": {
                               "variable_name": "g_dart_tune.par[2].spd_ki",
-                              "variable_address": 603980412,
+                              "variable_address": 603980432,
                               "variable_type": "Float",
                               "variable_size": 4,
                               "enabled": true,
@@ -1272,11 +1272,11 @@
                             "label": "spd_imax",
                             "comment": "积分限幅，iout≤ki×imax",
                             "source_name": "g_dart_tune.par[2].spd_imax",
-                            "source_address": 603980416,
+                            "source_address": 603980436,
                             "expanded": true,
                             "variable": {
                               "variable_name": "g_dart_tune.par[2].spd_imax",
-                              "variable_address": 603980416,
+                              "variable_address": 603980436,
                               "variable_type": "Float",
                               "variable_size": 4,
                               "enabled": true,
@@ -1288,11 +1288,11 @@
                             "label": "arrive_err",
                             "comment": "到位误差 count",
                             "source_name": "g_dart_tune.par[2].arrive_err",
-                            "source_address": 603980420,
+                            "source_address": 603980440,
                             "expanded": true,
                             "variable": {
                               "variable_name": "g_dart_tune.par[2].arrive_err",
-                              "variable_address": 603980420,
+                              "variable_address": 603980440,
                               "variable_type": "Float",
                               "variable_size": 4,
                               "enabled": true,
@@ -1304,11 +1304,11 @@
                             "label": "arrive_speed",
                             "comment": "到位转速 rpm",
                             "source_name": "g_dart_tune.par[2].arrive_speed",
-                            "source_address": 603980424,
+                            "source_address": 603980444,
                             "expanded": true,
                             "variable": {
                               "variable_name": "g_dart_tune.par[2].arrive_speed",
-                              "variable_address": 603980424,
+                              "variable_address": 603980444,
                               "variable_type": "Float",
                               "variable_size": 4,
                               "enabled": true,
@@ -1320,11 +1320,11 @@
                             "label": "arrive_hold_ms",
                             "comment": "到位持续 ms",
                             "source_name": "g_dart_tune.par[2].arrive_hold_ms",
-                            "source_address": 603980428,
+                            "source_address": 603980448,
                             "expanded": true,
                             "variable": {
                               "variable_name": "g_dart_tune.par[2].arrive_hold_ms",
-                              "variable_address": 603980428,
+                              "variable_address": 603980448,
                               "variable_type": "U32",
                               "variable_size": 4,
                               "enabled": true,
@@ -1336,11 +1336,11 @@
                             "label": "zero_speed",
                             "comment": "找零转速 rpm，只改大小",
                             "source_name": "g_dart_tune.par[2].zero_speed",
-                            "source_address": 603980432,
+                            "source_address": 603980452,
                             "expanded": true,
                             "variable": {
                               "variable_name": "g_dart_tune.par[2].zero_speed",
-                              "variable_address": 603980432,
+                              "variable_address": 603980452,
                               "variable_type": "Float",
                               "variable_size": 4,
                               "enabled": true,
@@ -1352,11 +1352,11 @@
                             "label": "zero_out_max",
                             "comment": "找零电流限幅 raw",
                             "source_name": "g_dart_tune.par[2].zero_out_max",
-                            "source_address": 603980436,
+                            "source_address": 603980456,
                             "expanded": true,
                             "variable": {
                               "variable_name": "g_dart_tune.par[2].zero_out_max",
-                              "variable_address": 603980436,
+                              "variable_address": 603980456,
                               "variable_type": "Float",
                               "variable_size": 4,
                               "enabled": true,
@@ -1368,11 +1368,11 @@
                             "label": "zero_imax",
                             "comment": "找零积分限幅",
                             "source_name": "g_dart_tune.par[2].zero_imax",
-                            "source_address": 603980448,
+                            "source_address": 603980468,
                             "expanded": true,
                             "variable": {
                               "variable_name": "g_dart_tune.par[2].zero_imax",
-                              "variable_address": 603980448,
+                              "variable_address": 603980468,
                               "variable_type": "Float",
                               "variable_size": 4,
                               "enabled": true,
@@ -1384,11 +1384,11 @@
                             "label": "stall_out_min",
                             "comment": "堵转电流门限 raw，<找零上限",
                             "source_name": "g_dart_tune.par[2].stall_out_min",
-                            "source_address": 603980452,
+                            "source_address": 603980472,
                             "expanded": true,
                             "variable": {
                               "variable_name": "g_dart_tune.par[2].stall_out_min",
-                              "variable_address": 603980452,
+                              "variable_address": 603980472,
                               "variable_type": "Float",
                               "variable_size": 4,
                               "enabled": true,
@@ -1400,11 +1400,11 @@
                             "label": "stall_speed_max",
                             "comment": "堵转转速门限 rpm",
                             "source_name": "g_dart_tune.par[2].stall_speed_max",
-                            "source_address": 603980456,
+                            "source_address": 603980476,
                             "expanded": true,
                             "variable": {
                               "variable_name": "g_dart_tune.par[2].stall_speed_max",
-                              "variable_address": 603980456,
+                              "variable_address": 603980476,
                               "variable_type": "Float",
                               "variable_size": 4,
                               "enabled": true,
@@ -1420,11 +1420,11 @@
                     "label": "par_clamped",
                     "comment": "越界截断次数",
                     "source_name": "g_dart_tune.par_clamped",
-                    "source_address": 603980460,
+                    "source_address": 603980484,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_dart_tune.par_clamped",
-                      "variable_address": 603980460,
+                      "variable_address": 603980484,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1436,7 +1436,7 @@
                     "label": "par_dirty",
                     "comment": "",
                     "source_name": "g_dart_tune.par_dirty",
-                    "source_address": 603980464,
+                    "source_address": 603980488,
                     "expanded": true,
                     "variable": null,
                     "children": [
@@ -1444,11 +1444,11 @@
                         "label": "[2]",
                         "comment": "Yaw 未写回宏的字段数，切比赛前须为0",
                         "source_name": "g_dart_tune.par_dirty[2]",
-                        "source_address": 603980466,
+                        "source_address": 603980490,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_dart_tune.par_dirty[2]",
-                          "variable_address": 603980466,
+                          "variable_address": 603980490,
                           "variable_type": "U8",
                           "variable_size": 1,
                           "enabled": true,
@@ -1464,7 +1464,7 @@
                 "label": "s_yaw_axis",
                 "comment": "",
                 "source_name": "s_yaw_axis",
-                "source_address": 604018284,
+                "source_address": 604018772,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1472,11 +1472,11 @@
                     "label": "home_pos",
                     "comment": "找零后回转位 count",
                     "source_name": "s_yaw_axis.home_pos",
-                    "source_address": 604018488,
+                    "source_address": 604018976,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_yaw_axis.home_pos",
-                      "variable_address": 604018488,
+                      "variable_address": 604018976,
                       "variable_type": "I32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1488,11 +1488,11 @@
                     "label": "pos_min",
                     "comment": "软限位下限 count",
                     "source_name": "s_yaw_axis.pos_min",
-                    "source_address": 604018492,
+                    "source_address": 604018980,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_yaw_axis.pos_min",
-                      "variable_address": 604018492,
+                      "variable_address": 604018980,
                       "variable_type": "I32",
                       "variable_size": 4,
                       "enabled": true,
@@ -1504,11 +1504,11 @@
                     "label": "pos_max",
                     "comment": "软限位上限 count",
                     "source_name": "s_yaw_axis.pos_max",
-                    "source_address": 604018496,
+                    "source_address": 604018984,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_yaw_axis.pos_max",
-                      "variable_address": 604018496,
+                      "variable_address": 604018984,
                       "variable_type": "I32",
                       "variable_size": 4,
                       "enabled": true,
