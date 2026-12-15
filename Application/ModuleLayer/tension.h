@@ -73,6 +73,17 @@ extern volatile force_cfg_t g_force_cfg;
 extern force_ctrl_t g_force_ctrl;
 extern force_shot_rec_t g_force_rec;
 
+/**
+ * @brief  记位结果
+ */
+typedef enum {
+    TENSION_TEACH_OK = 0,      /* 已记 */
+    TENSION_TEACH_OFFLINE,     /* 电机离线(零点也作废) */
+    TENSION_TEACH_NOT_ZEROED,  /* 未找零 */
+    TENSION_TEACH_MOVING,      /* 在运动、找零或故障 */
+    TENSION_TEACH_RANGE,       /* 发序非法或越软限位 */
+} tension_teach_e;
+
 /* Exported functions --------------------------------------------------------*/
 void Tension_Init(void);
 void Tension_Step(uint32_t now);
@@ -93,6 +104,6 @@ bool Tension_Check_Shot_Table(const int32_t pos[DART_SHOT_MAX], int32_t all_pos)
 bool Tension_Set_Shot_Table(const int32_t pos[DART_SHOT_MAX], int32_t all_pos);
 bool Tension_Has_Preset(void);
 bool Tension_Request_Preset(uint8_t shot_no, uint32_t now);
-bool Tension_Teach_Shot(uint8_t shot_no);
+tension_teach_e Tension_Teach_Shot(uint8_t shot_no);
 
 #endif /* __TENSION_H */

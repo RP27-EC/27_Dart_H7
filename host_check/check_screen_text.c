@@ -83,7 +83,7 @@ int main(void)
     printf("2. 表长与枚举一致\n");
     CHECK(FIRE_DENY_CONFIRM == (1UL << (SCREEN_FIRE_DENY_NUM - 1U)), "发射拒绝原因数");
     CHECK(START_DENY_FEED_UNCAL == (1UL << (SCREEN_START_DENY_NUM - 1U)), "启动拒绝原因数");
-    CHECK(UNLOAD_DENY_TENSION == (1UL << (SCREEN_UNLOAD_DENY_NUM - 1U)), "卸力拒绝原因数");
+    CHECK(OPEN_DENY_NOT_UP == (1UL << (SCREEN_UNLOAD_DENY_NUM - 1U)), "卸力拒绝原因数");
     CHECK(FORCE_ERR_CANCEL == (int)(SCREEN_FORCE_ERR_NUM - 1U), "力环失败原因数");
     CHECK(MECH_AXIS_ERR_OFFLINE == (int)(SCREEN_AXIS_ERR_NUM - 1U), "轴故障原因数");
 
@@ -118,6 +118,11 @@ int main(void)
     rec.arg = 0x1FF;
     Screen_Event_Text(text, sizeof(text), &rec);
     CHECK(Text_Ok(text, 408), "最长拒绝原因放得进总览页");
+
+    rec.code = LOG_EVT_UNLOAD_DENIED;
+    rec.arg = (int32_t)(OPEN_DENY_HOOKED | OPEN_DENY_NOT_UP);
+    Screen_Event_Text(text, sizeof(text), &rec);
+    CHECK(Text_Ok(text, 408), "打开被拒原因放得进总览页");
 
     printf("5. 最近事件环\n");
     CHECK(!Log_Rec_Get(0U, &rec), "没有事件时取不到");

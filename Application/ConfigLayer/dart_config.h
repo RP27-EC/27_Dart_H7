@@ -375,6 +375,12 @@
 #define SHOT_STEP_TIMEOUT_MS         (10000U)  /* 非运动步骤超时 */
 #define MANUAL_RELEASE_CONFIRM_MS    (3000U)   /* 卸力二次确认窗口 */
 
+/* 开机判断滑台是否扣住(手动 S2 上) -----------------------------------------
+ * NOTE: 实测在顶最高约 70 N(变力 12.7 cm)，锁止位最低约 111 N(变力在顶)，
+ *       取中间值；变力到底未测。换拉簧、改绳或重标测力后须重测。 */
+#define HOOK_FORCE_MIN_N             (90.0f)   /* ≥此值视为可能扣住 N */
+#define TRIGGER_OPEN_HOLD_MS         (3000U)   /* 长按上拨直接打开 ms */
+
 /* 受控回退与人工卸力(待标定) -----------------------------------------------*/
 #define LOADER_SPEED_RETREAT         (800.0f)  /* 回退/卸力送回限速 rpm */
 #define LOADER_SPEED_RETREAT_SINGLE  (400.0f)  /* 单侧电机回退限速 rpm，待确认 */

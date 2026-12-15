@@ -23,6 +23,7 @@ uint32_t       g_single_side_tick = 0U;
 uint32_t       g_fault_mask = 0U;
 feeder_status_e g_feeder = FEEDER_IDLE;
 int            g_trigger_release_cnt = 0;        /* 撒放器释放请求次数 */
+int            g_trigger_lock_cnt = 0;           /* 撒放器锁止动作次数 */
 int            g_zero_req_cnt[3];
 int            g_link_sync_cnt = 0;
 uint8_t        g_link_sync_shot = 0U;
@@ -47,6 +48,9 @@ int            g_preset_req_n = 0;              /* 去记忆点请求次数 */
 uint8_t        g_preset_last_shot = 0U;         /* 最近请求的发序 */
 int            g_preset_log_n = 0;              /* 去记忆点日志条数 */
 int32_t        g_preset_log_last = -1;          /* 最近日志 arg */
+bool           g_force_valid = true;            /* 测力反馈有效 */
+float          g_force_n = 120.0f;              /* 反馈力 N，默认扣住时的量级 */
+uint32_t       g_force_stamp = 0U;              /* 样本时刻 ms */
 
 /* 调参接口截断参数时要读配置限幅与找零方向 */
 static const mech_axis_cfg_t s_fake_loader_cfg = { .out_max = 16000.0f, .speed_max = 7500.0f, .zero_speed = -1000.0f };
@@ -80,6 +84,7 @@ void Fakes_Reset(void)
     g_fault_mask = 0U;
     g_feeder = FEEDER_IDLE;
     g_trigger_release_cnt = 0;
+    g_trigger_lock_cnt = 0;
     memset(g_zero_req_cnt, 0, sizeof(g_zero_req_cnt));
     g_link_sync_cnt = 0;
     g_link_sync_shot = 0U;
@@ -103,6 +108,18 @@ void Fakes_Reset(void)
     g_preset_last_shot = 0U;
     g_preset_log_n = 0;
     g_preset_log_last = -1;
+    g_force_valid = true;
+    g_force_n = 120.0f;
+    g_force_stamp = 0U;
+}
+
+/* ---------- 测力 ---------- */
+void Loadcell_Get_Feedback(lc_fb_t *fb)
+{
+    memset(fb, 0, sizeof(*fb));
+    fb->valid = g_force_valid ? 1U : 0U;
+    fb->force_n = g_force_n;
+    fb->stamp_ms = g_force_stamp;
 }
 
 /* ---------- 遥控 ---------- */
@@ -233,6 +250,7 @@ void Trigger_Request_Lock(uint32_t now)
 {
     (void)now;
     if ((g_trigger == TRIGGER_LOCKED) || (g_trigger == TRIGGER_LOCKING)) return;
+    g_trigger_lock_cnt++;
     g_trigger = g_trigger_lock_instant ? TRIGGER_LOCKED : TRIGGER_LOCKING;
 }
 void Trigger_Request_Release(uint32_t now)

@@ -107,6 +107,7 @@ static void Rc_Cmd_Reset(void)
     s_rc_cmd.ch2 = 0.0f;
     s_rc_cmd.ch3 = 0.0f;
     s_rc_cmd.wheel_evt = RC_WHEEL_EVT_NONE;
+    s_rc_cmd.wheel_up = false;
     s_rc_cmd.fire_confirm = false;
     s_wheel_state = WHEEL_BLOCKED;
 }
@@ -157,6 +158,8 @@ void Rc_Cmd_Update(uint32_t now)
     s_rc_cmd.ch2 = Rc_Cmd_Stick(ch_raw[2]);
     s_rc_cmd.ch3 = Rc_Cmd_Stick(ch_raw[3]);
     s_rc_cmd.wheel_evt = Rc_Cmd_Wheel(wheel_raw);
+    s_rc_cmd.wheel_up = (s_wheel_state == WHEEL_HELD) &&
+                        ((wheel_raw * RC_WHEEL_UP_SIGN) >= RC_WHEEL_TRIG_THRESH);
     s_rc_cmd.fire_confirm = (ch_raw[1] >= RC_STICK_CONFIRM_THRESH);
 
     if (s_rc_cmd.s1 == RC_LEVER_DOWN) {

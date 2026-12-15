@@ -21,13 +21,15 @@
  *  3. 储能状态 energy：上电 UNKNOWN，须在 MANUAL 中走一次人工卸力流程确认。
  *     无法证明已卸能的操作(人工锁止、锁止后点动上膛、锁止步骤中止)一律置 UNKNOWN。
  *     可能储能时不允许直接打开撒放器，只能走卸力流程(接住 -> 开锁 -> 限速送回)。
+     例外：拉力有效且低于 HOOK_FORCE_MIN_N(滑台未扣住)时卸力被拒，改用
+     长按上拨 TRIGGER_OPEN_HOLD_MS 直接打开(上膛须在 UP)。拉力只是辅助判断。
  *  4. 送镖勾镖段或储弹放行被中止后不自动重做：S2 上位上拨被拒(FEED_BROKEN)；
  *     S2 下位上拨表示人工已把镖挂上滑块，从剪叉升起继续。
  *  8. 比赛降级(DART_DEGRADE_ENABLE)：力环失败改用该发位置表，视觉精瞄失败
  *     改用预设角，记 degrade_mask 与日志后继续；关闭时报故障并中止。
  *  5. 上电后第一次离开 SAFE 时，对未找零的轴自动堵转找零(每次上电仅一次)；
  *     拨轮下拨(手动 S2 上)或拨回 SAFE 可取消。
- *  6. 进入 SAFE 时若滑台仅靠电机拉着(撒放器未锁止且上膛不在 UP)，
+ *  6. 进入 SAFE 时若上膛不在 UP(撒放器无反馈，锁止只按时间推定，不作依据)，
  *     先限速把上膛送回 UP 再清零输出；上膛故障/L 离线/未找零时无法回退。
  *     回退时长由轴按距离计算超时，不再使用固定时限。
  *  7. 上膛仅 R 离线(单侧)：中止流程，L 原地保持；拨回 SAFE 立即单侧低速回退，
@@ -120,13 +122,17 @@ typedef enum {
 } unload_step_e;
 
 /**
- * @brief  人工卸力被拒原因位
+ * @brief  人工卸力、长按打开撒放器被拒原因位
  */
 typedef enum {
     UNLOAD_DENY_NOT_ZEROED = (1UL << 0),  /* 上膛未找零 */
     UNLOAD_DENY_MOTOR      = (1UL << 1),  /* 上膛电机离线 */
     UNLOAD_DENY_FAULT      = (1UL << 2),  /* 上膛/变力故障 */
     UNLOAD_DENY_TENSION    = (1UL << 3),  /* 需降预紧但变力未找零 */
+    UNLOAD_DENY_NOT_HOOKED = (1UL << 4),  /* 拉力低，滑台未扣住 */
+    OPEN_DENY_HOOKED       = (1UL << 5),  /* 长按打开：拉力高，疑似扣住 */
+    OPEN_DENY_FORCE_BAD    = (1UL << 6),  /* 长按打开：测力无效或过期 */
+    OPEN_DENY_NOT_UP       = (1UL << 7),  /* 长按打开：上膛未找零或不在 UP */
 } unload_deny_e;
 
 /**
@@ -150,7 +156,9 @@ typedef struct {
     uint32_t       retreat_tick;     /* 回退开始 ms */
     unload_step_e  unload_step;      /* 人工卸力步骤 */
     uint32_t       unload_tick;      /* 进入当前卸力步骤 ms */
-    uint32_t       last_unload_deny; /* 最近卸力拒绝原因 */
+    uint32_t       last_unload_deny; /* 最近卸力/长按打开拒绝原因 */
+    bool           open_hold;        /* 长按打开计时中 */
+    uint32_t       open_hold_tick;   /* 长按起点 ms */
     bool           auto_zero_done;   /* 本次上电已自动找零 */
     bool           preset_pending;   /* 变力找零后待去记忆点 */
     uint8_t        drop_shot;        /* 已放行储弹的发序，0=无 */

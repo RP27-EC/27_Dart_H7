@@ -44,6 +44,9 @@ typedef enum {
     SCREEN_RES_RANGE,        /* 越限，拒绝 */
     SCREEN_RES_LEN,          /* 载荷长度错误 */
     SCREEN_RES_UNSUPPORTED,  /* 命令暂未接 */
+    SCREEN_RES_NOT_ZEROED,   /* 变力未找零，拒绝记位 */
+    SCREEN_RES_OFFLINE,      /* 变力电机离线，拒绝记位 */
+    SCREEN_RES_MOVING,       /* 变力未停稳或故障，拒绝记位 */
 } screen_res_e;
 
 /**

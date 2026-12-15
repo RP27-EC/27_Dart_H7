@@ -105,6 +105,9 @@ static uint32_t s_list_ms;                /* 列表上次发送 ms */
 static const char s_msg_ok[]     = "\xD2\xD1\xD3\xA6\xD3\xC3";                 /* 已应用 */
 static const char s_msg_nosave[] = "\xD2\xD1\xD3\xA6\xD3\xC3\xCE\xB4\xB1\xA3\xB4\xE6"; /* 已应用未保存 */
 static const char s_msg_range[]  = "\xD4\xBD\xBD\xE7\xCE\xB4\xD3\xA6\xD3\xC3"; /* 越界未应用 */
+static const char s_msg_nozero[] = "\xB1\xE4\xC1\xA6\xCE\xB4\xD5\xD2\xC1\xE3";   /* 变力未找零 */
+static const char s_msg_offl[]   = "\xB1\xE4\xC1\xA6\xC0\xEB\xCF\xDF";   /* 变力离线 */
+static const char s_msg_move[]   = "\xB1\xE4\xC1\xA6\xCE\xB4\xCD\xA3\xCE\xC8";   /* 变力未停稳 */
 static const char s_msg_busy[]   = "\xC1\xF7\xB3\xCC\xD6\xD0\xBE\xDC\xBE\xF8"; /* 流程中拒绝 */
 static const char s_msg_unsup[]  = "\xD4\xDD\xB2\xBB\xD6\xA7\xB3\xD6";         /* 暂不支持 */
 static const char s_msg_read[]   = "\xD2\xD1\xBB\xD8\xB6\xC1";                 /* 已回读 */
@@ -668,7 +671,8 @@ static bool Screen_Request_Save(uint8_t page)
  */
 static void Screen_Handle_Teach(uint8_t shot_no)
 {
-    bool ok;
+    tension_teach_e res;
+    const char     *msg;
 
     if (Dart_Fsm_Get()->step != SHOT_IDLE) {
         g_screen_stat.last_result = (uint8_t)SCREEN_RES_BUSY;
@@ -677,19 +681,36 @@ static void Screen_Handle_Teach(uint8_t shot_no)
         return;
     }
     taskENTER_CRITICAL();
-    ok = Tension_Teach_Shot(shot_no);
+    res = Tension_Teach_Shot(shot_no);
     taskEXIT_CRITICAL();
-    if (ok) {
+    if (res == TENSION_TEACH_OK) {
         g_screen_stat.last_result = (uint8_t)SCREEN_RES_OK;
         g_screen_stat.apply_ok++;
         Screen_Set_Msg((uint8_t)SCREEN_PAGE_SHOT, Screen_Request_Save((uint8_t)SCREEN_PAGE_SHOT) ?
                        s_msg_saving : s_msg_ok);
         s_pending |= PUSH_SHOT;     /* 回读新的基准值 */
     } else {
-        /* 未找零、离线、在运动或越软限位都回越界提示 */
-        g_screen_stat.last_result = (uint8_t)SCREEN_RES_RANGE;
+        switch (res) {
+            case TENSION_TEACH_OFFLINE:
+                g_screen_stat.last_result = (uint8_t)SCREEN_RES_OFFLINE;
+                msg = s_msg_offl;
+                break;
+            case TENSION_TEACH_NOT_ZEROED:
+                g_screen_stat.last_result = (uint8_t)SCREEN_RES_NOT_ZEROED;
+                msg = s_msg_nozero;
+                break;
+            case TENSION_TEACH_MOVING:
+                g_screen_stat.last_result = (uint8_t)SCREEN_RES_MOVING;
+                msg = s_msg_move;
+                break;
+            case TENSION_TEACH_RANGE:
+            default:
+                g_screen_stat.last_result = (uint8_t)SCREEN_RES_RANGE;
+                msg = s_msg_range;
+                break;
+        }
         g_screen_stat.apply_reject++;
-        Screen_Set_Msg((uint8_t)SCREEN_PAGE_SHOT, s_msg_range);
+        Screen_Set_Msg((uint8_t)SCREEN_PAGE_SHOT, msg);
     }
 }
 

@@ -17,6 +17,7 @@
 #include "feeder.h"
 #include "tf_log.h"
 #include "dart_tune.h"
+#include "loadcell.h"
 
 extern rc_cmd_t        g_rc;
 extern mech_axis_t     g_loader_axis;
@@ -31,6 +32,7 @@ extern bool            g_single_side;
 extern uint32_t        g_single_side_tick;
 extern uint32_t        g_fault_mask;
 extern int             g_trigger_release_cnt;
+extern int             g_trigger_lock_cnt;     /* 撒放器锁止动作次数 */
 extern int             g_zero_req_cnt[3];      /* 上膛/变力/Yaw 找零请求次数 */
 extern int             g_link_sync_cnt;        /* 2.4G 出镖同步次数 */
 extern uint8_t         g_link_sync_shot;       /* 最近同步的发序 */
@@ -57,6 +59,10 @@ extern int             g_preset_req_n;         /* 去记忆点请求次数 */
 extern uint8_t         g_preset_last_shot;     /* 最近请求的发序 */
 extern int             g_preset_log_n;         /* 去记忆点日志条数 */
 extern int32_t         g_preset_log_last;      /* 最近日志 arg */
+
+extern bool            g_force_valid;          /* 测力反馈有效 */
+extern float           g_force_n;              /* 反馈力 N */
+extern uint32_t        g_force_stamp;          /* 样本时刻 ms */
 
 void Fakes_Reset(void);
 

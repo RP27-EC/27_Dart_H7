@@ -17,6 +17,7 @@ static int s_pass = 0;
     } while (0)
 
 static uint32_t s_now = 1000U;
+static bool g_force_fixed = false;   /* true：测力样本时刻不再更新 */
 
 /* 一个控制周期：设置遥控快照后调用状态机，拨轮事件只保持一个周期 */
 static void Tick(rc_lever_e s1, rc_lever_e s2, rc_wheel_evt_e wheel, uint32_t dt)
@@ -27,6 +28,9 @@ static void Tick(rc_lever_e s1, rc_lever_e s2, rc_wheel_evt_e wheel, uint32_t dt
     g_rc.s1 = s1;
     g_rc.s2 = s2;
     g_rc.wheel_evt = wheel;
+    if (!g_force_fixed) {
+        g_force_stamp = s_now;
+    }
     Dart_Fsm_Step(s_now);
     g_rc.wheel_evt = RC_WHEEL_EVT_NONE;
 }
@@ -146,12 +150,15 @@ static void Check_Retreat(void)
     Dart_Fsm_Step(s_now);
     CHECK(Dart_Fsm_Get()->retreat_active, "下拉途中遥控离线应回退");
 
-    /* 3c 已锁止(LOAD_RETURN 途中)：不回退 */
+    /* 3c 锁止后回升途中：锁止只按时间推定，同样先送回再断输出，储能保持 */
     Boot();
     Do_Unload();
     Run_Shot_Until(SHOT_LOAD_RETURN);
+    g_loader_pos = LOADER_AT_DOWN;
     Tick(RC_LEVER_DOWN, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
-    CHECK(!Dart_Fsm_Get()->retreat_active && !Dart_Fsm_Get()->output_enabled, "已锁止时不应回退");
+    CHECK(Dart_Fsm_Get()->retreat_active && Dart_Fsm_Get()->output_enabled, "锁止后上膛不在顶也应回退");
+    CHECK((Dart_Fsm_Get()->abort_step == SHOT_LOAD_RETURN) && (Dart_Fsm_Get()->energy == ENERGY_STORED),
+          "锁止后回退应保留恢复入口与储能状态");
 
     /* 3d 上膛堵转/超时故障(电机在线，故障时仍顶住)：恢复保持后回退，避免失能回弹 */
     Boot();
@@ -673,6 +680,166 @@ static void Check_Auto_Preset(void)
     CHECK(g_preset_req_n == 1, "退出调参后应去记忆点");
 }
 
+/* 手动 S2 上按住拨轮上拨 ms 毫秒：首周期给边沿事件，之后只有电平 */
+static void Hold_Wheel_Up(uint32_t ms)
+{
+    uint32_t t;
+
+    g_rc.wheel_up = true;
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    for (t = 0U; t < ms; t += 100U) {
+        Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 100U);
+    }
+    g_rc.wheel_up = false;
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
+}
+
+static void Check_Hook_Force(void)
+{
+    printf("15. 开机打开撒放器：按拉力判断是否扣住\n");
+    /* 未扣住：二次上拨被拒，避免把滑台推向关着的撒放器 */
+    Boot();
+    g_force_n = 50.0f;
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 500U);
+    CHECK((Dart_Fsm_Get()->unload_step == UNLOAD_IDLE) && (g_trigger_release_cnt == 0) &&
+          (Dart_Fsm_Get()->last_unload_deny == UNLOAD_DENY_NOT_HOOKED), "拉力低时应拒绝卸力且不开锁");
+    CHECK(g_loader_target == LOADER_AT_UP, "拒绝卸力时上膛不应下行");
+
+    /* 长按不足不开，满时长打开并推定已释放 */
+    Boot();
+    g_force_n = 50.0f;
+    Hold_Wheel_Up(TRIGGER_OPEN_HOLD_MS - 500U);
+    CHECK(g_trigger_release_cnt == 0, "长按不足 3 s 不应打开");
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, TRIGGER_OPEN_HOLD_MS);
+    CHECK(g_trigger_release_cnt == 0, "松手后不应继续计时");
+    Hold_Wheel_Up(TRIGGER_OPEN_HOLD_MS + 200U);
+    CHECK(g_trigger_release_cnt == 1, "长按满 3 s 应打开一次");
+    CHECK(Dart_Fsm_Get()->energy == ENERGY_RELEASED, "打开且上膛在顶应推定已释放");
+
+    /* 撒放器开着时上拨=锁止，继续按住不应再打开 */
+    Hold_Wheel_Up(TRIGGER_OPEN_HOLD_MS + 500U);
+    CHECK((g_trigger == TRIGGER_LOCKED) && (g_trigger_release_cnt == 1), "锁止后按住不应再打开");
+
+    /* 疑似扣住 / 测力无效 / 样本过期 / 上膛不在顶：都拒绝 */
+    Boot();
+    g_force_n = HOOK_FORCE_MIN_N;
+    Hold_Wheel_Up(TRIGGER_OPEN_HOLD_MS + 500U);
+    CHECK((g_trigger_release_cnt == 0) && (Dart_Fsm_Get()->last_unload_deny == OPEN_DENY_HOOKED),
+          "拉力高时长按应拒绝");
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    CHECK(Dart_Fsm_Get()->unload_step == UNLOAD_IDLE, "长按被拒后单拨不应算二次上拨");
+    Boot();
+    g_force_n = 50.0f;
+    g_force_valid = false;
+    Hold_Wheel_Up(TRIGGER_OPEN_HOLD_MS + 500U);
+    CHECK((g_trigger_release_cnt == 0) && (Dart_Fsm_Get()->last_unload_deny == OPEN_DENY_FORCE_BAD),
+          "测力无效时长按应拒绝");
+    Boot();
+    g_force_n = 50.0f;
+    s_now += 100000U;
+    g_force_stamp = 1000U;
+    g_force_fixed = true;
+    Hold_Wheel_Up(TRIGGER_OPEN_HOLD_MS + 500U);
+    CHECK((g_trigger_release_cnt == 0) && (Dart_Fsm_Get()->last_unload_deny == OPEN_DENY_FORCE_BAD),
+          "测力样本过期时长按应拒绝");
+    g_force_fixed = false;
+    Boot();
+    g_force_n = 50.0f;
+    g_loader_pos = LOADER_AT_MID;
+    Hold_Wheel_Up(TRIGGER_OPEN_HOLD_MS + 500U);
+    CHECK((g_trigger_release_cnt == 0) && ((Dart_Fsm_Get()->last_unload_deny & OPEN_DENY_NOT_UP) != 0U),
+          "上膛不在顶时长按应拒绝");
+    /* 测力无效时卸力保持原行为 */
+    Boot();
+    g_force_valid = false;
+    Do_Unload();
+    CHECK(Dart_Fsm_Get()->energy == ENERGY_RELEASED, "测力无效时卸力仍可执行");
+    /* 中途换档取消计时 */
+    Boot();
+    g_force_n = 50.0f;
+    g_rc.wheel_up = true;
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 1000U);
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, TRIGGER_OPEN_HOLD_MS);
+    g_rc.wheel_up = false;
+    CHECK(g_trigger_release_cnt == 0, "换档后不应继续计时");
+}
+
+static void Check_Retreat_Locked(void)
+{
+    printf("16. 撒放器关着(可能没扣住)时进入 SAFE 也先送回\n");
+    Boot();
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
+    g_auto_arrive = false;
+    g_loader_pos = LOADER_AT_MID;
+    CHECK(g_trigger == TRIGGER_LOCKED, "前提：上电撒放器为锁止");
+    g_rc.online = false;
+    s_now += 10U;
+    Dart_Fsm_Step(s_now);
+    CHECK(Dart_Fsm_Get()->retreat_active && Dart_Fsm_Get()->output_enabled &&
+          (g_loader_last_speed == LOADER_SPEED_RETREAT), "点动拉下后关控应限速送回");
+    CHECK(g_trigger_release_cnt == 0, "送回时不得打开撒放器");
+    g_auto_arrive = true;
+    s_now += 10U;
+    Dart_Fsm_Step(s_now);
+    CHECK(!Dart_Fsm_Get()->retreat_active && !Dart_Fsm_Get()->output_enabled, "到顶后应断输出");
+    /* 上膛本就在顶：直接断输出 */
+    Boot();
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
+    Tick(RC_LEVER_DOWN, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
+    CHECK(!Dart_Fsm_Get()->retreat_active && !Dart_Fsm_Get()->output_enabled, "在顶时应直接断输出");
+}
+
+/* 连发：待发后释放，走到下一次待发或流程结束 */
+static void Batch_Fire(void)
+{
+    int guard;
+
+    Tick(RC_LEVER_MID, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    Tick(RC_LEVER_MID, RC_LEVER_MID, RC_WHEEL_EVT_UP, 10U);
+    for (guard = 0; (guard < 80) && (Dart_Fsm_Get()->step != SHOT_IDLE) &&
+         ((guard == 0) || (Dart_Fsm_Get()->step != SHOT_ARMED)); guard++) {
+        Tick(RC_LEVER_MID, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 1000U);
+    }
+}
+
+static void Check_Batch_Open(void)
+{
+    int guard;
+    int i;
+
+    printf("17. 连发时前三发打完撒放器保持打开\n");
+    Boot();
+    Do_Unload();
+    Tick(RC_LEVER_MID, RC_LEVER_MID, RC_WHEEL_EVT_UP, 10U);
+    for (guard = 0; (guard < 50) && (Dart_Fsm_Get()->step != SHOT_ARMED); guard++) {
+        Tick(RC_LEVER_MID, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    }
+    g_trigger_lock_cnt = 0;
+    for (i = 1; i <= 3; i++) {
+        Batch_Fire();
+        CHECK((Dart_Fsm_Get()->step == SHOT_ARMED) && (Dart_Fsm_Get()->shot_no == (uint8_t)(i + 1)) &&
+              (g_trigger == TRIGGER_LOCKED), "应自动走到下一发待发且已锁止");
+        CHECK(g_trigger_lock_cnt == i, "每发只应在下拉到底时锁止一次");
+    }
+    Batch_Fire();
+    CHECK((Dart_Fsm_Get()->step == SHOT_IDLE) && (g_trigger == TRIGGER_LOCKED) &&
+          (g_trigger_lock_cnt == 4) && !Dart_Fsm_Get()->batch_active, "第 4 发打完应关上并结束");
+
+    /* 下一发启动被拒：连发结束，撒放器关上 */
+    Boot();
+    Do_Unload();
+    Tick(RC_LEVER_MID, RC_LEVER_MID, RC_WHEEL_EVT_UP, 10U);
+    for (guard = 0; (guard < 50) && (Dart_Fsm_Get()->step != SHOT_ARMED); guard++) {
+        Tick(RC_LEVER_MID, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    }
+    g_fault_mask = 1U;
+    Batch_Fire();
+    CHECK((Dart_Fsm_Get()->step == SHOT_IDLE) && (g_trigger == TRIGGER_LOCKED) &&
+          !Dart_Fsm_Get()->batch_active, "下一发被拒时应关上撒放器");
+}
+
 int main(void)
 {
     Check_Mode_Mapping();
@@ -688,6 +855,9 @@ int main(void)
     Check_Vision_Aim();
     Check_Park();
     Check_Auto_Preset();
+    Check_Hook_Force();
+    Check_Retreat_Locked();
+    Check_Batch_Open();
 #if DART_DEGRADE_ENABLE
     Check_Force_Degrade();
 #endif

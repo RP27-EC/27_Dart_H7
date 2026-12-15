@@ -43,7 +43,7 @@ typedef enum {
 
 #define SCREEN_FIRE_DENY_NUM    (12U)   /* 发射拒绝原因数 */
 #define SCREEN_START_DENY_NUM   (9U)    /* 启动拒绝原因数 */
-#define SCREEN_UNLOAD_DENY_NUM  (4U)    /* 卸力拒绝原因数 */
+#define SCREEN_UNLOAD_DENY_NUM  (8U)    /* 卸力/打开拒绝原因数 */
 #define SCREEN_FORCE_ERR_NUM    (9U)    /* 力环失败原因数 */
 #define SCREEN_AXIS_ERR_NUM     (5U)    /* 轴故障原因数 */
 
@@ -133,6 +133,10 @@ static const char *const s_unload_deny[SCREEN_UNLOAD_DENY_NUM] = {
     "\xC9\xCF\xCC\xC5\xB5\xE7\xBB\xFA\xC0\xEB\xCF\xDF",   /* 上膛电机离线 */
     "\xC9\xCF\xCC\xC5\xBB\xF2\xB1\xE4\xC1\xA6\xB9\xCA\xD5\xCF",   /* 上膛或变力故障 */
     "\xB1\xE4\xC1\xA6\xCE\xB4\xD5\xD2\xC1\xE3",   /* 变力未找零 */
+    "\xC0\xAD\xC1\xA6\xB5\xCD\xCE\xB4\xBF\xDB\xD7\xA1",   /* 拉力低未扣住 */
+    "\xC0\xAD\xC1\xA6\xB8\xDF\xD2\xC9\xBF\xDB\xD7\xA1",   /* 拉力高疑扣住 */
+    "\xB2\xE2\xC1\xA6\xCE\xDE\xD0\xA7",   /* 测力无效 */
+    "\xC9\xCF\xCC\xC5\xB2\xBB\xD4\xDA\xB6\xA5\xB2\xBF",   /* 上膛不在顶部 */
 };
 
 /* 力环失败原因，下标 force_err_e */
@@ -250,7 +254,8 @@ static void Screen_Event_Text(char *out, size_t len, const log_rec_t *rec)
         break;
     case LOG_EVT_UNLOAD_DENIED:
         Screen_Deny_Text(why, sizeof(why), arg, 0U, s_unload_deny, SCREEN_UNLOAD_DENY_NUM);
-        (void)snprintf(out, len, "\xB2\xBB\xC4\xDC\xD0\xB6\xC1\xA6:%s", why);
+        (void)snprintf(out, len, "%s:%s", ((arg & (OPEN_DENY_HOOKED | OPEN_DENY_FORCE_BAD | OPEN_DENY_NOT_UP)) != 0U) ?
+                       "\xB2\xBB\xC4\xDC\xB4\xF2\xBF\xAA" : "\xB2\xBB\xC4\xDC\xD0\xB6\xC1\xA6", why);
         break;
     case LOG_EVT_FORCE_FAIL:
         (void)snprintf(out, len, "\xC1\xA6\xB1\xD5\xBB\xB7:%s", (arg < SCREEN_FORCE_ERR_NUM) ? s_force_err[arg] : "?");

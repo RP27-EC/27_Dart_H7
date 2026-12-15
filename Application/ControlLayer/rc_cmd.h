@@ -10,7 +10,7 @@
  *  1. 每个控制周期在 ControlTask 开头调用 Rc_Cmd_Update 生成一次快照，
  *     其余模块只读快照，避免与 DBUS 中断交错读取。
  *  2. 拨轮事件只在越过阈值的那一个周期有效，必须回中后才能再次触发；
- *     不缓存事件，长按不会重复触发。
+ *     不缓存事件，长按不会重复触发；wheel_up 给出按住电平，供长按判断。
  *  3. 遥控离线/数据异常 -> online=false；重新上线后必须先把 S1 拨到下位
  *     (safe_seen=true)才允许离开安全模式。
  *  4. s1/s2 沿用模板命名(s1 为 26 工程的模式拨杆)，物理左右以实物为准。
@@ -57,6 +57,7 @@ typedef struct {
     float ch2;                 /* 左横 -1~1 */
     float ch3;                 /* 左竖 -1~1 */
     rc_wheel_evt_e wheel_evt;  /* 本周期拨轮事件 */
+    bool wheel_up;             /* 上拨触发后仍按住 */
     bool fire_confirm;         /* 双控件确认(右竖推满) */
 } rc_cmd_t;
 
