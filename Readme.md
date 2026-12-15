@@ -90,7 +90,7 @@ Application/
                  drv_hx711（V1.0，来自 HX711_Test_H7）、drv_flash（V1.0，扇区 7 擦写）
   HardwareLayer/ RM_motor（去掉 arm_math.h，本地定义 PI）
   DeviceLayer/   dart_motor（句柄改 hfdcan1/2）、led（WS2812 单灯，V0.9）；V1.0：loadcell + loadcell_logic（双路测力）、
-                 tf_log + RP_Log + rp_log_port（UART7 日志）
+                 tf_log + log_text + RP_Log + rp_log_port（UART7 日志；log_text.h 为事件文字表）
   ProtocolLayer/ link24g_protocol（V1.0 改 UART8）；judge_protocol + judge_frame（V1.0 裁判解析与许可）
   ControlLayer/  dart_param（V1.0，Flash 参数载入/保存）；dart_fsm 接入力闭环钩子
   ModuleLayer/   force_ctrl（V1.0，力闭环纯逻辑）；tension 在单发中调用它

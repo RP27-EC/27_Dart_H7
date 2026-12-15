@@ -17,6 +17,7 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "tf_log.h"
+#include "log_text.h"
 #include "cmsis_os.h"
 #include "main.h"
 #include <stdarg.h>
@@ -33,11 +34,6 @@
 volatile log_stat_t g_log_stat;      /* 日志统计 */
 
 /* Private variables ---------------------------------------------------------*/
-static const char *const s_evt_name[LOG_EVT_NUM] = {
-    "BOOT", "MODE", "STEP", "RELEASED", "MANUAL_RELEASE", "UNLOAD_DONE",
-    "SAFE_RETREAT", "FIRE_DENIED", "ABORTED", "FAULT_SET", "FAULT_CLEAR",
-    "DEGRADE", "PARK", "PRESET", "START_DENIED", "UNLOAD_DENIED", "FORCE_FAIL", "RESET",
-};
 static log_rec_t s_rec[LOG_REC_MAX];   /* 最近事件环 */
 static uint32_t  s_rec_total;          /* 累计记录条数 */
 
@@ -51,6 +47,26 @@ static void Log_Count(bool ok)
         g_log_stat.dropped++;
     }
     taskEXIT_CRITICAL();
+}
+
+/**
+ * @brief  已格式化的一行入队并计数
+ * @retval true 已入队
+ */
+static bool Log_Submit(log_level_e level, const char *file, int line, const char *text)
+{
+    bool ok = false;
+
+#if DART_TF_LOG_ENABLE
+    ok = (g_rp_log.write(&g_rp_log, (RP_LogLevel_t)level, file, line, "%s", text) == 0);
+#else
+    (void)level;
+    (void)file;
+    (void)line;
+    (void)text;
+#endif
+    Log_Count(ok);
+    return ok;
 }
 
 /**
@@ -97,7 +113,6 @@ void Log_Init(void)
  */
 bool Log_Write(log_level_e level, const char *file, int line, const char *fmt, ...)
 {
-    bool ok = false;
 #if DART_TF_LOG_ENABLE
     char buf[LOG_LINE_MAX];
     va_list args;
@@ -105,19 +120,15 @@ bool Log_Write(log_level_e level, const char *file, int line, const char *fmt, .
     va_start(args, fmt);
     (void)vsnprintf(buf, sizeof(buf), fmt, args);
     va_end(args);
-    ok = (g_rp_log.write(&g_rp_log, (RP_LogLevel_t)level, file, line, "%s", buf) == 0);
+    return Log_Submit(level, file, line, buf);
 #else
-    (void)level;
-    (void)file;
-    (void)line;
     (void)fmt;
+    return Log_Submit(level, file, line, "");
 #endif
-    Log_Count(ok);
-    return ok;
 }
 
 /**
- * @brief  提交一条事件，非阻塞
+ * @brief  提交一条事件，非阻塞；参数同时写成文字(见 log_text.h)
  * @param  code 事件码
  * @param  arg  事件参数
  * @retval true 已入队
@@ -125,15 +136,12 @@ bool Log_Write(log_level_e level, const char *file, int line, const char *fmt, .
 bool Log_Event(log_event_e code, int32_t arg)
 {
     log_level_e level = LOG_LVL_INFO;
-    const char *name = "UNKNOWN";
+    char buf[LOG_LINE_MAX];
 
     if (code == LOG_EVT_SHOT_RELEASED) {
         taskENTER_CRITICAL();
         g_log_stat.total_shot++;
         taskEXIT_CRITICAL();
-    }
-    if (code < LOG_EVT_NUM) {
-        name = s_evt_name[code];
     }
     Log_Rec_Push(code, arg);
     if ((code == LOG_EVT_FAULT_SET) || (code == LOG_EVT_FORCE_FAIL)) {
@@ -142,7 +150,8 @@ bool Log_Event(log_event_e code, int32_t arg)
                (code == LOG_EVT_START_DENIED) || (code == LOG_EVT_UNLOAD_DENIED)) {
         level = LOG_LVL_WARN;
     }
-    return Log_Write(level, "evt", (int)code, "EVT %s arg=%ld", name, (long)arg);
+    Log_Event_Text(buf, sizeof(buf), code, arg);
+    return Log_Submit(level, "evt", (int)code, buf);
 }
 
 /**
