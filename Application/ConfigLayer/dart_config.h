@@ -261,8 +261,8 @@
 #define LOADER_STALL_SPEED_MAX       (10.0f)   /* 26：转速≤10 rpm */
 #define LOADER_POS_UP                (20000)   /* 回升位=找零后回转量 count，待确认 */
 #define LOADER_POS_MID               (430000)  /* 实测接触点约45.5万，留余量 */
-#define LOADER_POS_DOWN              (1240000) /* 实测：带载111N，扣位对齐 */
-#define LOADER_POS_CATCH             (LOADER_POS_DOWN) /* 卸力接住位 count，待实测 */
+#define LOADER_POS_DOWN              (1244000) /* 实测：带簧119N扣住；离底约600，余量小 */
+#define LOADER_POS_CATCH             (LOADER_POS_DOWN) /* 卸力接住位 count，同锁止位；1240000 实测接得住 */
 /* 勾镖：越过剪叉送下的镖再回勾；占位=UP(不动)，实测后填写 */
 #define LOADER_POS_HOOK_PASS         (LOADER_POS_UP)   /* 越过镖位 count，待实测 */
 #define LOADER_POS_HOOK_BACK         (LOADER_POS_UP)   /* 回勾位 count，待实测 */

@@ -6,7 +6,7 @@
       "items": [
         {"name": "s_trigger_state", "comment": "撒放器 0锁止中 1已锁止 2打开中 3已打开；按时间推定，不代表真扣住"},
         {"name": "g_servo_debug.pulse_us[0]", "comment": "撒放器实际脉宽 us：500锁止 1041打开", "curve": "撒放器脉宽 us", "visible": true},
-        {"name": "s_loader_axis.pos", "comment": "上膛位置 count：顶约2万 接触约45万 底124万", "curve": "上膛位置 count", "visible": true},
+        {"name": "s_loader_axis.pos", "comment": "上膛位置 count：顶约2万 接触约45万 底124.4万", "curve": "上膛位置 count", "visible": true},
         {"name": "g_loadcell_fb.force_n", "comment": "绳拉力 N；摘掉拉簧时不看", "curve": "拉力 N", "visible": true}
       ]
     },

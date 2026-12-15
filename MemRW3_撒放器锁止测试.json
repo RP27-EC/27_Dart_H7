@@ -145,7 +145,7 @@
             "variable_type": "I32",
             "variable_size": 4,
             "curve_name": "上膛位置 count",
-            "comment": "上膛位置 count：顶约2万 接触约45万 底124万",
+            "comment": "上膛位置 count：顶约2万 接触约45万 底124.4万",
             "color": [
               50,
               170,
@@ -288,7 +288,7 @@
                 "children": [
                   {
                     "label": "pos",
-                    "comment": "上膛位置 count：顶约2万 接触约45万 底124万",
+                    "comment": "上膛位置 count：顶约2万 接触约45万 底124.4万",
                     "source_name": "s_loader_axis.pos",
                     "source_address": 604017824,
                     "expanded": true,
