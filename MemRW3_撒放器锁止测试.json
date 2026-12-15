@@ -28,13 +28,13 @@
     },
     {
       "name": "s_loader_axis.pos",
-      "address": 604017824,
+      "address": 604017856,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "g_loadcell_fb.force_n",
-      "address": 604016276,
+      "address": 604016308,
       "ext_type": "Float",
       "size": 4
     },
@@ -64,49 +64,49 @@
     },
     {
       "name": "s_rc_cmd.s1",
-      "address": 604015406,
+      "address": 604015438,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "s_rc_cmd.s2",
-      "address": 604015407,
+      "address": 604015439,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "s_loader_axis.status",
-      "address": 604017816,
+      "address": 604017848,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "s_loader_axis.err",
-      "address": 604017817,
+      "address": 604017849,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "s_loader_axis.zeroed",
-      "address": 604017818,
+      "address": 604017850,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "s_loader_axis.output",
-      "address": 604017864,
+      "address": 604017896,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "s_tension_axis.status",
-      "address": 604018252,
+      "address": 604018284,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "s_tension_axis.zeroed",
-      "address": 604018254,
+      "address": 604018286,
       "ext_type": "U8",
       "size": 1
     },
@@ -141,7 +141,7 @@
           },
           {
             "variable_name": "s_loader_axis.pos",
-            "variable_address": 604017824,
+            "variable_address": 604017856,
             "variable_type": "I32",
             "variable_size": 4,
             "curve_name": "上膛位置 count",
@@ -158,7 +158,7 @@
           },
           {
             "variable_name": "g_loadcell_fb.force_n",
-            "variable_address": 604016276,
+            "variable_address": 604016308,
             "variable_type": "Float",
             "variable_size": 4,
             "curve_name": "拉力 N",
@@ -192,7 +192,7 @@
           },
           {
             "variable_name": "s_loader_axis.output",
-            "variable_address": 604017864,
+            "variable_address": 604017896,
             "variable_type": "Float",
             "variable_size": 4,
             "curve_name": "上膛电流指令 raw",
@@ -282,7 +282,7 @@
                 "label": "s_loader_axis",
                 "comment": "",
                 "source_name": "s_loader_axis",
-                "source_address": 604017632,
+                "source_address": 604017664,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -290,11 +290,11 @@
                     "label": "pos",
                     "comment": "上膛位置 count：顶约2万 接触约45万 底124.4万",
                     "source_name": "s_loader_axis.pos",
-                    "source_address": 604017824,
+                    "source_address": 604017856,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_loader_axis.pos",
-                      "variable_address": 604017824,
+                      "variable_address": 604017856,
                       "variable_type": "I32",
                       "variable_size": 4,
                       "enabled": true,
@@ -308,7 +308,7 @@
                 "label": "g_loadcell_fb",
                 "comment": "",
                 "source_name": "g_loadcell_fb",
-                "source_address": 604016272,
+                "source_address": 604016304,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -316,11 +316,11 @@
                     "label": "force_n",
                     "comment": "绳拉力 N；摘掉拉簧时不看",
                     "source_name": "g_loadcell_fb.force_n",
-                    "source_address": 604016276,
+                    "source_address": 604016308,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loadcell_fb.force_n",
-                      "variable_address": 604016276,
+                      "variable_address": 604016308,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -418,7 +418,7 @@
                 "label": "s_rc_cmd",
                 "comment": "",
                 "source_name": "s_rc_cmd",
-                "source_address": 604015404,
+                "source_address": 604015436,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -426,11 +426,11 @@
                     "label": "s1",
                     "comment": "1上 2中 3下",
                     "source_name": "s_rc_cmd.s1",
-                    "source_address": 604015406,
+                    "source_address": 604015438,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_rc_cmd.s1",
-                      "variable_address": 604015406,
+                      "variable_address": 604015438,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -442,11 +442,11 @@
                     "label": "s2",
                     "comment": "1上 2中 3下；测试保持1",
                     "source_name": "s_rc_cmd.s2",
-                    "source_address": 604015407,
+                    "source_address": 604015439,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_rc_cmd.s2",
-                      "variable_address": 604015407,
+                      "variable_address": 604015439,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -470,7 +470,7 @@
                 "label": "s_loader_axis",
                 "comment": "",
                 "source_name": "s_loader_axis",
-                "source_address": 604017632,
+                "source_address": 604017664,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -478,11 +478,11 @@
                     "label": "status",
                     "comment": "0失能 1找零 2保持 3运动 4到位 5点动 6故障",
                     "source_name": "s_loader_axis.status",
-                    "source_address": 604017816,
+                    "source_address": 604017848,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_loader_axis.status",
-                      "variable_address": 604017816,
+                      "variable_address": 604017848,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -494,11 +494,11 @@
                     "label": "err",
                     "comment": "0无 1找零超时 2运动超时 3堵转 4离线",
                     "source_name": "s_loader_axis.err",
-                    "source_address": 604017817,
+                    "source_address": 604017849,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_loader_axis.err",
-                      "variable_address": 604017817,
+                      "variable_address": 604017849,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -510,11 +510,11 @@
                     "label": "zeroed",
                     "comment": "1 零点有效",
                     "source_name": "s_loader_axis.zeroed",
-                    "source_address": 604017818,
+                    "source_address": 604017850,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_loader_axis.zeroed",
-                      "variable_address": 604017818,
+                      "variable_address": 604017850,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -526,11 +526,11 @@
                     "label": "output",
                     "comment": "电流指令 raw，上限±16000；顶进时突增说明卡住",
                     "source_name": "s_loader_axis.output",
-                    "source_address": 604017864,
+                    "source_address": 604017896,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_loader_axis.output",
-                      "variable_address": 604017864,
+                      "variable_address": 604017896,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -544,7 +544,7 @@
                 "label": "s_tension_axis",
                 "comment": "",
                 "source_name": "s_tension_axis",
-                "source_address": 604018068,
+                "source_address": 604018100,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -552,11 +552,11 @@
                     "label": "status",
                     "comment": "同上膛；3=还在去记忆点",
                     "source_name": "s_tension_axis.status",
-                    "source_address": 604018252,
+                    "source_address": 604018284,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_tension_axis.status",
-                      "variable_address": 604018252,
+                      "variable_address": 604018284,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -568,11 +568,11 @@
                     "label": "zeroed",
                     "comment": "1 零点有效",
                     "source_name": "s_tension_axis.zeroed",
-                    "source_address": 604018254,
+                    "source_address": 604018286,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_tension_axis.zeroed",
-                      "variable_address": 604018254,
+                      "variable_address": 604018286,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
