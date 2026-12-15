@@ -1,0 +1,43 @@
+{
+  "groups": [
+    {
+      "label": "01 结论（先看这组）",
+      "comment": "全程 S1 上（手动档），不要拨 S1 中",
+      "items": [
+        {"name": "s_trigger_state", "comment": "撒放器 0锁止中 1已锁止 2打开中 3已打开；按时间推定，不代表真扣住"},
+        {"name": "g_servo_debug.pulse_us[0]", "comment": "撒放器实际脉宽 us：500锁止 1041打开", "curve": "撒放器脉宽 us", "visible": true},
+        {"name": "s_loader_axis.pos", "comment": "上膛位置 count：顶约2万 接触约45万 底124万", "curve": "上膛位置 count", "visible": true},
+        {"name": "g_loadcell_fb.force_n", "comment": "绳拉力 N；摘掉拉簧时不看", "curve": "拉力 N", "visible": true}
+      ]
+    },
+    {
+      "label": "02 状态机与遥控",
+      "items": [
+        {"name": "s_fsm.mode", "comment": "0安全 1手动 2半自动；测试保持1"},
+        {"name": "s_fsm.unload_step", "comment": "卸力 0无 2快下 3慢顶 4开锁 5送回", "curve": "卸力步骤", "visible": false},
+        {"name": "s_fsm.last_unload_deny", "comment": "卸力被拒 1未找零 2电机离线 4故障（可相加）"},
+        {"name": "s_fault_mask", "comment": "故障位：1遥控 2上膛L 4上膛R 8变力 16Yaw离线；本测试拔掉Yaw应为16"},
+        {"name": "s_rc_cmd.s1", "comment": "1上 2中 3下"},
+        {"name": "s_rc_cmd.s2", "comment": "1上 2中 3下；测试保持1"}
+      ]
+    },
+    {
+      "label": "03 上膛与变力",
+      "items": [
+        {"name": "s_loader_axis.status", "comment": "0失能 1找零 2保持 3运动 4到位 5点动 6故障"},
+        {"name": "s_loader_axis.err", "comment": "0无 1找零超时 2运动超时 3堵转 4离线"},
+        {"name": "s_loader_axis.zeroed", "comment": "1 零点有效"},
+        {"name": "s_loader_axis.output", "comment": "电流指令 raw，上限±16000；顶进时突增说明卡住", "curve": "上膛电流指令 raw", "visible": true},
+        {"name": "s_tension_axis.status", "comment": "同上膛；3=还在去记忆点"},
+        {"name": "s_tension_axis.zeroed", "comment": "1 零点有效"}
+      ]
+    },
+    {
+      "label": "04 储能标记（写，AI 写）",
+      "comment": "前提：已找零、滑台在顶部、肉眼确认没扣住",
+      "items": [
+        {"name": "s_fsm.energy", "comment": "0未知 1已释放 2已储能；写1后拨轮上拨一次即打开撒放器"}
+      ]
+    }
+  ]
+}

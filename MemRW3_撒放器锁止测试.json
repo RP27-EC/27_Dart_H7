@@ -1,0 +1,637 @@
+{
+  "workspace": {
+    "chart_on_top": true,
+    "primary_ratio": 0.55,
+    "secondary_ratio": 0.65,
+    "order": [
+      "chart",
+      "table",
+      "debug"
+    ]
+  },
+  "elf_path": "G:\\STM32_ALL\\RM\\code\\damiao_board\\RP27_Dart_H7\\MDK-ARM\\DM-MC02\\DM-MC02.axf",
+  "probe_chip": "STM32H723VGTx",
+  "probe_protocol": "SWD",
+  "probe_speed_khz": 10000,
+  "variables": [
+    {
+      "name": "s_trigger_state",
+      "address": 603985184,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "g_servo_debug.pulse_us[0]",
+      "address": 603985104,
+      "ext_type": "U16",
+      "size": 2
+    },
+    {
+      "name": "s_loader_axis.pos",
+      "address": 604017824,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "g_loadcell_fb.force_n",
+      "address": 604016276,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_fsm.mode",
+      "address": 604014816,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_fsm.unload_step",
+      "address": 604014852,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_fsm.last_unload_deny",
+      "address": 604014860,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "s_fault_mask",
+      "address": 603980492,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "s_rc_cmd.s1",
+      "address": 604015406,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_rc_cmd.s2",
+      "address": 604015407,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_loader_axis.status",
+      "address": 604017816,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_loader_axis.err",
+      "address": 604017817,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_loader_axis.zeroed",
+      "address": 604017818,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_loader_axis.output",
+      "address": 604017864,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_tension_axis.status",
+      "address": 604018252,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_tension_axis.zeroed",
+      "address": 604018254,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_fsm.energy",
+      "address": 604014826,
+      "ext_type": "U8",
+      "size": 1
+    }
+  ],
+  "plugins": [
+    {
+      "plugin_id": "chart",
+      "payload": {
+        "legends": [
+          {
+            "variable_name": "g_servo_debug.pulse_us[0]",
+            "variable_address": 603985104,
+            "variable_type": "U16",
+            "variable_size": 2,
+            "curve_name": "撒放器脉宽 us",
+            "comment": "撒放器实际脉宽 us：500锁止 1041打开",
+            "color": [
+              240,
+              100,
+              140,
+              255
+            ],
+            "visible": true,
+            "buffer_size": 0,
+            "retain_all": true
+          },
+          {
+            "variable_name": "s_loader_axis.pos",
+            "variable_address": 604017824,
+            "variable_type": "I32",
+            "variable_size": 4,
+            "curve_name": "上膛位置 count",
+            "comment": "上膛位置 count：顶约2万 接触约45万 底124万",
+            "color": [
+              50,
+              170,
+              230,
+              255
+            ],
+            "visible": true,
+            "buffer_size": 0,
+            "retain_all": true
+          },
+          {
+            "variable_name": "g_loadcell_fb.force_n",
+            "variable_address": 604016276,
+            "variable_type": "Float",
+            "variable_size": 4,
+            "curve_name": "拉力 N",
+            "comment": "绳拉力 N；摘掉拉簧时不看",
+            "color": [
+              230,
+              150,
+              40,
+              255
+            ],
+            "visible": true,
+            "buffer_size": 0,
+            "retain_all": true
+          },
+          {
+            "variable_name": "s_fsm.unload_step",
+            "variable_address": 604014852,
+            "variable_type": "U8",
+            "variable_size": 1,
+            "curve_name": "卸力步骤",
+            "comment": "卸力 0无 2快下 3慢顶 4开锁 5送回",
+            "color": [
+              160,
+              100,
+              220,
+              255
+            ],
+            "visible": false,
+            "buffer_size": 0,
+            "retain_all": true
+          },
+          {
+            "variable_name": "s_loader_axis.output",
+            "variable_address": 604017864,
+            "variable_type": "Float",
+            "variable_size": 4,
+            "curve_name": "上膛电流指令 raw",
+            "comment": "电流指令 raw，上限±16000；顶进时突增说明卡住",
+            "color": [
+              50,
+              170,
+              120,
+              255
+            ],
+            "visible": true,
+            "buffer_size": 0,
+            "retain_all": true
+          }
+        ],
+        "legend_open": true,
+        "x_mode": "Auto",
+        "y_mode": "Auto",
+        "show_sparse_points": false
+      }
+    },
+    {
+      "plugin_id": "table",
+      "payload": {
+        "roots": [
+          {
+            "label": "01 结论（先看这组）",
+            "comment": "全程 S1 上（手动档），不要拨 S1 中",
+            "source_name": "",
+            "source_address": 0,
+            "expanded": true,
+            "variable": null,
+            "children": [
+              {
+                "label": "s_trigger_state",
+                "comment": "撒放器 0锁止中 1已锁止 2打开中 3已打开；按时间推定，不代表真扣住",
+                "source_name": "s_trigger_state",
+                "source_address": 603985184,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_trigger_state",
+                  "variable_address": 603985184,
+                  "variable_type": "U8",
+                  "variable_size": 1,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "g_servo_debug",
+                "comment": "",
+                "source_name": "g_servo_debug",
+                "source_address": 603985084,
+                "expanded": true,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "pulse_us",
+                    "comment": "",
+                    "source_name": "g_servo_debug.pulse_us",
+                    "source_address": 603985104,
+                    "expanded": true,
+                    "variable": null,
+                    "children": [
+                      {
+                        "label": "[0]",
+                        "comment": "撒放器实际脉宽 us：500锁止 1041打开",
+                        "source_name": "g_servo_debug.pulse_us[0]",
+                        "source_address": 603985104,
+                        "expanded": true,
+                        "variable": {
+                          "variable_name": "g_servo_debug.pulse_us[0]",
+                          "variable_address": 603985104,
+                          "variable_type": "U16",
+                          "variable_size": 2,
+                          "enabled": true,
+                          "refresh_hz": 20
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "s_loader_axis",
+                "comment": "",
+                "source_name": "s_loader_axis",
+                "source_address": 604017632,
+                "expanded": true,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "pos",
+                    "comment": "上膛位置 count：顶约2万 接触约45万 底124万",
+                    "source_name": "s_loader_axis.pos",
+                    "source_address": 604017824,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.pos",
+                      "variable_address": 604017824,
+                      "variable_type": "I32",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "label": "g_loadcell_fb",
+                "comment": "",
+                "source_name": "g_loadcell_fb",
+                "source_address": 604016272,
+                "expanded": true,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "force_n",
+                    "comment": "绳拉力 N；摘掉拉簧时不看",
+                    "source_name": "g_loadcell_fb.force_n",
+                    "source_address": 604016276,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "g_loadcell_fb.force_n",
+                      "variable_address": 604016276,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "label": "02 状态机与遥控",
+            "comment": "",
+            "source_name": "",
+            "source_address": 0,
+            "expanded": true,
+            "variable": null,
+            "children": [
+              {
+                "label": "s_fsm",
+                "comment": "",
+                "source_name": "s_fsm",
+                "source_address": 604014816,
+                "expanded": true,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "mode",
+                    "comment": "0安全 1手动 2半自动；测试保持1",
+                    "source_name": "s_fsm.mode",
+                    "source_address": 604014816,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_fsm.mode",
+                      "variable_address": 604014816,
+                      "variable_type": "U8",
+                      "variable_size": 1,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "unload_step",
+                    "comment": "卸力 0无 2快下 3慢顶 4开锁 5送回",
+                    "source_name": "s_fsm.unload_step",
+                    "source_address": 604014852,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_fsm.unload_step",
+                      "variable_address": 604014852,
+                      "variable_type": "U8",
+                      "variable_size": 1,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "last_unload_deny",
+                    "comment": "卸力被拒 1未找零 2电机离线 4故障（可相加）",
+                    "source_name": "s_fsm.last_unload_deny",
+                    "source_address": 604014860,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_fsm.last_unload_deny",
+                      "variable_address": 604014860,
+                      "variable_type": "U32",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "label": "s_fault_mask",
+                "comment": "故障位：1遥控 2上膛L 4上膛R 8变力 16Yaw离线；本测试拔掉Yaw应为16",
+                "source_name": "s_fault_mask",
+                "source_address": 603980492,
+                "expanded": true,
+                "variable": {
+                  "variable_name": "s_fault_mask",
+                  "variable_address": 603980492,
+                  "variable_type": "U32",
+                  "variable_size": 4,
+                  "enabled": true,
+                  "refresh_hz": 20
+                },
+                "children": []
+              },
+              {
+                "label": "s_rc_cmd",
+                "comment": "",
+                "source_name": "s_rc_cmd",
+                "source_address": 604015404,
+                "expanded": true,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "s1",
+                    "comment": "1上 2中 3下",
+                    "source_name": "s_rc_cmd.s1",
+                    "source_address": 604015406,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_rc_cmd.s1",
+                      "variable_address": 604015406,
+                      "variable_type": "U8",
+                      "variable_size": 1,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "s2",
+                    "comment": "1上 2中 3下；测试保持1",
+                    "source_name": "s_rc_cmd.s2",
+                    "source_address": 604015407,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_rc_cmd.s2",
+                      "variable_address": 604015407,
+                      "variable_type": "U8",
+                      "variable_size": 1,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "label": "03 上膛与变力",
+            "comment": "",
+            "source_name": "",
+            "source_address": 0,
+            "expanded": true,
+            "variable": null,
+            "children": [
+              {
+                "label": "s_loader_axis",
+                "comment": "",
+                "source_name": "s_loader_axis",
+                "source_address": 604017632,
+                "expanded": true,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "status",
+                    "comment": "0失能 1找零 2保持 3运动 4到位 5点动 6故障",
+                    "source_name": "s_loader_axis.status",
+                    "source_address": 604017816,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.status",
+                      "variable_address": 604017816,
+                      "variable_type": "U8",
+                      "variable_size": 1,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "err",
+                    "comment": "0无 1找零超时 2运动超时 3堵转 4离线",
+                    "source_name": "s_loader_axis.err",
+                    "source_address": 604017817,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.err",
+                      "variable_address": 604017817,
+                      "variable_type": "U8",
+                      "variable_size": 1,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "zeroed",
+                    "comment": "1 零点有效",
+                    "source_name": "s_loader_axis.zeroed",
+                    "source_address": 604017818,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.zeroed",
+                      "variable_address": 604017818,
+                      "variable_type": "U8",
+                      "variable_size": 1,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "output",
+                    "comment": "电流指令 raw，上限±16000；顶进时突增说明卡住",
+                    "source_name": "s_loader_axis.output",
+                    "source_address": 604017864,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.output",
+                      "variable_address": 604017864,
+                      "variable_type": "Float",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "label": "s_tension_axis",
+                "comment": "",
+                "source_name": "s_tension_axis",
+                "source_address": 604018068,
+                "expanded": true,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "status",
+                    "comment": "同上膛；3=还在去记忆点",
+                    "source_name": "s_tension_axis.status",
+                    "source_address": 604018252,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.status",
+                      "variable_address": 604018252,
+                      "variable_type": "U8",
+                      "variable_size": 1,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "zeroed",
+                    "comment": "1 零点有效",
+                    "source_name": "s_tension_axis.zeroed",
+                    "source_address": 604018254,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_tension_axis.zeroed",
+                      "variable_address": 604018254,
+                      "variable_type": "U8",
+                      "variable_size": 1,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "label": "04 储能标记（写，AI 写）",
+            "comment": "前提：已找零、滑台在顶部、肉眼确认没扣住",
+            "source_name": "",
+            "source_address": 0,
+            "expanded": true,
+            "variable": null,
+            "children": [
+              {
+                "label": "s_fsm",
+                "comment": "",
+                "source_name": "s_fsm",
+                "source_address": 604014816,
+                "expanded": true,
+                "variable": null,
+                "children": [
+                  {
+                    "label": "energy",
+                    "comment": "0未知 1已释放 2已储能；写1后拨轮上拨一次即打开撒放器",
+                    "source_name": "s_fsm.energy",
+                    "source_address": 604014826,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_fsm.energy",
+                      "variable_address": 604014826,
+                      "variable_type": "U8",
+                      "variable_size": 1,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "show_svd": false,
+        "wrap_text": true
+      }
+    },
+    {
+      "plugin_id": "debug",
+      "payload": {
+        "breakpoints": [],
+        "source_root_override": "G:\\STM32_ALL\\RM\\code\\damiao_board\\RP27_Dart_H7",
+        "start_mode": "Attach"
+      }
+    }
+  ]
+}
