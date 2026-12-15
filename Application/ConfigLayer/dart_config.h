@@ -231,7 +231,7 @@
  * NOTE: 2026-12-15 空钩标定，带簧实扣后还需确认 */
 #define TRIGGER_PULSE_LOCK           (500U)   /* 锁止 0°，已在脉宽下限 */
 #define TRIGGER_PULSE_RELEASE        (1041U)  /* 释放(打开) 73° */
-#define TRIGGER_SETTLE_MS            (300U)   /* 舵机动作等待 */
+#define TRIGGER_SETTLE_MS            (500U)   /* 舵机动作等待 ms：73° 按标称 0.23s/60° 约 280，留约 1.8 倍，带簧待实测 */
 
 /* 供弹三舵机(剪叉 A/B + 储弹限位)，脉宽与时间均为占位，待标定。
  * NOTE: 第 2~4 发：剪叉降下送镖 -> 上膛越过镖 -> 回勾 -> 剪叉升起 -> 下拉；

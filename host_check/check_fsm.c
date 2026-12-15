@@ -104,7 +104,7 @@ static void Check_Unload(void)
     CHECK((g_trigger_release_cnt == 1) && (g_loader_pos == LOADER_AT_CATCH), "开锁时上膛应在接住位");
     Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 100U);
     CHECK(Dart_Fsm_Get()->unload_step == UNLOAD_OPEN, "开锁等待时间未到不应送回");
-    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 600U);
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, TRIGGER_SETTLE_MS + UNLOAD_OPEN_HOLD_MS);
     CHECK(Dart_Fsm_Get()->unload_step == UNLOAD_RETURN, "等待后应限速送回");
     CHECK(g_loader_last_speed == LOADER_SPEED_RETREAT, "送回应使用回退限速");
     Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
