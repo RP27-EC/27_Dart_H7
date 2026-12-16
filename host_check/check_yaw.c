@@ -108,26 +108,26 @@ int main(void)
     uint32_t t;
     uint32_t i;
 
-    printf("1. 从最右找零：往左撞限位，时限够\n");
-    s_raw = STROKE_CNT;
+    printf("1. 从最左找零：往右撞限位，时限够\n");
+    s_raw = 0.0;
     Yaw_Init();
     Mech_Axis_Enable(y);
     Run(1U);
     CHECK(Mech_Axis_Request_Zero(y, s_now), "找零受理");
     Run(1000U);
-    CHECK(s_raw < STROKE_CNT, "找零应往左走");
+    CHECK(s_raw > 0.0, "找零应往右走");
     t = 0U;
     while (!y->zeroed && (y->status != MECH_AXIS_FAULT) && (t < 60000U)) { Run(1U); t++; }
-    CHECK(y->zeroed && (s_raw < 2.0), "零点在最左");
-    printf("   最右到最左找零约 %lu ms\n", (unsigned long)(t + 1000U));
+    CHECK(y->zeroed && (s_raw > STROKE_CNT - 2.0), "零点在最右");
+    printf("   最左到最右找零约 %lu ms\n", (unsigned long)(t + 1000U));
     (void)Wait_Arrived(30000U);
-    CHECK((y->status == MECH_AXIS_ARRIVED) && (Dart_Abs_F(Yaw_Get_Mm() - YAW_MM_CENTER) < 0.05f), "找零后到中点");
-    CHECK(y->pos_max < (int32_t)STROKE_CNT, "右软限位在硬限位以内");
+    CHECK((y->status == MECH_AXIS_ARRIVED) && (Dart_Abs_F(Yaw_Get_Mm() - YAW_ZERO_BACKOFF_MM) < 0.05f), "找零后回退 5 mm 停住");
+    CHECK(y->pos_max < (int32_t)STROKE_CNT, "左软限位在硬限位以内");
 
     printf("2. mm 换算与限位\n");
     CHECK(Yaw_Request_Mm(50.0f, s_now) && (y->target == 3686400), "50 mm = 3686400 count");
     (void)Wait_Arrived(30000U);
-    CHECK(Dart_Abs_F((float)(s_raw / 73728.0) - 50.0f) < 0.05f, "往右为正，走到 50 mm");
+    CHECK(Dart_Abs_F((float)((STROKE_CNT - s_raw) / 73728.0) - 50.0f) < 0.05f, "往左为正，走到 50 mm");
     CHECK(!Yaw_Request_Mm(1.0f, s_now) && !Yaw_Request_Mm(90.0f, s_now), "越软限位拒绝");
     Run(1U);
     for (i = 0U; i < 500U; i++) { Yaw_Jog_Mm(0.0066f); Run(1U); }

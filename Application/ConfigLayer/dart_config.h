@@ -320,9 +320,9 @@
 #define TENSION_JOG_GAIN             (1.65f)   /* 满杆≈8000rpm，实调上限 */
 
 /* 平 Yaw 2006(CAN2 0x204) -------------------------------------------------*/
-#define YAW_DIR_SIGN                 (1)       /* 零点在最左，往右为正 */
+#define YAW_DIR_SIGN                 (-1)      /* 零点在最右，往左为正 */
 #define YAW_CNT_PER_MM               (73728.0f)/* 8192*36/4，丝杠导程 4mm */
-#define YAW_ZERO_SPEED               (-2500.0f)/* 逻辑值，往最左撞限位 */
+#define YAW_ZERO_SPEED               (-2500.0f)/* 逻辑值，往最右撞限位 */
 #define YAW_ZERO_OUT_MAX             (9000.0f) /* 2006 上限内，实际受 PID 限制 */
 #define YAW_ZERO_SPD_KP              (1.0f)    /* 找零速度环，26 值 */
 #define YAW_ZERO_SPD_KI              (0.1f)
@@ -331,19 +331,20 @@
 #define YAW_STALL_SPEED_MAX          (50.0f)   /* 26：转速≤50 rpm */
 /* NOTE: 2026-12-16 手转两端：6730172 / 6606101 count = 91.3 / 89.6 mm，
  * 尺量 89 mm；碰停位置差 1.7 mm，限位按短的留量，找零后再复核 */
-#define YAW_MM_MIN                   (2.0f)    /* 软限位 mm，离左端 2mm */
-#define YAW_MM_MAX                   (87.0f)   /* 软限位 mm，离右端约 2.6mm */
-#define YAW_MM_CENTER                (44.5f)   /* 找零后去软限位中点 mm */
+#define YAW_MM_MIN                   (2.0f)    /* 软限位 mm，离右端 2mm */
+#define YAW_MM_MAX                   (87.0f)   /* 软限位 mm，离左端约 2.6mm */
+#define YAW_MM_CENTER                (44.5f)   /* 软限位中点 mm */
+#define YAW_ZERO_BACKOFF_MM          (5.0f)    /* 找零后回退到 mm，软限位内留 3mm */
 #define YAW_SPEED_MAX                (8000.0f) /* 最大转速 rpm */
 #define YAW_SPEED_HARD_MAX           (YAW_SPEED_MAX) /* 调参最高速上限 rpm */
 #define YAW_ARRIVE_ERR               (737.0f)  /* 到位误差 count≈0.01mm，待调 */
 #define YAW_ARRIVE_SPEED             (50.0f)   /* 到位转速 rpm */
 #define YAW_ARRIVE_HOLD_MS           (100U)    /* 到位持续 */
-#define YAW_ZERO_TIMEOUT_MS          (40000U)  /* 最右到最左约 20s，留 1 倍 */
+#define YAW_ZERO_TIMEOUT_MS          (40000U)  /* 最左到最右约 20s，留 1 倍 */
 #define YAW_MOVE_TIMEOUT_MS          (5000U)   /* 运动超时下限，实际按距离放大 */
 #define YAW_HOLD_STALL_ERR           (5000)    /* 保持卡死误差≈0.07mm，<点动超前 */
 #define YAW_JOG_LEAD_MAX             (10000)   /* 点动超前≈0.14mm，≥满杆转速/kp */
-#define YAW_JOG_GAIN                 (0.00001f)/* 满杆≈6.6mm/s(3600rpm) */
+#define YAW_JOG_GAIN                 (-0.00001f)/* 右推往右；满杆≈6.6mm/s */
 
 /* PID(26 源码初值：外环 位置->转速，内环 转速->电流) ---------------------*/
 #define LOADER_POS_KP                (0.2f)    /* 实调，0.3 起冲过，0.4 冲 6000 */
@@ -403,7 +404,7 @@
 #define RC_WHEEL_UP_SIGN             (-1)      /* 上拨为负，待实物确认 */
 
 /* 每发预设(待人工标定) ----------------------------------------------------*/
-/* Yaw 丝杠位置 mm(零点最左)，下标 0~3 对应第 1~4 发；占位为中点 */
+/* Yaw 丝杠位置 mm(零点最右)，下标 0~3 对应第 1~4 发；占位为中点 */
 #define YAW_SHOT_MM_TABLE            { YAW_MM_CENTER, YAW_MM_CENTER, \
                                        YAW_MM_CENTER, YAW_MM_CENTER }
 /* 变力目标位置 count，下标 0~3 对应第 1~4 发 */

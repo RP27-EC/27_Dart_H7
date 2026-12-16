@@ -7,7 +7,7 @@
  * @date    2026-12-16
  ******************************************************************************
  * @attention
- *  V0.3：2006 经 4 mm 丝杠推动，单位由 deg 改为丝杠 mm，零点在最左、往右为正。
+ *  V0.3：2006 经 4 mm 丝杠推动，单位由 deg 改为丝杠 mm，零点在最右、往左为正。
  *  NOTE: 视觉闭环把误差修到 0，会抵消整体偏置，启用视觉前须改为瞄“目标+偏置”。
  *  找零仿照 26 国赛：独立速度环(kp1 ki0.1)以固定转速顶向限位，
  *  指令电流与转速满足阈值持续 100ms 判为堵转，零点=堵转点，再移动到 home。
@@ -50,7 +50,7 @@ static const mech_axis_cfg_t s_yaw_cfg = {
     .zero_spd_imax       = YAW_ZERO_SPD_IMAX,
     .zero_timeout_ms     = YAW_ZERO_TIMEOUT_MS,
     .home_after_zero     = true,
-    .home_pos            = YAW_MM_TO_COUNT(YAW_MM_CENTER),
+    .home_pos            = YAW_MM_TO_COUNT(YAW_ZERO_BACKOFF_MM),
     .arrive_err          = YAW_ARRIVE_ERR,
     .arrive_speed        = YAW_ARRIVE_SPEED,
     .arrive_hold_ms      = YAW_ARRIVE_HOLD_MS,
@@ -211,7 +211,7 @@ mech_axis_t *Yaw_Axis(void)
 
 /**
  * @brief  请求转到指定位置
- * @param  mm  目标 mm(零点为最左)
+ * @param  mm  目标 mm(零点为最右)
  * @retval false 越限或轴不接受
  */
 bool Yaw_Request_Mm(float mm, uint32_t now)
@@ -303,7 +303,7 @@ void Yaw_Jog_Mm(float delta_mm)
 }
 
 /**
- * @brief  当前丝杠位置 mm(零点最左)
+ * @brief  当前丝杠位置 mm(零点最右)
  */
 float Yaw_Get_Mm(void)
 {

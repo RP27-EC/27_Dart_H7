@@ -460,7 +460,7 @@
         "roots": [
           {
             "label": "01 Yaw 观察",
-            "comment": "73728 count=1mm，零点最左，往右为正；软限位 2~87 mm",
+            "comment": "73728 count=1mm，零点最右，往左为正；软限位 2~87 mm",
             "source_name": "",
             "source_address": 0,
             "expanded": true,
