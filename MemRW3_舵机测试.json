@@ -11,7 +11,7 @@
   },
   "elf_path": "G:\\STM32_ALL\\RM\\code\\damiao_board\\RP27_Dart_H7\\MDK-ARM\\DM-MC02\\DM-MC02.axf",
   "probe_chip": "STM32H723VGTx",
-  "probe_protocol": "SWD",
+  "probe_protocol": "J-Link HSS",
   "probe_speed_khz": 10000,
   "variables": [
     {
