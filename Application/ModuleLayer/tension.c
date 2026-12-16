@@ -332,9 +332,10 @@ void Tension_Force_Freeze(uint32_t now)
     s_small_valid = false;
     /* 力以 0.01N 整数记录；括号内为有效标志，0 表示该值不可信 */
     (void)Log_Printf(LOG_LVL_INFO,
-                     "FORCE shot=%u mode=%u st=%u err=%u tgt_cN=%ld small_cN=%ld(%u) f0_cN=%ld "
-                     "end_cN=%ld(%u) f1_cN=%ld f2_cN=%ld trim=%ld pos=%ld bk=%u rl=%u rdy_ms=%lu",
-                     rec->shot_no, rec->mode, rec->state, rec->err,
+                     "\xE7\xAC\xAC%u\xE5\x8F\x91\xE5\x8A\x9B(0.01N)\xEF\xBC\x9A%s \xE7\x8A\xB6\xE6\x80\x81%u \xE9\x94\x99\xE8\xAF\xAF%u \xE7\x9B\xAE\xE6\xA0\x87%ld \xE4\xB8\x8A\xE8\x86\x9B\xE5\x89\x8D%ld(%u) \xE5\xBE\xAE\xE8\xB0\x83\xE5\x89\x8D%ld "  /* 第%u发力(0.01N)：%s 状态%u 错误%u 目标%ld 上膛前%ld(%u) 微调前%ld  */
+                     "\xE9\x87\x8A\xE6\x94\xBE%ld(%u) \xE4\xB8\x80\xE8\xB7\xAF%ld \xE4\xBA\x8C\xE8\xB7\xAF%ld \xE4\xBF\xAE\xE6\xAD\xA3%ld \xE4\xBD\x8D\xE7\xBD\xAE%ld \xE5\x9B\x9E\xE9\x80\x80%u \xE9\x87\x8D\xE8\xB0\x83%u \xE5\xB0\xB1\xE7\xBB\xAA%lums",  /* 释放%ld(%u) 一路%ld 二路%ld 修正%ld 位置%ld 回退%u 重调%u 就绪%lums */
+                     rec->shot_no, (rec->mode == 1U) ? "\xE5\x8A\x9B\xE7\x8E\xAF" : (rec->mode == 2U) ? "\xE9\x99\x8D\xE7\xBA\xA7" : "\xE4\xBD\x8D\xE7\xBD\xAE",  /* 力环 | 降级 | 位置 */
+                     rec->state, rec->err,
                      (long)(rec->target_n * 100.0f), (long)(rec->f_small_n * 100.0f), rec->small_valid,
                      (long)(rec->f0_n * 100.0f), (long)(rec->f_end_n * 100.0f), rec->end_valid,
                      (long)(rec->f1_n * 100.0f), (long)(rec->f2_n * 100.0f),

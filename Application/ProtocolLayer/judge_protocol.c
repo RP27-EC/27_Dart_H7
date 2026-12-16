@@ -114,8 +114,8 @@ void Judge_Poll(uint32_t now)
 
     if ((g_judge.online != 0U) != s_was_online) {
         s_was_online = (g_judge.online != 0U);
-        (void)Log_Printf(s_was_online ? LOG_LVL_INFO : LOG_LVL_WARN, "JUDGE %s id=%u",
-                         s_was_online ? "online" : "offline", g_judge.data.robot_id);
+        (void)Log_Printf(s_was_online ? LOG_LVL_INFO : LOG_LVL_WARN, "\xE8\xA3\x81\xE5\x88\xA4\xE7\xB3\xBB\xE7\xBB\x9F%s\xEF\xBC\x8C\xE6\x9C\xBA\xE5\x99\xA8\xE4\xBA\xBAID %u",  /* 裁判系统%s，机器人ID %u */
+                         s_was_online ? "\xE4\xB8\x8A\xE7\xBA\xBF" : "\xE7\xA6\xBB\xE7\xBA\xBF", g_judge.data.robot_id);  /* 上线 | 离线 */
     }
 }
 

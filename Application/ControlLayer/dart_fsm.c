@@ -422,7 +422,7 @@ static bool Fsm_Handle_Force_Fail(uint32_t now)
         return true;
     }
     (void)Log_Event(LOG_EVT_FORCE_FAIL, (int32_t)g_force_ctrl.err);
-    (void)Log_Printf(LOG_LVL_ERROR, "FORCE shot=%u target=%ldmN last=%ldmN trim=%ld",
+    (void)Log_Printf(LOG_LVL_ERROR, "\xE7\xAC\xAC%u\xE5\x8F\x91\xE5\x8A\x9B\xE9\x97\xAD\xE7\x8E\xAF\xE5\xA4\xB1\xE8\xB4\xA5\xEF\xBC\x9A\xE7\x9B\xAE\xE6\xA0\x87%ldmN\xEF\xBC\x8C\xE5\xAE\x9E\xE6\xB5\x8B%ldmN\xEF\xBC\x8C\xE4\xBF\xAE\xE6\xAD\xA3%ld",  /* 第%u发力闭环失败：目标%ldmN，实测%ldmN，修正%ld */
                      (unsigned)s_fsm.shot_no, (long)(g_force_ctrl.target_n * 1000.0f),
                      (long)(g_force_ctrl.last_n * 1000.0f), (long)g_force_ctrl.trim);
 #if DART_DEGRADE_ENABLE

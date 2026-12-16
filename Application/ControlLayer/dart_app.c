@@ -180,7 +180,10 @@ void Dart_App_Control_Step(uint32_t now)
         if (g_wdg_stat.reset_cause != (uint32_t)DART_RESET_POWER_ON) {
             (void)Log_Event(LOG_EVT_RESET, (int32_t)g_wdg_stat.reset_cause);
         }
-        (void)Log_Printf(LOG_LVL_INFO, "RUN_MODE=%d rehearsal=%d", (int)DART_RUN_MODE, (int)DART_TRAIN_REHEARSAL);
+        (void)Log_Printf(LOG_LVL_INFO, "\xE8\xBF\x90\xE8\xA1\x8C\xE6\xA1\xA3\xE4\xBD\x8D\xEF\xBC\x9A%s%s",  /* 运行档位：%s%s */
+                         (DART_RUN_MODE == DART_RUN_MATCH) ? "\xE6\xAF\x94\xE8\xB5\x9B" :  /* 比赛 */
+                         (DART_RUN_MODE == DART_RUN_TRAIN) ? "\xE8\xAE\xAD\xE7\xBB\x83" : "\xE8\xB0\x83\xE8\xAF\x95",  /* 训练 | 调试 */
+                         (DART_TRAIN_REHEARSAL != 0) ? "(\xE8\xB5\x9B\xE5\x89\x8D\xE5\xBD\xA9\xE6\x8E\x92)" : "");  /* (赛前彩排) */
     }
     Dart_Wdg_Alive(DART_ALIVE_CONTROL);
     Rc_Cmd_Update(now);

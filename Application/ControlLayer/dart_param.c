@@ -269,6 +269,26 @@ static bool Dart_Param_Load_V2(void)
 }
 #endif
 
+/**
+ * @brief  载入/保存结果 -> 日志文字
+ */
+static const char *Param_Res_Text(uint8_t res)
+{
+    switch (res) {
+    case DART_PARAM_RES_OK:          return "\xE6\x88\x90\xE5\x8A\x9F";  /* 成功 */
+    case DART_PARAM_RES_DENIED:      return "\xE8\xA2\xAB\xE6\x8B\x92(\xE4\xB8\x8D\xE5\x9C\xA8\xE5\xAE\x89\xE5\x85\xA8\xE6\xA1\xA3\xE6\x88\x96\xE7\x94\xB5\xE6\x9C\xBA\xE6\x9C\x89\xE8\xBE\x93\xE5\x87\xBA)";  /* 被拒(不在安全档或电机有输出) */
+    case DART_PARAM_RES_ERASE_FAIL:  return "\xE5\xA4\xB1\xE8\xB4\xA5(\xE6\x93\xA6\xE9\x99\xA4)";  /* 失败(擦除) */
+    case DART_PARAM_RES_PROG_FAIL:   return "\xE5\xA4\xB1\xE8\xB4\xA5(\xE5\x86\x99\xE5\x85\xA5)";  /* 失败(写入) */
+    case DART_PARAM_RES_VERIFY_FAIL: return "\xE5\xA4\xB1\xE8\xB4\xA5(\xE6\xA0\xA1\xE9\xAA\x8C)";  /* 失败(校验) */
+    case DART_PARAM_RES_DISABLED:    return "\xE6\x9C\xAA\xE5\x90\xAF\xE7\x94\xA8";  /* 未启用 */
+    case DART_PARAM_RES_EMPTY:       return "Flash\xE4\xB8\xBA\xE7\xA9\xBA\xEF\xBC\x8C\xE7\x94\xA8\xE9\xBB\x98\xE8\xAE\xA4\xE5\x80\xBC";  /* Flash为空，用默认值 */
+    case DART_PARAM_RES_NO_VALID:    return "\xE6\x97\xA0\xE6\x9C\x89\xE6\x95\x88\xE8\xAE\xB0\xE5\xBD\x95\xEF\xBC\x8C\xE7\x94\xA8\xE9\xBB\x98\xE8\xAE\xA4\xE5\x80\xBC";  /* 无有效记录，用默认值 */
+    case DART_PARAM_RES_OLD_OK:      return "\xE6\x97\xA7\xE7\x89\x88\xE8\xAE\xB0\xE5\xBD\x95\xEF\xBC\x8C\xE7\xBC\xBA\xE9\xA1\xB9\xE7\x94\xA8\xE9\xBB\x98\xE8\xAE\xA4\xE5\x80\xBC";  /* 旧版记录，缺项用默认值 */
+    case DART_PARAM_RES_WDG_ON:      return "\xE8\xA2\xAB\xE6\x8B\x92(\xE7\x9C\x8B\xE9\x97\xA8\xE7\x8B\x97\xE8\xB6\x85\xE6\x97\xB6\xE5\xA4\xAA\xE7\x9F\xAD)";  /* 被拒(看门狗超时太短) */
+    default:                         return "\xE6\x9C\xAA\xE6\x89\xA7\xE8\xA1\x8C";  /* 未执行 */
+    }
+}
+
 /* Exported functions --------------------------------------------------------*/
 /**
  * @brief  上电载入(在 Loadcell_Init、Tension_Init 之后，调度器启动前)
@@ -348,8 +368,9 @@ void Dart_Param_Poll(bool save_allowed)
     if (!s_load_logged) {
         s_load_logged = true;
         (void)Log_Printf((g_dart_param.preset_load == 2U) ? LOG_LVL_WARN : LOG_LVL_INFO,
-                         "PARAM load res=%u preset=%u", g_dart_param.load_result,
-                         g_dart_param.preset_load);
+                         "\xE8\xBD\xBD\xE5\x85\xA5\xE5\x8F\x82\xE6\x95\xB0\xEF\xBC\x9A%s\xEF\xBC\x8C\xE9\xA2\x84\xE8\xAE\xBE\xE8\xA1\xA8%s", Param_Res_Text(g_dart_param.load_result),  /* 载入参数：%s，预设表%s */
+                         (g_dart_param.preset_load == 1U) ? "\xE5\xB7\xB2\xE8\xBD\xBD\xE5\x85\xA5" :  /* 已载入 */
+                         (g_dart_param.preset_load == 2U) ? "\xE8\xB6\x8A\xE7\x95\x8C\xEF\xBC\x8C\xE6\x94\xB9\xE7\x94\xA8\xE9\xBB\x98\xE8\xAE\xA4" : "\xE7\x94\xA8\xE9\xBB\x98\xE8\xAE\xA4");  /* 越界，改用默认 | 用默认 */
     }
 
     /* 计数变化(释放或调试器写初值)后重新计静置时间 */
@@ -385,7 +406,7 @@ void Dart_Param_Poll(bool save_allowed)
         g_dart_param.last_result = res;
         g_dart_param.done_cnt++;
         (void)Log_Printf((res == (uint8_t)DART_PARAM_RES_OK) ? LOG_LVL_INFO : LOG_LVL_WARN,
-                         "PARAM save res=%u seq=%lu slot=%ld", res,
+                         "\xE4\xBF\x9D\xE5\xAD\x98\xE5\x8F\x82\xE6\x95\xB0\xEF\xBC\x9A%s\xEF\xBC\x8C\xE5\xBA\x8F\xE5\x8F\xB7%lu\xEF\xBC\x8C\xE6\xA7\xBD\xE4\xBD\x8D%ld", Param_Res_Text(res),  /* 保存参数：%s，序号%lu，槽位%ld */
                          (unsigned long)g_dart_param.seq, (long)g_dart_param.slot);
         return;
     }
@@ -409,7 +430,7 @@ void Dart_Param_Poll(bool save_allowed)
         g_shot_total.auto_save_cnt++;
     }
     (void)Log_Printf(s_auto_failed ? LOG_LVL_WARN : LOG_LVL_INFO,
-                     "SHOT total=%lu save res=%u", (unsigned long)total, res);
+                     "\xE7\xB4\xAF\xE8\xAE\xA1\xE5\x8F\x91\xE5\xB0\x84%lu\xE6\xAC\xA1\xEF\xBC\x8C\xE4\xBF\x9D\xE5\xAD\x98%s", (unsigned long)total, Param_Res_Text(res));  /* 累计发射%lu次，保存%s */
 #else
     (void)save_allowed;
 #endif

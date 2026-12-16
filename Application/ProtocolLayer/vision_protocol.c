@@ -162,8 +162,8 @@ void Vision_Poll(uint32_t now)
     g_vision.ring_overflow = s_overflow;
     if ((g_vision.online != 0U) != s_was_online) {
         s_was_online = (g_vision.online != 0U);
-        (void)Log_Printf(s_was_online ? LOG_LVL_INFO : LOG_LVL_WARN, "VISION %s",
-                         s_was_online ? "online" : "offline");
+        (void)Log_Printf(s_was_online ? LOG_LVL_INFO : LOG_LVL_WARN, "\xE5\xB0\x8F\xE7\x94\xB5\xE8\x84\x91%s",  /* 小电脑%s */
+                         s_was_online ? "\xE4\xB8\x8A\xE7\xBA\xBF" : "\xE7\xA6\xBB\xE7\xBA\xBF");  /* 上线 | 离线 */
     }
     Vision_Tx_Status(now);
 #else
