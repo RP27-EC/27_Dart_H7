@@ -290,6 +290,43 @@ bool Yaw_Set_Shot_Table(const float mm[DART_SHOT_MAX], float all_mm)
 }
 
 /**
+ * @brief  把当前位置记为基准(扣除整体偏置，只改 RAM)
+ * @param  shot_no 1~4 只记该发；0 四发都记为当前位置
+ * @retval yaw_teach_e，非 OK 时未改动
+ * @note   失能(安全档)也受理：编码器在线即位置可信。
+ *         调用方须保证单发流程空闲；存 Flash 另走保存
+ */
+yaw_teach_e Yaw_Teach_Shot(uint8_t shot_no)
+{
+    const mech_axis_t *ax = &s_yaw_axis;
+    float   mm[DART_SHOT_MAX];
+    float   all_mm;
+    uint8_t i;
+
+    if (shot_no > DART_SHOT_MAX) {
+        return YAW_TEACH_RANGE;
+    }
+    if (!Dart_Motor_Is_Online(DART_MOTOR_YAW)) {
+        return YAW_TEACH_OFFLINE;
+    }
+    if (!ax->zeroed) {
+        return YAW_TEACH_NOT_ZEROED;
+    }
+    if (((ax->status != MECH_AXIS_HOLD) && (ax->status != MECH_AXIS_ARRIVED) &&
+         (ax->status != MECH_AXIS_DISABLED)) ||
+        (Dart_Abs_F(ax->speed) > ax->arrive_speed)) {
+        return YAW_TEACH_MOVING;    /* 摇杆点动时状态也是 HOLD，另看转速 */
+    }
+    Yaw_Get_Shot_Table(mm, &all_mm);
+    for (i = 0U; i < DART_SHOT_MAX; i++) {
+        if ((shot_no == 0U) || (shot_no == (uint8_t)(i + 1U))) {
+            mm[i] = Yaw_Get_Mm() - all_mm;
+        }
+    }
+    return Yaw_Set_Shot_Table(mm, all_mm) ? YAW_TEACH_OK : YAW_TEACH_RANGE;
+}
+
+/**
  * @brief  点动
  * @param  delta_mm 本周期增量 mm
  */

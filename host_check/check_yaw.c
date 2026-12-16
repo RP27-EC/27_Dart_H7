@@ -37,6 +37,7 @@ static uint32_t s_now;
 static double s_raw;      /* 编码器累计；0 = 最左，往右为正(实测方向) */
 static float s_rpm;
 static float s_out;
+static bool s_online = true;
 static int32_t s_ten[DART_SHOT_MAX];
 static int32_t s_ten_all;
 static uint32_t s_lc_apply;
@@ -57,7 +58,7 @@ bool Tension_Set_Shot_Table(const int32_t pos[DART_SHOT_MAX], int32_t all) { mem
 
 int32_t Dart_Motor_Get_Encoder_Sum(dart_motor_id_e id) { (void)id; return (int32_t)s_raw; }
 float Dart_Motor_Get_Speed_Rpm(dart_motor_id_e id) { (void)id; return s_rpm; }
-bool Dart_Motor_Is_Online(dart_motor_id_e id) { (void)id; return true; }
+bool Dart_Motor_Is_Online(dart_motor_id_e id) { (void)id; return s_online; }
 bool Dart_Motor_All_Online(void) { return true; }
 void Dart_Motor_Set_Output(dart_motor_id_e id, float out) { (void)id; s_out = out; }
 
@@ -139,6 +140,31 @@ int main(void)
     CHECK(!Yaw_Set_Shot_Table(mm, 2.0f), "任一发越限整组不改");
     CHECK(Yaw_Set_Shot_Table(mm, 0.5f) && Yaw_Request_Shot(2U, s_now) && (y->target == (int32_t)(30.5f * YAW_CNT_PER_MM)),
           "目标 = 单发 + 整体偏置");
+
+    printf("3b. 记位\n");
+    (void)Wait_Arrived(30000U);
+    CHECK((Yaw_Teach_Shot(2U) == YAW_TEACH_OK) && Yaw_Request_Shot(2U, s_now) &&
+          (Dart_Abs_F((float)(y->target - y->pos)) <= 8.0f), "记位扣整体偏置，去该发仍是当前位置");
+    Yaw_Get_Shot_Table(mm, &all);
+    CHECK((mm[0] == 20.0f) && (Dart_Abs_F(mm[1] - 30.0f) < 0.02f) && (mm[3] == 86.0f) && (all == 0.5f), "只改选中的一发");
+    (void)Wait_Arrived(30000U);
+    CHECK(Yaw_Teach_Shot(0U) == YAW_TEACH_OK, "四发都记");
+    Yaw_Get_Shot_Table(mm, &all);
+    CHECK((mm[0] == mm[3]) && (Dart_Abs_F(mm[0] - 30.0f) < 0.02f), "四发相同");
+    CHECK(Yaw_Teach_Shot(5U) == YAW_TEACH_RANGE, "发序非法拒绝");
+    for (i = 0U; i < 200U; i++) { Yaw_Jog_Mm(-YAW_JOG_MM_PER_MS); Run(1U); }
+    CHECK((y->status == MECH_AXIS_HOLD) && (Yaw_Teach_Shot(0U) == YAW_TEACH_MOVING), "摇杆推动中拒绝");
+    Run(2000U);
+    s_online = false;
+    CHECK(Yaw_Teach_Shot(0U) == YAW_TEACH_OFFLINE, "离线拒绝");
+    s_online = true;
+    y->zeroed = false;
+    CHECK(Yaw_Teach_Shot(0U) == YAW_TEACH_NOT_ZEROED, "未找零拒绝");
+    y->zeroed = true;
+    Mech_Axis_Disable(y);
+    CHECK(Yaw_Teach_Shot(0U) == YAW_TEACH_OK, "安全档失能时可记");
+    Yaw_Get_Shot_Table(mm, &all);
+    CHECK((mm[0] == mm[3]) && (mm[0] > 31.0f), "被拒期间没改，失能时记的是新位置");
 
     printf("4. Flash 旧记录(V4，Yaw 为角度)\n");
     memset(&old, 0, sizeof(old));

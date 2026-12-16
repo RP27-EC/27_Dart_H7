@@ -354,15 +354,16 @@ def page_shot(pressed):
     topbar(img, 'shot')
     d = ImageDraw.Draw(img)
     # 顶栏右侧实测值标签与底框
-    text(d, (222, 17), '实测', font('yh', 13), C['top_sub'], 'lm')
-    rrect(d, (258, 7, 331, 28), 4, fill=C['field'], outline=C['line'])
-    text(d, (336, 18), '°', font('din', 11), C['top_sub'], 'lm')
-    rrect(d, (368, 7, 473, 28), 4, fill=C['field'], outline=C['line'])
-    text(d, (366, 18), 'mm', font('din', 11), C['top_sub'], 'rm')
+    text(d, (148, 17), '当前', font('yh', 13), C['top_sub'], 'lm')
+    for x, name, wn in ((182, 'Yaw', 'x_yr'), (332, '变力', 'x_tr')):
+        bx, by, bw, bh = next(w for w in L.PAGES['shot']['widgets'] if w['name'] == wn)['rect']
+        text(d, (x, 17), name, font('yhb', 14), C['text'], 'lm')
+        rrect(d, (bx - 2, by - 1, bx + bw + 1, by + bh), 4, fill=C['field'], outline=C['line'])
+        text(d, (bx + bw + 6, 18), 'mm', font('din', 11), C['top_sub'], 'lm')
     # 表头
     hy = 47
     text(d, (10, hy), '发序', font('yh', 12), C['muted'], 'lm')
-    text(d, (156, hy), 'Yaw 角  °', font('yh', 12), C['muted'], 'mm')
+    text(d, (156, hy), 'Yaw 位置  mm', font('yh', 12), C['muted'], 'mm')
     text(d, (368, hy), '变力位置  mm', font('yh', 12), C['muted'], 'mm')
     d.line([(8, 55), (472, 55)], fill=C['line'])
     for i, lab in enumerate(L.SHOT_ROWS):
@@ -438,11 +439,11 @@ HELP_TEXT = {
             '总览：看档位、第几发、故障，有红字先处理',
             '偏置：四发都偏就改“整体偏置”，单发偏改那一发',
             '改完点“应用保存”；S1 在下才会存，否则断电就丢',
-            '改错没应用：点“撤销”。步长按钮切换粗调、细调']),
+            '没应用可点“撤销”；0.1/1.0 是每次加减几毫米']),
         ('平时', [
             '检查：上电先看一遍，设备在线、三轴已找零',
             '故障：哪里坏了、怎么查。记录：刚才发生过什么',
-            '记位：把变力调好后按两次，四发都记成当前位置',
+            '记Yaw、记变力：按两次，四发都记成当前位置',
             '屏显示 NO LINK：屏和主控没连上，数值不可信'])],
     'help4': [
         ('人身安全', [

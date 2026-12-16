@@ -3,8 +3,8 @@
  * @file    screen_protocol.c
  * @author  RobotPilots 镖架电控
  * @brief   串口屏接口实现
- * @version V1.8
- * @date    2026-12-12
+ * @version V1.9
+ * @date    2026-12-16
  ******************************************************************************
  * @attention
  *  1. Screen_Rx 在 USART10 空闲中断中被调用，只把字节放进环形缓冲。
@@ -20,6 +20,7 @@
  *     保留原 count，避免只改别的格时记位值被舍入改动(误差≤0.005mm)。
  *  7. V1.8(屏协议 V4)：新增故障、记录、检查页；shot 页应用后若在安全档
  *     顺带保存 Flash。文字表与选字逻辑在 screen_text.h。
+ *  8. V1.9(屏协议 V5)：Yaw 也可记位(动作 31~35)，规则与变力相同。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -108,6 +109,9 @@ static const char s_msg_range[]  = "\xD4\xBD\xBD\xE7\xCE\xB4\xD3\xA6\xD3\xC3"; /
 static const char s_msg_nozero[] = "\xB1\xE4\xC1\xA6\xCE\xB4\xD5\xD2\xC1\xE3";   /* 变力未找零 */
 static const char s_msg_offl[]   = "\xB1\xE4\xC1\xA6\xC0\xEB\xCF\xDF";   /* 变力离线 */
 static const char s_msg_move[]   = "\xB1\xE4\xC1\xA6\xCE\xB4\xCD\xA3\xCE\xC8";   /* 变力未停稳 */
+static const char s_msg_ynozero[] = "Yaw\xCE\xB4\xD5\xD2\xC1\xE3"; /* Yaw未找零 */
+static const char s_msg_yoffl[]  = "Yaw\xC0\xEB\xCF\xDF";           /* Yaw离线 */
+static const char s_msg_ymove[]  = "Yaw\xCE\xB4\xCD\xA3\xCE\xC8"; /* Yaw未停稳 */
 static const char s_msg_busy[]   = "\xC1\xF7\xB3\xCC\xD6\xD0\xBE\xDC\xBE\xF8"; /* 流程中拒绝 */
 static const char s_msg_unsup[]  = "\xD4\xDD\xB2\xBB\xD6\xA7\xB3\xD6";         /* 暂不支持 */
 static const char s_msg_read[]   = "\xD2\xD1\xBB\xD8\xB6\xC1";                 /* 已回读 */
@@ -665,57 +669,100 @@ static bool Screen_Request_Save(uint8_t page)
 }
 
 /**
+ * @brief  记位被拒：记结果并提示
+ */
+static void Screen_Teach_Reject(screen_res_e res, const char *msg)
+{
+    g_screen_stat.last_result = (uint8_t)res;
+    g_screen_stat.apply_reject++;
+    Screen_Set_Msg((uint8_t)SCREEN_PAGE_SHOT, msg);
+}
+
+/**
+ * @brief  记位成功：请求保存并回读新基准
+ * @note   保存只在安全档执行，非安全档时 RAM 已生效、保存回“需安全档”。
+ */
+static void Screen_Teach_Done(void)
+{
+    g_screen_stat.last_result = (uint8_t)SCREEN_RES_OK;
+    g_screen_stat.apply_ok++;
+    Screen_Set_Msg((uint8_t)SCREEN_PAGE_SHOT, Screen_Request_Save((uint8_t)SCREEN_PAGE_SHOT) ?
+                   s_msg_saving : s_msg_ok);
+    s_pending |= PUSH_SHOT;
+}
+
+/**
  * @brief  动作 11~15：把变力当前位置记为第 1~4 发(15=四发)基准，并请求保存
  * @note   单发流程空闲、变力已找零、电机在线且静止(或安全档失能)才受理。
- *         保存只在安全档执行，非安全档时 RAM 已生效、保存回“需安全档”。
  */
 static void Screen_Handle_Teach(uint8_t shot_no)
 {
     tension_teach_e res;
-    const char     *msg;
 
     if (Dart_Fsm_Get()->step != SHOT_IDLE) {
-        g_screen_stat.last_result = (uint8_t)SCREEN_RES_BUSY;
-        g_screen_stat.apply_reject++;
-        Screen_Set_Msg((uint8_t)SCREEN_PAGE_SHOT, s_msg_busy);
+        Screen_Teach_Reject(SCREEN_RES_BUSY, s_msg_busy);
         return;
     }
     taskENTER_CRITICAL();
     res = Tension_Teach_Shot(shot_no);
     taskEXIT_CRITICAL();
-    if (res == TENSION_TEACH_OK) {
-        g_screen_stat.last_result = (uint8_t)SCREEN_RES_OK;
-        g_screen_stat.apply_ok++;
-        Screen_Set_Msg((uint8_t)SCREEN_PAGE_SHOT, Screen_Request_Save((uint8_t)SCREEN_PAGE_SHOT) ?
-                       s_msg_saving : s_msg_ok);
-        s_pending |= PUSH_SHOT;     /* 回读新的基准值 */
-    } else {
-        switch (res) {
-            case TENSION_TEACH_OFFLINE:
-                g_screen_stat.last_result = (uint8_t)SCREEN_RES_OFFLINE;
-                msg = s_msg_offl;
-                break;
-            case TENSION_TEACH_NOT_ZEROED:
-                g_screen_stat.last_result = (uint8_t)SCREEN_RES_NOT_ZEROED;
-                msg = s_msg_nozero;
-                break;
-            case TENSION_TEACH_MOVING:
-                g_screen_stat.last_result = (uint8_t)SCREEN_RES_MOVING;
-                msg = s_msg_move;
-                break;
-            case TENSION_TEACH_RANGE:
-            default:
-                g_screen_stat.last_result = (uint8_t)SCREEN_RES_RANGE;
-                msg = s_msg_range;
-                break;
-        }
-        g_screen_stat.apply_reject++;
-        Screen_Set_Msg((uint8_t)SCREEN_PAGE_SHOT, msg);
+    switch (res) {
+        case TENSION_TEACH_OK:
+            Screen_Teach_Done();
+            break;
+        case TENSION_TEACH_OFFLINE:
+            Screen_Teach_Reject(SCREEN_RES_OFFLINE, s_msg_offl);
+            break;
+        case TENSION_TEACH_NOT_ZEROED:
+            Screen_Teach_Reject(SCREEN_RES_NOT_ZEROED, s_msg_nozero);
+            break;
+        case TENSION_TEACH_MOVING:
+            Screen_Teach_Reject(SCREEN_RES_MOVING, s_msg_move);
+            break;
+        case TENSION_TEACH_RANGE:
+        default:
+            Screen_Teach_Reject(SCREEN_RES_RANGE, s_msg_range);
+            break;
     }
 }
 
 /**
- * @brief  处理 0x20 动作：1 保存 Flash；11~15 记变力当前位置；21/22 列表翻页
+ * @brief  动作 31~35：把 Yaw 当前位置记为第 1~4 发(35=四发)基准，并请求保存
+ * @note   受理条件同变力记位。
+ */
+static void Screen_Handle_Yaw_Teach(uint8_t shot_no)
+{
+    yaw_teach_e res;
+
+    if (Dart_Fsm_Get()->step != SHOT_IDLE) {
+        Screen_Teach_Reject(SCREEN_RES_BUSY, s_msg_busy);
+        return;
+    }
+    taskENTER_CRITICAL();
+    res = Yaw_Teach_Shot(shot_no);
+    taskEXIT_CRITICAL();
+    switch (res) {
+        case YAW_TEACH_OK:
+            Screen_Teach_Done();
+            break;
+        case YAW_TEACH_OFFLINE:
+            Screen_Teach_Reject(SCREEN_RES_OFFLINE, s_msg_yoffl);
+            break;
+        case YAW_TEACH_NOT_ZEROED:
+            Screen_Teach_Reject(SCREEN_RES_NOT_ZEROED, s_msg_ynozero);
+            break;
+        case YAW_TEACH_MOVING:
+            Screen_Teach_Reject(SCREEN_RES_MOVING, s_msg_ymove);
+            break;
+        case YAW_TEACH_RANGE:
+        default:
+            Screen_Teach_Reject(SCREEN_RES_RANGE, s_msg_range);
+            break;
+    }
+}
+
+/**
+ * @brief  处理 0x20 动作：1 保存 Flash；11~15 记变力、31~35 记 Yaw 当前位置；21/22 列表翻页
  */
 static void Screen_Handle_Action(const screen_frame_t *fr)
 {
@@ -733,6 +780,15 @@ static void Screen_Handle_Action(const screen_frame_t *fr)
     }
     if (act == SCREEN_ACT_TEACH_ALL) {
         Screen_Handle_Teach(0U);
+        return;
+    }
+    if ((act >= SCREEN_ACT_YAW_TEACH_BASE + 1) &&
+        (act <= SCREEN_ACT_YAW_TEACH_BASE + (int32_t)DART_SHOT_MAX)) {
+        Screen_Handle_Yaw_Teach((uint8_t)(act - SCREEN_ACT_YAW_TEACH_BASE));
+        return;
+    }
+    if (act == SCREEN_ACT_YAW_TEACH_ALL) {
+        Screen_Handle_Yaw_Teach(0U);
         return;
     }
     if ((act == SCREEN_ACT_PAGE_PREV) || (act == SCREEN_ACT_PAGE_NEXT)) {

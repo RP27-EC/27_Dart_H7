@@ -366,11 +366,23 @@ def pad_and_sign(pg, make_dummy, pad_obj=0, pad_sec='codesload'):
 CMD_PAGE, CMD_HB, CMD_SHOT, CMD_ACT = 0x01, 0x02, 0x10, 0x20
 ACT_SAVE, ACT_PREV, ACT_NEXT = 1, 21, 22
 ACT_TEACH_ALL = 15          # 记变力当前位置为四发基准(主控 screen_protocol V1.2)
+ACT_YAW_TEACH_ALL = 35      # 记 Yaw 当前位置为四发基准(主控 screen_protocol V1.9)
 
 
 def frame_const(cmd, payload):
     hx = ' '.join('%02X' % v for v in [0xA6, cmd, len(payload)] + list(payload))
     return ['crcrest 1,0xffff', 'printh ' + hx, 'crcputh ' + hx, 'prints crcval,2']
+
+
+def frame_fixed(cmd, payload):
+    """同 frame_const，CRC 预先算好，一行发出；给页面长度吃紧的 shot 页用。"""
+    b = bytes([0xA6, cmd, len(payload)] + list(payload))
+    crc = 0xFFFF
+    for v in b:
+        crc ^= v
+        for _ in range(8):
+            crc = (crc >> 1) ^ 0xA001 if crc & 1 else crc >> 1
+    return ['printh ' + ' '.join('%02X' % v for v in b + struct.pack('<H', crc))]
 
 
 def frame_vals(cmd, vals):
@@ -680,29 +692,29 @@ def build_shot(tpl):
     dirty = 't_msg.txt="改动未应用"'
     for i in range(5):
         n = L.shot_names(i)
-        pb.button(W('shot', n['ym']), ['%s.val-=va_ys.val' % n['y'], dirty])
+        pb.button(W('shot', n['ym']), ['%s.val-=va_st.val' % n['y'], dirty])
         pb.number(W('shot', n['y']), editable=True)
-        pb.button(W('shot', n['yp']), ['%s.val+=va_ys.val' % n['y'], dirty])
-        pb.button(W('shot', n['tm']), ['%s.val-=va_ts.val' % n['t'], dirty])
+        pb.button(W('shot', n['yp']), ['%s.val+=va_st.val' % n['y'], dirty])
+        pb.button(W('shot', n['tm']), ['%s.val-=va_st.val' % n['t'], dirty])
         pb.number(W('shot', n['t']), editable=True)
-        pb.button(W('shot', n['tp']), ['%s.val+=va_ts.val' % n['t'], dirty])
+        pb.button(W('shot', n['tp']), ['%s.val+=va_st.val' % n['t'], dirty])
     pb.number(W('shot', 'x_yr'), editable=False)
     pb.number(W('shot', 'x_tr'), editable=False)
     pb.text(W('shot', 't_msg'))
     pb.button(W('shot', 'b_step'), [
-        'if(va_ys.val==%d)' % L.YAW_STEP_FINE, '{',
-        '  va_ys.val=%d' % L.YAW_STEP_COARSE, '  va_ts.val=%d' % L.TEN_STEP_COARSE, '  b_step.txt="步长 粗"',
+        'if(va_st.val==%d)' % L.STEP_FINE, '{',
+        '  va_st.val=%d' % L.STEP_COARSE, '  b_step.txt="%s"' % L.STEP_TXT[L.STEP_COARSE],
         '}else', '{',
-        '  va_ys.val=%d' % L.YAW_STEP_FINE, '  va_ts.val=%d' % L.TEN_STEP_FINE, '  b_step.txt="步长 细"',
+        '  va_st.val=%d' % L.STEP_FINE, '  b_step.txt="%s"' % L.STEP_TXT[L.STEP_FINE],
         '}'], vscope=1)
-    pb.var(W('shot', 'va_ys'), vscope=1)
-    pb.var(W('shot', 'va_ts'), vscope=1)
-    pb.button(W('shot', 'b_teach'), [
-        'if(va_cf.val==0)', '{', '  va_cf.val=1', '  t_msg.txt="再按确认"', '}else', '{',
-        '  va_cf.val=0'] + ['  ' + s for s in frame_const(CMD_ACT, [ACT_TEACH_ALL, 0, 0, 0])] + [
-        '  t_msg.txt="已发送记位"', '}'])
+    pb.var(W('shot', 'va_st'), vscope=1)
+    for name, flag, act in (('b_teach_y', 1, ACT_YAW_TEACH_ALL), ('b_teach_t', 2, ACT_TEACH_ALL)):
+        pb.button(W('shot', name), [
+            'if(va_cf.val!=%d)' % flag, '{', '  va_cf.val=%d' % flag, '  t_msg.txt="再按确认"', '}else', '{',
+            '  va_cf.val=0'] + ['  ' + s for s in frame_fixed(CMD_ACT, [act, 0, 0, 0])] + [
+            '  t_msg.txt="已发送记位"', '}'])
     pb.var(W('shot', 'va_cf'))
-    pb.button(W('shot', 'b_read'), ['va_cf.val=0'] + page_frame('shot') + ['t_msg.txt="已撤销改动"'])
+    pb.button(W('shot', 'b_read'), ['va_cf.val=0'] + frame_fixed(CMD_PAGE, [PID['shot']]) + ['t_msg.txt="已撤销改动"'])
     pb.button(W('shot', 'b_apply'), ['va_cf.val=0'] + frame_vals(CMD_SHOT, shot_apply_order())
               + ['t_msg.txt="已发送"'])
     return pb.build()

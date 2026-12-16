@@ -123,7 +123,7 @@ gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application
 | check_feeder | 22（2026-11-28） | 供弹三动作、放行后立即挡回、中止挡回与确认、发序规则 |
 | check_screen_text | 124（2026-12-16） | 屏上文字表非空、GB2312 合法、一行放得下，表长与枚举一致；拒绝原因选字；事件文字越界保护；最近事件环 |
 | check_log_text | 73（2026-12-16） | 日志文字表长与枚举一致、拒绝与故障逐项顺序；整行格式；越界参数与截断 |
-| check_yaw | 16（2026-12-16） | mm 换算、从最右往左找零的方向与时限、软限位、点动不误报堵转、预设表；Flash V4 角度记录迁移到 V5 |
+| check_yaw | 26（2026-12-16） | mm 换算、从最右往左找零的方向与时限、软限位、点动不误报堵转、预设表、记位与被拒条件；Flash V4 角度记录迁移到 V5 |
 | check_speed_glitch | 9（2026-12-16） | 转速拼字节单帧过滤：实测片段、真实阶跃与急加速最多晚一帧、边界值 |
 | check_vision | 7（2026-11-28） | 视觉帧往返、垃圾字节重同步、粘包拆包、CRC8/CRC16 错误丢弃、回传帧字段位置 |
 | check_tune | 43（2026-12-10） | 未找零点动与速度统计、单轴找零回 home、GOTO 统计、往返计数与停止、参数截断与找零方向固定、卸力与退出、上膛 MID 保护和储能变化即停；V1.8 未写回计数 `par_dirty`、上膛越过 MID 或未找零拒绝卸力；越过 MID 的 GOTO 按 `move_rpm` 限速、上限 `LOADER_TUNE_SLOW_MAX`；在线最高转速 `par[].speed_max` 截断到 `*_SPEED_HARD_MAX`、默认限速跟随 |
@@ -134,7 +134,7 @@ gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application
 | check_loadcell | 36 | 换算与方向、未标定/未去皮、饱和、卡低、超时、双路一致性、平均与标定、峰峰值与采样率统计、已标定通道去皮/标定加锁 |
 | check_judge | 16 | 粘包半包、CRC 错误重同步、0x0001/0x020A/0x0105/0x0201 解码、许可判定 |
 | check_param | 21 | CRC32、槽封装、版本/长度校验、半写槽跳过、写满、位翻转回退；V1.2 V2 记录后追加 V3（布局升级兼容）、自动保存时机（静置、失败退避、tick 回绕） |
-| check_screen | 20（2026-11-17） | CRC16-Modbus 标准值、与屏端字节一致、0x10 往返（含负数）、CRC/长度错误、粘包与垃圾字节、半截帧重同步 |
+| check_screen | 23（2026-12-16） | CRC16-Modbus 标准值、与屏端字节一致（含记位、撤销固定帧）、0x10 往返（含负数）、CRC/长度错误、粘包与垃圾字节、半截帧重同步 |
 
 ## 维护
 

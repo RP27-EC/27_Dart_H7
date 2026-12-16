@@ -83,6 +83,19 @@ int main(void)
     CHECK(Feed_All(&p, frame, n) == 1, "完整页面帧解析出 1 帧");
     CHECK((s_last.cmd == SCREEN_CMD_PAGE) && (s_last.len == 1U) && (s_last.payload[0] == 2U), "命令/长度/页面 ID 正确");
 
+    printf("2b. 屏端预先算好 CRC 的固定帧\n");
+    {
+        /* 与 build_hmi.py 生成的 printh 逐字节相同 */
+        const uint8_t undo[] = {0xA6U, 0x01U, 0x01U, 0x02U, 0xF3U, 0x3DU};
+        const uint8_t t_yaw[] = {0xA6U, 0x20U, 0x04U, 0x23U, 0x00U, 0x00U, 0x00U, 0x20U, 0x2EU};
+        const uint8_t t_ten[] = {0xA6U, 0x20U, 0x04U, 0x0FU, 0x00U, 0x00U, 0x00U, 0x28U, 0xBEU};
+
+        memset(&p, 0, sizeof(p));
+        CHECK((Feed_All(&p, undo, sizeof(undo)) == 1) && (s_last.payload[0] == SCREEN_PAGE_SHOT), "撤销");
+        CHECK((Feed_All(&p, t_yaw, sizeof(t_yaw)) == 1) && (s_last.payload[0] == SCREEN_ACT_YAW_TEACH_ALL), "记Yaw");
+        CHECK((Feed_All(&p, t_ten, sizeof(t_ten)) == 1) && (s_last.payload[0] == SCREEN_ACT_TEACH_ALL), "记变力");
+    }
+
     printf("3. 0x10 调参帧往返\n");
     n = Make_Shot(frame);
     CHECK(n == 45U, "调参帧 3+40+2=45 B");

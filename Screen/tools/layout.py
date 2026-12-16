@@ -173,9 +173,9 @@ def shot_row(i):
     return (58, 38) if i == 4 else (103 + i * 30, 27)
 
 
-# 微调步长：Yaw 单位 0.01°，变力单位 0.01 mm。NOTE: 初值，按实测手感改
-YAW_STEP_FINE, YAW_STEP_COARSE = 5, 50       # 0.05° / 0.50°
-TEN_STEP_FINE, TEN_STEP_COARSE = 10, 100      # 0.10 mm / 1.00 mm
+# 微调步长：Yaw 和变力共用，单位 0.01 mm。NOTE: 初值，按实测手感改
+STEP_FINE, STEP_COARSE = 10, 100             # 0.10 mm / 1.00 mm
+STEP_TXT = {STEP_FINE: '0.1', STEP_COARSE: '1.0'}
 
 
 def shot_names(i):
@@ -198,18 +198,18 @@ for i in range(5):
     ]
 PAGES['shot'] = dict(widgets=_shot + [
     # 顶栏右侧实测值(主控推送)
-    wd('showxf', 'x_yr', (262, 8, 66, 20), font=3, pco='text', vvs1=2, xcen=2),
-    wd('showxf', 'x_tr', (372, 8, 98, 20), font=3, pco='text', vvs1=2, xcen=2),
-    wd('txt', 't_msg', (6, 232, 146, 30), font=0, pco='muted', txt='', maxl=24),
-    # 记位：把变力当前位置记为四发基准并请求保存(二次确认)。NOTE: 本页控件已到
-    # PAGE_D 上限 42 个，不再加定时器；按读取/应用即取消待确认
-    wd('btn', 'b_teach', (154, 228, 60, 38), label='记位'),
-    wd('btn', 'b_step', (218, 228, 86, 38), label=None, font=0, txt='步长 细'),
-    wd('var', 'va_ys', None, val=YAW_STEP_FINE),
-    wd('var', 'va_ts', None, val=TEN_STEP_FINE),
-    wd('var', 'va_cf', None, val=0),
-    wd('btn', 'b_read', (308, 228, 66, 38), label='撤销'),
-    wd('btn', 'b_apply', (378, 228, 94, 38), label='应用保存', primary=True),
+    wd('showxf', 'x_yr', (222, 8, 70, 20), font=3, pco='text', vvs1=2, xcen=2),
+    wd('showxf', 'x_tr', (368, 8, 70, 20), font=3, pco='text', vvs1=2, xcen=2),
+    wd('txt', 't_msg', (2, 232, 146, 30), font=0, pco='muted', txt='', maxl=24),
+    # 记位：把当前位置记为四发基准并请求保存(二次确认)。NOTE: 本页控件已到
+    # PAGE_D 上限 42 个，不再加定时器；按另一个记位/撤销/应用即取消待确认
+    wd('btn', 'b_teach_y', (150, 228, 58, 38), label='记Yaw'),
+    wd('btn', 'b_teach_t', (211, 228, 60, 38), label='记变力'),
+    wd('btn', 'b_step', (274, 228, 52, 38), label=None, font=1, txt=STEP_TXT[STEP_FINE]),
+    wd('var', 'va_st', None, val=STEP_FINE),
+    wd('var', 'va_cf', None, val=0),         # 待确认：0 无，1 Yaw，2 变力
+    wd('btn', 'b_read', (329, 228, 46, 38), label='撤销'),
+    wd('btn', 'b_apply', (378, 228, 96, 38), label='应用保存', primary=True),
 ])
 
 # diag：当前故障，每页 3 条，每条两行(名称 + 怎么查)
@@ -234,7 +234,7 @@ PAGES['rec'] = dict(widgets=[BACK, LINK] + [
 # chk：赛前检查，左列设备在线，右列机构状态
 CHK_Y0, CHK_DY = 62, 28
 CHK_A = ['遥控', '上膛左电机', '上膛右电机', '变力电机', 'Yaw 电机', '测力', '裁判']
-CHK_B = ['上膛零点', '变力零点', 'Yaw 零点', '撒放器', '储能', '变力位置 mm', 'Yaw 角 °']
+CHK_B = ['上膛零点', '变力零点', 'Yaw 零点', '撒放器', '储能', '变力位置 mm', 'Yaw 位置 mm']
 PAGES['chk'] = dict(widgets=[BACK, LINK] + [
     wd('txt', 'a%d' % i, (128, CHK_Y0 + i * CHK_DY, 98, 26), font=0, pco='dim', txt='--', maxl=10)
     for i in range(7)] + [

@@ -29,15 +29,17 @@
 #include <stdint.h>
 
 /* Exported constants --------------------------------------------------------*/
-#define SCREEN_PROTO_VERSION     (4U)     /* V4 页面按场景重排 */
+#define SCREEN_PROTO_VERSION     (5U)     /* V5 加 Yaw 记位 */
 #define SCREEN_SOF               (0xA6U)  /* 帧头 */
 #define SCREEN_HEAD_LEN          (3U)     /* 帧头+CMD+LEN B */
 #define SCREEN_PAYLOAD_MAX       (48U)    /* 载荷上限 B */
 #define SCREEN_FRAME_MAX         (SCREEN_HEAD_LEN + SCREEN_PAYLOAD_MAX + 2U)
 #define SCREEN_SHOT_NUM          (4U)     /* 每局发数 */
 #define SCREEN_SHOT_PAYLOAD_LEN  (40U)    /* 0x10 载荷：10 个 int32 */
-#define SCREEN_ACT_TEACH_BASE    (10)     /* 0x20 动作 11~14=记第1~4发位置 */
-#define SCREEN_ACT_TEACH_ALL     (15)     /* 0x20 动作 15=四发都记当前位置 */
+#define SCREEN_ACT_TEACH_BASE    (10)     /* 0x20 动作 11~14=变力记第1~4发 */
+#define SCREEN_ACT_TEACH_ALL     (15)     /* 0x20 动作 15=变力四发都记 */
+#define SCREEN_ACT_YAW_TEACH_BASE (30)    /* 0x20 动作 31~34=Yaw记第1~4发 */
+#define SCREEN_ACT_YAW_TEACH_ALL (35)     /* 0x20 动作 35=Yaw四发都记 */
 #define SCREEN_ACT_PAGE_PREV     (21)     /* 0x20 动作 21=列表上一页 */
 #define SCREEN_ACT_PAGE_NEXT     (22)     /* 0x20 动作 22=列表下一页 */
 
@@ -49,7 +51,7 @@ typedef enum {
     SCREEN_CMD_PAGE   = 0x01,   /* 进入页面/请求回读，载荷 1B 页面 ID */
     SCREEN_CMD_HB     = 0x02,   /* 心跳，载荷 1B 页面 ID */
     SCREEN_CMD_SHOT   = 0x10,   /* 变力/Yaw 调参，载荷见 screen_shot_t */
-    SCREEN_CMD_ACTION = 0x20,   /* 1保存 11~15记位 21/22翻页 */
+    SCREEN_CMD_ACTION = 0x20,   /* 1保存 11~15/31~35记位 21/22翻页 */
 } screen_cmd_e;
 
 /**
