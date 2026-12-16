@@ -29,6 +29,7 @@
 
 /* Private macro -------------------------------------------------------------*/
 #define LOG_LINE_MAX        (200U)   /* 单条用户内容上限 */
+#define LOG_SEND_DELAY_MS   (2000U)  /* 上电后等日志板就绪再发；实测 1.66 s 起的日志能存下 */
 
 /* Exported variables --------------------------------------------------------*/
 volatile log_stat_t g_log_stat;      /* 日志统计 */
@@ -156,14 +157,23 @@ bool Log_Event(log_event_e code, int32_t arg)
 
 /**
  * @brief  后台发送，CommunityTask 调用；串口空闲时发一条
- * @param  now 当前时刻 ms
+ * @note   上电 LOG_SEND_DELAY_MS 内只排队不发，此间约 14 条，队列 16 条
+ * @param  now 当前时刻 ms(上电起计)
  */
 void Log_Poll(uint32_t now)
 {
-    (void)now;
 #if DART_TF_LOG_ENABLE
-    RP_Log_Port_Work();
+    static bool s_send_on = false;   /* 已过等待时间，之后不再判断 */
+
+    if (now >= LOG_SEND_DELAY_MS) {
+        s_send_on = true;
+    }
+    if (s_send_on) {
+        RP_Log_Port_Work();
+    }
     g_log_stat.pending = g_rp_log.get_count(&g_rp_log);
+#else
+    (void)now;
 #endif
 }
 

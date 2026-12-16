@@ -82,7 +82,7 @@
     },
     {
       "name": "s_fsm.mode",
-      "address": 604014824,
+      "address": 604014828,
       "ext_type": "U8",
       "size": 1
     }
@@ -379,11 +379,11 @@
                 "label": "s_fsm.mode",
                 "comment": "0安全 1手动 2半自动 3自动；测试保持0",
                 "source_name": "s_fsm.mode",
-                "source_address": 604014824,
+                "source_address": 604014828,
                 "expanded": true,
                 "variable": {
                   "variable_name": "s_fsm.mode",
-                  "variable_address": 604014824,
+                  "variable_address": 604014828,
                   "variable_type": "U8",
                   "variable_size": 1,
                   "enabled": true,
