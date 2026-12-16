@@ -263,15 +263,15 @@
 #define LOADER_STALL_OUT_MIN         (1000.0f) /* 26：|指令|≥1000 */
 #define LOADER_STALL_SPEED_MAX       (10.0f)   /* 26：转速≤10 rpm */
 #define LOADER_POS_UP                (20000)   /* 回升位=找零后回转量 count，待确认 */
-#define LOADER_POS_MID               (430000)  /* 实测接触点约45.5万，留余量 */
-#define LOADER_POS_DOWN              (1244000) /* 实测：带簧119N扣住；离底约600，余量小 */
-#define LOADER_POS_CATCH             (LOADER_POS_DOWN) /* 卸力接住位 count，同锁止位；1240000 实测接得住 */
+#define LOADER_POS_MID               (260000)  /* 实测约28万碰到滑台，留2万；滑台加长后 */
+#define LOADER_POS_DOWN              (1235500) /* 实测：滑台加长后目视对齐，129N；待实扣 */
+#define LOADER_POS_CATCH             (LOADER_POS_DOWN) /* 卸力接住位 count，同锁止位；新位置待实测 */
 /* 勾镖：越过剪叉送下的镖再回勾；占位=UP(不动)，实测后填写 */
 #define LOADER_POS_HOOK_PASS         (LOADER_POS_UP)   /* 越过镖位 count，待实测 */
 #define LOADER_POS_HOOK_BACK         (LOADER_POS_UP)   /* 回勾位 count，待实测 */
 #define LOADER_SPEED_HOOK            (LOADER_SPEED_SLOW) /* 勾镖段限速 rpm */
 #define LOADER_POS_MIN               (0)       /* 软限位下限 */
-#define LOADER_POS_MAX               (1244000) /* 实测：手推到底处 */
+#define LOADER_POS_MAX               (1235500) /* 用户确认不能再往下；同锁止位 */
 #define LOADER_SPEED_FAST            (7500.0f) /* 空程转速 rpm */
 #define LOADER_SPEED_HARD_MAX        (LOADER_SPEED_FAST) /* 调参最高速上限 rpm */
 #define LOADER_SPEED_SLOW            (1200.0f) /* 接住/勾镖慢速 rpm */
