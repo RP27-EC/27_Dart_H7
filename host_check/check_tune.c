@@ -83,12 +83,12 @@ static void Plant_Step(plant_t *m)
 #define LOADER_POS_MAX_T   LOADER_POS_MAX
 #define TENSION_POS_MIN_T  TENSION_POS_MIN
 #define TENSION_POS_MAX_T  TENSION_POS_MAX
-#define YAW_POS_MIN_T      ((int32_t)(YAW_DEG_MIN * YAW_COUNT_PER_DEG))
-#define YAW_POS_MAX_T      ((int32_t)(YAW_DEG_MAX * YAW_COUNT_PER_DEG))
+#define YAW_POS_MIN_T      ((int32_t)(YAW_MM_MIN * YAW_CNT_PER_MM))
+#define YAW_POS_MAX_T      ((int32_t)(YAW_MM_MAX * YAW_CNT_PER_MM))
 
 static const mech_axis_cfg_t s_cfg_l = AXIS_CFG(LOADER, DART_MOTOR_LOADER_L, DART_3508_OUT_MAX, LOADER_SPEED_FAST, LOADER_POS_UP);
 static const mech_axis_cfg_t s_cfg_t = AXIS_CFG(TENSION, DART_MOTOR_TENSION, DART_3508_OUT_MAX, TENSION_SPEED_MAX, 20000);
-static const mech_axis_cfg_t s_cfg_y = AXIS_CFG(YAW, DART_MOTOR_YAW, DART_2006_OUT_MAX, YAW_SPEED_MAX, 7373);
+static const mech_axis_cfg_t s_cfg_y = AXIS_CFG(YAW, DART_MOTOR_YAW, DART_2006_OUT_MAX, YAW_SPEED_MAX, YAW_POS_MIN_T);
 
 static mech_axis_t s_ax_l, s_ax_t, s_ax_y;
 mech_axis_t *Loader_Axis(void) { return &s_ax_l; }
@@ -187,7 +187,8 @@ int main(void)
     Cmd(TUNE_AXIS_YAW, TUNE_CMD_GOTO);
     CHECK((y->status == MECH_AXIS_MOVING) && (y->speed_limit == 2000.0f), "GOTO 按 move_rpm 限速");
     Run(3000U);
-    CHECK((y->status == MECH_AXIS_ARRIVED) && (y->stat.move_cnt == 2U) && (y->stat.last_dist > 2950) && (y->stat.last_dist < 3050) &&
+    CHECK((y->status == MECH_AXIS_ARRIVED) && (y->stat.move_cnt == 2U) && (y->stat.last_dist > 3000 - (int32_t)YAW_ARRIVE_ERR) &&
+          (y->stat.last_dist < 3000 + (int32_t)YAW_ARRIVE_ERR) &&
           (y->stat.last_spd_peak > 100.0f) && (y->stat.last_over >= 0), "GOTO 到位并更新 last_*");
 
     printf("3. 往返与停止\n");

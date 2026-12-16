@@ -67,7 +67,7 @@
 
 /* 版本 ----------------------------------------------------------------------*/
 #define DART_FW_VERSION              (0x00000200U)  /* 固件版本 0.2.0 */
-#define DART_PARAM_VERSION           (4U)           /* Flash 参数布局版本 */
+#define DART_PARAM_VERSION           (5U)           /* Flash 参数布局版本，5 起 Yaw 存 mm */
 
 /* 编译开关 ------------------------------------------------------------------*/
 #define DART_FOOLPROOF_TWO_STEP      (0U)   /* 两步：储能/释放分开 */
@@ -191,6 +191,9 @@
 #define VISION_TX_PERIOD_MS          (20U)     /* 状态回传周期 ms */
 #define VISION_TARGET_MASK           (1UL << 3)/* 用视觉的目标，bit=judge_target_e */
 #define VISION_UNKNOWN_TARGET_ON     (0)       /* 1:无裁判目标信息仍用视觉 */
+/* 视觉误差为角度，丝杠为 mm：按设计 18° 对应约 90mm 推算，未实测 */
+#define YAW_MM_PER_DEG               (5.0f)
+#define YAW_VISION_CALIBRATED        (0)       /* 1:YAW_MM_PER_DEG 与正方向已实测 */
 #define YAW_VISION_GAIN              (0.5f)    /* 每帧修正=误差×增益，待调 */
 #define YAW_VISION_TOL_DEG           (0.25f)   /* 收敛带 deg，26 值单位待核 */
 #define YAW_VISION_OK_FRAMES         (10U)     /* 连续收敛帧数，26 值 */
@@ -317,28 +320,30 @@
 #define TENSION_JOG_GAIN             (1.65f)   /* 满杆≈8000rpm，实调上限 */
 
 /* 平 Yaw 2006(CAN2 0x204) -------------------------------------------------*/
-#define YAW_DIR_SIGN                 (-1)      /* 使找零物理方向同 26，待标定 */
-#define YAW_COUNT_PER_DEG            (819.2f)  /* 8192*36/360，未含外传动 */
-#define YAW_ZERO_SPEED               (-2500.0f)/* 逻辑值；物理下发 +2500 同 26 */
+#define YAW_DIR_SIGN                 (1)       /* 零点在最左，往右为正 */
+#define YAW_CNT_PER_MM               (73728.0f)/* 8192*36/4，丝杠导程 4mm */
+#define YAW_ZERO_SPEED               (-2500.0f)/* 逻辑值，往最左撞限位 */
 #define YAW_ZERO_OUT_MAX             (9000.0f) /* 2006 上限内，实际受 PID 限制 */
 #define YAW_ZERO_SPD_KP              (1.0f)    /* 找零速度环，26 值 */
 #define YAW_ZERO_SPD_KI              (0.1f)
 #define YAW_ZERO_SPD_IMAX            (10000.0f)
 #define YAW_STALL_OUT_MIN            (1000.0f) /* 26：|指令|≥1000 */
 #define YAW_STALL_SPEED_MAX          (50.0f)   /* 26：转速≤50 rpm */
-#define YAW_DEG_MIN                  (0.5f)    /* 软限位 deg，设计 0~18 */
-#define YAW_DEG_MAX                  (17.5f)   /* 软限位 deg */
-#define YAW_DEG_CENTER               (9.0f)    /* 找零后中位 deg，待确认 */
+/* NOTE: 2026-12-16 手转两端：6730172 / 6606101 count = 91.3 / 89.6 mm，
+ * 尺量 89 mm；碰停位置差 1.7 mm，限位按短的留量，找零后再复核 */
+#define YAW_MM_MIN                   (2.0f)    /* 软限位 mm，离左端 2mm */
+#define YAW_MM_MAX                   (87.0f)   /* 软限位 mm，离右端约 2.6mm */
+#define YAW_MM_CENTER                (44.5f)   /* 找零后去软限位中点 mm */
 #define YAW_SPEED_MAX                (8000.0f) /* 最大转速 rpm */
 #define YAW_SPEED_HARD_MAX           (YAW_SPEED_MAX) /* 调参最高速上限 rpm */
-#define YAW_ARRIVE_ERR               (41.0f)   /* ≈0.05deg count */
+#define YAW_ARRIVE_ERR               (737.0f)  /* 到位误差 count≈0.01mm，待调 */
 #define YAW_ARRIVE_SPEED             (50.0f)   /* 到位转速 rpm */
 #define YAW_ARRIVE_HOLD_MS           (100U)    /* 到位持续 */
-#define YAW_ZERO_TIMEOUT_MS          (10000U)  /* 找零超时 */
+#define YAW_ZERO_TIMEOUT_MS          (40000U)  /* 最右到最左约 20s，留 1 倍 */
 #define YAW_MOVE_TIMEOUT_MS          (5000U)   /* 运动超时下限，实际按距离放大 */
-#define YAW_HOLD_STALL_ERR           (300)     /* 保持卡死判定误差 count，待确认 */
-#define YAW_JOG_LEAD_MAX             (800)     /* 点动超前≈1deg，待确认 */
-#define YAW_JOG_GAIN                 (0.00001f)/* 点动增益，满杆≈6.6deg/s */
+#define YAW_HOLD_STALL_ERR           (5000)    /* 保持卡死误差≈0.07mm，<点动超前 */
+#define YAW_JOG_LEAD_MAX             (10000)   /* 点动超前≈0.14mm，≥满杆转速/kp */
+#define YAW_JOG_GAIN                 (0.00001f)/* 满杆≈6.6mm/s(3600rpm) */
 
 /* PID(26 源码初值：外环 位置->转速，内环 转速->电流) ---------------------*/
 #define LOADER_POS_KP                (0.2f)    /* 实调，0.3 起冲过，0.4 冲 6000 */
@@ -358,7 +363,7 @@
 #define STALL_HOLD_MS                (100U)    /* 持续时间 ms */
 
 /* 释放许可保持带：曾到位后，发射时允许的偏离(待标定) --------------------*/
-#define YAW_FIRE_HOLD_ERR            (123.0f)  /* ≈0.15deg，到位带 3 倍 */
+#define YAW_FIRE_HOLD_ERR            (2212.0f) /* ≈0.03mm，到位带 3 倍 */
 #define YAW_FIRE_HOLD_SPEED          (100.0f)  /* rpm */
 #define TENSION_FIRE_HOLD_ERR        (9000.0f) /* count，到位带 3 倍 */
 #define TENSION_FIRE_HOLD_SPEED      (200.0f)  /* rpm */
@@ -398,8 +403,9 @@
 #define RC_WHEEL_UP_SIGN             (-1)      /* 上拨为负，待实物确认 */
 
 /* 每发预设(待人工标定) ----------------------------------------------------*/
-/* Yaw 目标角 deg，下标 0~3 对应第 1~4 发 */
-#define YAW_SHOT_DEG_TABLE           { 15.8f, 15.8f, 15.8f, 15.8f }
+/* Yaw 丝杠位置 mm(零点最左)，下标 0~3 对应第 1~4 发；占位为中点 */
+#define YAW_SHOT_MM_TABLE            { YAW_MM_CENTER, YAW_MM_CENTER, \
+                                       YAW_MM_CENTER, YAW_MM_CENTER }
 /* 变力目标位置 count，下标 0~3 对应第 1~4 发 */
 #define TENSION_SHOT_POS_TABLE       { TENSION_POS_HOME, TENSION_POS_HOME, \
                                        TENSION_POS_HOME, TENSION_POS_HOME }
@@ -411,6 +417,9 @@
 #endif
 #if (DART_TRAIN_REHEARSAL != 0) && (DART_RUN_MODE != DART_RUN_TRAIN)
 #error "赛前彩排 DART_TRAIN_REHEARSAL 只能在训练档打开"
+#endif
+#if (DART_VISION_ENABLE != 0) && (YAW_VISION_CALIBRATED == 0)
+#error "启用视觉前须实测 YAW_MM_PER_DEG 与正方向(YAW_VISION_CALIBRATED=1)"
 #endif
 #if (DART_RUN_MODE == DART_RUN_MATCH)
 #if (DART_JUDGE_ENABLE == 0)

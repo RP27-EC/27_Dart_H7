@@ -22,6 +22,7 @@
  *  V1.4 2026-11-28 看门狗超时短于擦扇区停顿时禁止写 Flash；比赛配置不自动保存计数
  *  V1.6 2026-11-29 加入 Yaw/变力每发预设表，布局版本 4，兼容载入 V3/V2；
  *                  串口屏保存入口 Dart_Param_Request_Save
+ *  V1.7 2026-12-16 布局版本 5：Yaw 预设改为丝杠 mm；载入 V4 时只有 Yaw 用默认值
  ******************************************************************************
  */
 
@@ -38,9 +39,10 @@
 
 /* Private macro -------------------------------------------------------------*/
 #define DART_PARAM_SLOT_NUM   (DRV_FLASH_PARAM_SIZE / PARAM_SLOT_SIZE)  /* 512 槽 */
-#define DART_PARAM_VERSION_V3 (3U)                                      /* 上一版布局 */
-#define DART_PARAM_VERSION_V2 (2U)                                      /* 上上版布局 */
-#define DART_PARAM_YAW_ABS_MAX_DEG (360.0f)  /* 预设角粗检上限 deg */
+#define DART_PARAM_VERSION_V4 (4U)                                      /* 布局同 V5，Yaw 为 deg */
+#define DART_PARAM_VERSION_V3 (3U)                                      /* 无预设表 */
+#define DART_PARAM_VERSION_V2 (2U)                                      /* 另缺计数 */
+#define DART_PARAM_YAW_ABS_MAX_MM (360.0f)   /* 预设位置粗检上限 mm */
 
 /* Private types -------------------------------------------------------------*/
 /**
@@ -61,17 +63,17 @@ typedef struct {
 } dart_param_payload_v3_t;
 
 /**
- * @brief  每发预设表(V4 新增)
+ * @brief  每发预设表(V4 新增，V5 起 Yaw 由 deg 改 mm)
  */
 typedef struct {
-    float   yaw_deg[DART_SHOT_MAX];  /* 第 1~4 发 Yaw 角 deg */
-    float   yaw_all_deg;             /* Yaw 整体偏置 deg */
+    float   yaw_mm[DART_SHOT_MAX];  /* 第 1~4 发 Yaw 位置 mm */
+    float   yaw_all_mm;             /* Yaw 整体偏置 mm */
     int32_t ten_pos[DART_SHOT_MAX];  /* 第 1~4 发变力位置 count */
     int32_t ten_all_pos;             /* 变力整体偏置 count */
 } dart_preset_t;
 
 /**
- * @brief  保存的载荷(V4)
+ * @brief  保存的载荷(V4/V5)
  */
 typedef struct {
     loadcell_param_t lc;         /* 测力标定与反馈来源 */
@@ -106,16 +108,16 @@ static const uint8_t *Dart_Param_Base(void)
  */
 static void Dart_Param_Get_Preset(dart_preset_t *pr)
 {
-    Yaw_Get_Shot_Table(pr->yaw_deg, &pr->yaw_all_deg);
+    Yaw_Get_Shot_Table(pr->yaw_mm, &pr->yaw_all_mm);
     Tension_Get_Shot_Table(pr->ten_pos, &pr->ten_all_pos);
 }
 
 /**
- * @brief  Yaw 角是否为有限且量级合理的数(防 NaN/溢出)
+ * @brief  Yaw 位置是否为有限且量级合理的数(防 NaN/溢出)
  */
-static bool Dart_Param_Deg_Ok(float v)
+static bool Dart_Param_Mm_Ok(float v)
 {
-    return (v == v) && (v <= DART_PARAM_YAW_ABS_MAX_DEG) && (v >= -DART_PARAM_YAW_ABS_MAX_DEG);
+    return (v == v) && (v <= DART_PARAM_YAW_ABS_MAX_MM) && (v >= -DART_PARAM_YAW_ABS_MAX_MM);
 }
 
 /**
@@ -125,16 +127,16 @@ static bool Dart_Param_Deg_Ok(float v)
 static bool Dart_Param_Apply_Preset(const dart_preset_t *pr)
 {
     uint8_t i;
-    bool ok = Dart_Param_Deg_Ok(pr->yaw_all_deg);
+    bool ok = Dart_Param_Mm_Ok(pr->yaw_all_mm);
 
     for (i = 0U; i < DART_SHOT_MAX; i++) {
-        ok = ok && Dart_Param_Deg_Ok(pr->yaw_deg[i]);
+        ok = ok && Dart_Param_Mm_Ok(pr->yaw_mm[i]);
     }
     /* 两张表都通过软限位检查才一起写 */
-    ok = ok && Yaw_Check_Shot_Table(pr->yaw_deg, pr->yaw_all_deg) &&
+    ok = ok && Yaw_Check_Shot_Table(pr->yaw_mm, pr->yaw_all_mm) &&
          Tension_Check_Shot_Table(pr->ten_pos, pr->ten_all_pos);
     if (ok) {
-        (void)Yaw_Set_Shot_Table(pr->yaw_deg, pr->yaw_all_deg);
+        (void)Yaw_Set_Shot_Table(pr->yaw_mm, pr->yaw_all_mm);
         (void)Tension_Set_Shot_Table(pr->ten_pos, pr->ten_all_pos);
     }
     return ok;
@@ -191,7 +193,34 @@ static uint8_t Dart_Param_Save(bool full)
 
 #if DART_PARAM_STORE_ENABLE
 /**
- * @brief  载入 V3 记录的测力/力闭环/计数部分(V4 记录不存在时)
+ * @brief  载入 V4 记录(V5 记录不存在时)：Yaw 旧值是角度，丢弃用默认 mm，其余照用
+ * @retval true 已载入
+ */
+static bool Dart_Param_Load_V4(void)
+{
+    param_scan_t scan;
+    dart_preset_t def;
+
+    Param_Scan(Dart_Param_Base(), DART_PARAM_SLOT_NUM, (uint16_t)DART_PARAM_VERSION_V4,
+               (uint16_t)sizeof(s_stored), &scan);
+    if (scan.last_valid < 0) {
+        return false;
+    }
+    Dart_Param_Get_Preset(&def);
+    memcpy(&s_stored, Dart_Param_Base() + ((uint32_t)scan.last_valid * PARAM_SLOT_SIZE) + PARAM_HEAD_SIZE,
+           sizeof(s_stored));
+    memcpy(s_stored.preset.yaw_mm, def.yaw_mm, sizeof(s_stored.preset.yaw_mm));
+    s_stored.preset.yaw_all_mm = def.yaw_all_mm;
+    Loadcell_Apply_Param(&s_stored.lc);
+    Tension_Apply_Force_Cfg(&s_stored.force);
+    g_dart_param.preset_load = Dart_Param_Apply_Preset(&s_stored.preset) ? 1U : 2U;
+    g_shot_total.total = s_stored.shot_total;
+    g_shot_total.saved = s_stored.shot_total;
+    return true;
+}
+
+/**
+ * @brief  载入 V3 记录的测力/力闭环/计数部分(V5、V4 记录都不存在时)
  * @retval true 已载入；预设表保持默认
  */
 static bool Dart_Param_Load_V3(void)
@@ -217,7 +246,7 @@ static bool Dart_Param_Load_V3(void)
 }
 
 /**
- * @brief  载入 V2 记录的测力/力闭环部分(V4、V3 记录都不存在时)
+ * @brief  载入 V2 记录的测力/力闭环部分(V5~V3 记录都不存在时)
  * @retval true 已载入
  */
 static bool Dart_Param_Load_V2(void)
@@ -275,7 +304,7 @@ void Dart_Param_Init(void)
         g_dart_param.seq = scan.last_seq;
         g_dart_param.slot = scan.last_valid;
         g_dart_param.load_result = (uint8_t)DART_PARAM_RES_OK;
-    } else if (Dart_Param_Load_V3() || Dart_Param_Load_V2()) {
+    } else if (Dart_Param_Load_V4() || Dart_Param_Load_V3() || Dart_Param_Load_V2()) {
         g_dart_param.load_result = (uint8_t)DART_PARAM_RES_OLD_OK;
     } else {
         g_dart_param.load_result = (scan.next_free == 0) ? (uint8_t)DART_PARAM_RES_EMPTY :

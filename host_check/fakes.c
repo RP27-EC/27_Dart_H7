@@ -242,7 +242,7 @@ void Yaw_Aim_Cancel(void) { g_aim_state = YAW_AIM_IDLE; }
 yaw_aim_e Yaw_Aim_Get(void) { return g_aim_state; }
 uint32_t Yaw_Aim_Epoch(void) { return g_aim_epoch; }
 bool Yaw_Is_Ready(void) { return g_auto_arrive; }
-void Yaw_Jog_Deg(float delta_deg) { (void)delta_deg; }
+void Yaw_Jog_Mm(float delta_mm) { (void)delta_mm; }
 
 /* ---------- 撒放器 ---------- */
 trigger_state_e Trigger_Get_State(void) { return g_trigger; }

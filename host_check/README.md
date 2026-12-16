@@ -35,6 +35,12 @@ gcc -std=c99 -Wall -I host_check/stubs_log -I host_check/stubs -I Application/Co
 gcc -std=c99 -Wall -D__USE_MINGW_ANSI_STDIO=1 -I host_check/stubs_log -I host_check/stubs -I Application/ConfigLayer -I Application/ControlLayer -I Application/ModuleLayer -I Application/DeviceLayer -I Application/ProtocolLayer host_check/check_log_text.c -o host_check/check_log_text.exe
 ```
 
+Yaw 丝杠换算、找零方向与旧 Flash 参数迁移（`stubs_param/` 把参数扇区换成内存数组）：
+
+```powershell
+gcc -std=c99 -Wall -Wno-int-to-pointer-cast -I host_check/stubs_param -I host_check/stubs_log -I host_check/stubs -I Application/ConfigLayer -I Application/ControlLayer -I Application/ModuleLayer -I Application/DeviceLayer -I Application/ProtocolLayer -I Application/AlgorithmLayer host_check/check_yaw.c Application/ModuleLayer/yaw.c Application/ModuleLayer/mech_axis.c Application/ControlLayer/dart_param.c Application/AlgorithmLayer/param_record.c -o host_check/check_yaw.exe
+```
+
 各运行档位也可单独编：训练 `-DDART_RUN_MODE=1`，彩排再加 `-DDART_TRAIN_REHEARSAL=1`，比赛 `-DDART_RUN_MODE=2 -DDART_FEEDER_CALIBRATED=1`（不加后者应编译报错）。
 
 V1.4 新增供弹模块检查（真实 `feeder.c`，舵机为假实现）和视觉帧检查：
@@ -111,6 +117,7 @@ gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application
 | check_feeder | 22（2026-11-28） | 供弹三动作、放行后立即挡回、中止挡回与确认、发序规则 |
 | check_screen_text | 124（2026-12-16） | 屏上文字表非空、GB2312 合法、一行放得下，表长与枚举一致；拒绝原因选字；事件文字越界保护；最近事件环 |
 | check_log_text | 73（2026-12-16） | 日志文字表长与枚举一致、拒绝与故障逐项顺序；整行格式；越界参数与截断 |
+| check_yaw | 16（2026-12-16） | mm 换算、从最右往左找零的方向与时限、软限位、点动不误报堵转、预设表；Flash V4 角度记录迁移到 V5 |
 | check_vision | 7（2026-11-28） | 视觉帧往返、垃圾字节重同步、粘包拆包、CRC8/CRC16 错误丢弃、回传帧字段位置 |
 | check_tune | 43（2026-12-10） | 未找零点动与速度统计、单轴找零回 home、GOTO 统计、往返计数与停止、参数截断与找零方向固定、卸力与退出、上膛 MID 保护和储能变化即停；V1.8 未写回计数 `par_dirty`、上膛越过 MID 或未找零拒绝卸力；越过 MID 的 GOTO 按 `move_rpm` 限速、上限 `LOADER_TUNE_SLOW_MAX`；在线最高转速 `par[].speed_max` 截断到 `*_SPEED_HARD_MAX`、默认限速跟随 |
 | check_servo | 8（2026-12-10） | 调试接管角度初值等于上电脉宽、安全档内接管、已储能不接管撒放器、离开安全档清 enable 且回到安全档不自动恢复 |

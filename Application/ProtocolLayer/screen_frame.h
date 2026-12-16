@@ -85,9 +85,9 @@ typedef struct {
  * @brief  0x10 载荷：变力 / Yaw 调参，最终值 = 单发 + ALL
  */
 typedef struct {
-    int32_t yaw_cdeg[SCREEN_SHOT_NUM];   /* 第 1~4 发 Yaw 0.01deg */
+    int32_t yaw_cmm[SCREEN_SHOT_NUM];   /* 第 1~4 发 Yaw 0.01mm */
     int32_t ten_cmm[SCREEN_SHOT_NUM];    /* 第 1~4 发变力 0.01mm */
-    int32_t yaw_all_cdeg;                /* Yaw 整体偏置 0.01deg */
+    int32_t yaw_all_cmm;                /* Yaw 整体偏置 0.01mm */
     int32_t ten_all_cmm;                 /* 变力整体偏置 0.01mm */
 } screen_shot_t;
 
@@ -240,10 +240,10 @@ static inline bool Screen_Decode_Shot(const screen_frame_t *fr, screen_shot_t *s
         return false;
     }
     for (i = 0U; i < SCREEN_SHOT_NUM; i++) {
-        sh->yaw_cdeg[i] = Screen_Get_I32(&fr->payload[4U * i]);
+        sh->yaw_cmm[i] = Screen_Get_I32(&fr->payload[4U * i]);
         sh->ten_cmm[i]  = Screen_Get_I32(&fr->payload[16U + 4U * i]);
     }
-    sh->yaw_all_cdeg = Screen_Get_I32(&fr->payload[32]);
+    sh->yaw_all_cmm = Screen_Get_I32(&fr->payload[32]);
     sh->ten_all_cmm  = Screen_Get_I32(&fr->payload[36]);
     return true;
 }
