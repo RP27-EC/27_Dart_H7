@@ -130,9 +130,9 @@ int main(void)
     CHECK(Dart_Abs_F((float)((STROKE_CNT - s_raw) / 73728.0) - 50.0f) < 0.05f, "往左为正，走到 50 mm");
     CHECK(!Yaw_Request_Mm(1.0f, s_now) && !Yaw_Request_Mm(90.0f, s_now), "越软限位拒绝");
     Run(1U);
-    for (i = 0U; i < 500U; i++) { Yaw_Jog_Mm(0.0066f); Run(1U); }
+    for (i = 0U; i < 500U; i++) { Yaw_Jog_Mm(-YAW_JOG_MM_PER_MS); Run(1U); }
     Run(500U);
-    CHECK((y->status == MECH_AXIS_HOLD) && (Dart_Abs_F(Yaw_Get_Mm() - 53.3f) < 0.2f), "满杆 0.5 s 约走 3.3 mm，不误报堵转");
+    CHECK((y->status == MECH_AXIS_HOLD) && (Dart_Abs_F(Yaw_Get_Mm() - 57.25f) < 0.2f), "满杆 0.5 s 约走 7.25 mm，不误报堵转");
 
     printf("3. 预设表\n");
     mm[0] = 20.0f; mm[1] = 30.0f; mm[2] = 40.0f; mm[3] = 86.0f;

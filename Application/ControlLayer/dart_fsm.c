@@ -967,7 +967,8 @@ static void Fsm_Manual_Input(const rc_cmd_t *rc, uint32_t now)
 
         case RC_LEVER_MID:
             if (rc->ch0 != 0.0f) {
-                Yaw_Jog_Mm(rc->ch0 * RC_STICK_FULL * YAW_JOG_GAIN);
+                /* 平方曲线：轻推微调，推满快走 */
+                Yaw_Jog_Mm(rc->ch0 * Dart_Abs_F(rc->ch0) * YAW_JOG_MM_PER_MS);
                 jog = true;
             }
             if (rc->ch3 != 0.0f) {

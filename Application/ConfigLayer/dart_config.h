@@ -345,8 +345,9 @@
 #define YAW_ZERO_TIMEOUT_MS          (40000U)  /* 最左到最右约 25s，留 0.6 倍 */
 #define YAW_MOVE_TIMEOUT_MS          (5000U)   /* 运动超时下限，实际按距离放大 */
 #define YAW_HOLD_STALL_ERR           (5000)    /* 保持卡死误差≈0.07mm，<点动超前 */
-#define YAW_JOG_LEAD_MAX             (20000)   /* 点动超前≈0.27mm，≥满杆转速/kp */
-#define YAW_JOG_GAIN                 (-0.00001f)/* 右推往右；满杆≈6.6mm/s */
+#define YAW_JOG_LEAD_MAX             (40000)   /* 点动超前≈0.54mm，≥满杆转速/kp */
+/* 摇杆按平方给速度：满杆 14.5mm/s≈7830rpm，半杆 3.6，一成 0.15 */
+#define YAW_JOG_MM_PER_MS            (-0.0145f)/* 满杆 mm/ms，右推往右 */
 
 /* PID(26 源码初值：外环 位置->转速，内环 转速->电流) ---------------------*/
 #define LOADER_POS_KP                (0.2f)    /* 实调，0.3 起冲过，0.4 冲 6000 */
