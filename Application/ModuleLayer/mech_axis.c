@@ -3,7 +3,7 @@
  * @file    mech_axis.c
  * @author  RobotPilots 镖架电控
  * @brief   单电机位置轴实现
- * @version V0.6
+ * @version V0.7
  * @date    2026-12-17
  ******************************************************************************
  * @attention
@@ -13,6 +13,7 @@
  *  V0.2：到位/找零/堵转判定改用 RAM 参数；新增运动统计(只观测)。
  *  V0.3：ARRIVED 加保持死区 hold_band(见 mech_axis.h 第 14 条)。
  *  V0.6：HOLD(摇杆停住、中止后保持)也用保持死区。
+ *  V0.7：停稳冻结 freeze_band，带载轴停住后积分不再累加。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -72,8 +73,31 @@ static float Mech_Axis_Position_Loop(mech_axis_t *axis)
 }
 
 /**
+ * @brief  停稳冻结：带内只让转速保持 0，积分留住当时的出力
+ * @retval 输出 raw
+ */
+static float Mech_Axis_Freeze_Loop(mech_axis_t *axis)
+{
+    float err_abs = Dart_Abs_F((float)(axis->target - axis->pos));
+
+    if (axis->hold_frozen) {
+        if (err_abs > 2.0f * (float)axis->freeze_band) {
+            axis->hold_frozen = false;  /* 被拉偏，重新闭环 */
+        }
+    } else if ((err_abs <= (float)axis->freeze_band) &&
+               (Dart_Abs_F(axis->speed) <= axis->arrive_speed)) {
+        axis->hold_frozen = true;
+    }
+    if (axis->hold_frozen) {
+        return Mech_Axis_Speed_Loop(axis, &axis->spd_pid, 0.0f, axis->cfg->out_max);
+    }
+    return Mech_Axis_Position_Loop(axis);
+}
+
+/**
  * @brief  到位/保持：死区内松开，超出 2 倍死区恢复位置闭环
  * @retval 输出 raw
+ * @note   hold_band=0 且 freeze_band>0 时改走停稳冻结，不松开
  */
 static float Mech_Axis_Hold_Loop(mech_axis_t *axis)
 {
@@ -81,7 +105,7 @@ static float Mech_Axis_Hold_Loop(mech_axis_t *axis)
 
     if (axis->hold_band <= 0) {
         axis->hold_relaxed = false;
-        return Mech_Axis_Position_Loop(axis);
+        return (axis->freeze_band > 0) ? Mech_Axis_Freeze_Loop(axis) : Mech_Axis_Position_Loop(axis);
     }
     err_abs = Dart_Abs_F((float)(axis->target - axis->pos));
     if (axis->hold_relaxed) {
@@ -291,6 +315,7 @@ void Mech_Axis_Init(mech_axis_t *axis, const mech_axis_cfg_t *cfg)
     axis->stall_speed_max = cfg->stall_speed_max;
     axis->tune_out_max = cfg->out_max;
     axis->hold_band = cfg->hold_band;
+    axis->freeze_band = cfg->freeze_band;
     axis->status = MECH_AXIS_DISABLED;
     axis->err = MECH_AXIS_ERR_NONE;
 }
@@ -404,6 +429,7 @@ void Mech_Axis_Step(mech_axis_t *axis, uint32_t now)
     }
     if ((axis->status != MECH_AXIS_ARRIVED) && (axis->status != MECH_AXIS_HOLD)) {
         axis->hold_relaxed = false;
+        axis->hold_frozen = false;
     }
 
     Dart_Motor_Set_Output(cfg->motor_id, (float)cfg->dir_sign * axis->output);

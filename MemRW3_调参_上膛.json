@@ -82,25 +82,25 @@
     },
     {
       "name": "g_loader_sync.diff_rpm",
-      "address": 604018088,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "g_loader_sync.diff_peak",
-      "address": 604018092,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "g_loader_sync.peak_l_rpm",
       "address": 604018096,
       "ext_type": "Float",
       "size": 4
     },
     {
+      "name": "g_loader_sync.diff_peak",
+      "address": 604018100,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_loader_sync.peak_l_rpm",
+      "address": 604018104,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
       "name": "g_loader_sync.valid",
-      "address": 604018076,
+      "address": 604018084,
       "ext_type": "U8",
       "size": 1
     },
@@ -250,91 +250,91 @@
     },
     {
       "name": "s_loader_axis.stat.move_cnt",
-      "address": 604017960,
+      "address": 604017968,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "s_loader_axis.stat.fail_cnt",
-      "address": 604017964,
+      "address": 604017972,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "s_loader_axis.stat.last_ms",
-      "address": 604017976,
+      "address": 604017984,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "s_loader_axis.stat.last_in_ms",
-      "address": 604017980,
+      "address": 604017988,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "s_loader_axis.stat.last_over",
-      "address": 604017984,
+      "address": 604017992,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "s_loader_axis.stat.last_end_err",
-      "address": 604018000,
+      "address": 604018008,
       "ext_type": "I32",
       "size": 4
     },
     {
       "name": "s_loader_axis.stat.hold_err_max",
-      "address": 604018004,
-      "ext_type": "I32",
-      "size": 4
-    },
-    {
-      "name": "s_loader_axis.stat.last_spd_peak",
-      "address": 604017988,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "s_loader_axis.stat.last_out_peak",
-      "address": 604017992,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "s_loader_axis.stat.last_sat_ms",
-      "address": 604017996,
-      "ext_type": "U32",
-      "size": 4
-    },
-    {
-      "name": "s_loader_axis.stat.zero_cnt",
-      "address": 604018008,
-      "ext_type": "U32",
-      "size": 4
-    },
-    {
-      "name": "s_loader_axis.stat.zero_raw",
       "address": 604018012,
       "ext_type": "I32",
       "size": 4
     },
     {
-      "name": "s_loader_axis.stat.spd_rise_ms",
+      "name": "s_loader_axis.stat.last_spd_peak",
+      "address": 604017996,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.stat.last_out_peak",
+      "address": 604018000,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.stat.last_sat_ms",
+      "address": 604018004,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.stat.zero_cnt",
       "address": 604018016,
       "ext_type": "U32",
       "size": 4
     },
     {
-      "name": "s_loader_axis.stat.spd_peak",
+      "name": "s_loader_axis.stat.zero_raw",
       "address": 604018020,
+      "ext_type": "I32",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.stat.spd_rise_ms",
+      "address": 604018024,
+      "ext_type": "U32",
+      "size": 4
+    },
+    {
+      "name": "s_loader_axis.stat.spd_peak",
+      "address": 604018028,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "s_loader_axis.stat.spd_sat_ms",
-      "address": 604018028,
+      "address": 604018036,
       "ext_type": "U32",
       "size": 4
     },
@@ -439,6 +439,18 @@
       "address": 603980488,
       "ext_type": "U8",
       "size": 1
+    },
+    {
+      "name": "s_loader_axis.hold_frozen",
+      "address": 604017964,
+      "ext_type": "U8",
+      "size": 1
+    },
+    {
+      "name": "s_loader_axis.freeze_band",
+      "address": 604017960,
+      "ext_type": "I32",
+      "size": 4
     }
   ],
   "plugins": [
@@ -567,7 +579,7 @@
           },
           {
             "variable_name": "g_loader_sync.diff_rpm",
-            "variable_address": 604018088,
+            "variable_address": 604018096,
             "variable_type": "Float",
             "variable_size": 4,
             "curve_name": "上膛 L/R 转速差 rpm",
@@ -675,6 +687,22 @@
                     "children": []
                   },
                   {
+                    "label": "hold_frozen",
+                    "comment": "1=已停稳，积分冻结（不松手）",
+                    "source_name": "s_loader_axis.hold_frozen",
+                    "source_address": 604017964,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.hold_frozen",
+                      "variable_address": 604017964,
+                      "variable_type": "U8",
+                      "variable_size": 1,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
                     "label": "pos",
                     "comment": "实际位置 count",
                     "source_name": "s_loader_axis.pos",
@@ -699,6 +727,22 @@
                     "variable": {
                       "variable_name": "s_loader_axis.target",
                       "variable_address": 604017864,
+                      "variable_type": "I32",
+                      "variable_size": 4,
+                      "enabled": true,
+                      "refresh_hz": 20
+                    },
+                    "children": []
+                  },
+                  {
+                    "label": "freeze_band",
+                    "comment": "停稳冻结误差带 count，0=关（可写）",
+                    "source_name": "s_loader_axis.freeze_band",
+                    "source_address": 604017960,
+                    "expanded": true,
+                    "variable": {
+                      "variable_name": "s_loader_axis.freeze_band",
+                      "variable_address": 604017960,
                       "variable_type": "I32",
                       "variable_size": 4,
                       "enabled": true,
@@ -848,7 +892,7 @@
                 "label": "g_loader_sync",
                 "comment": "",
                 "source_name": "g_loader_sync",
-                "source_address": 604018076,
+                "source_address": 604018084,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -856,11 +900,11 @@
                     "label": "diff_rpm",
                     "comment": "R-镜像L 转速差 rpm，应≈0",
                     "source_name": "g_loader_sync.diff_rpm",
-                    "source_address": 604018088,
+                    "source_address": 604018096,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loader_sync.diff_rpm",
-                      "variable_address": 604018088,
+                      "variable_address": 604018096,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -872,11 +916,11 @@
                     "label": "diff_peak",
                     "comment": "|转速差|峰值 rpm，写0清",
                     "source_name": "g_loader_sync.diff_peak",
-                    "source_address": 604018092,
+                    "source_address": 604018100,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loader_sync.diff_peak",
-                      "variable_address": 604018092,
+                      "variable_address": 604018100,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -888,11 +932,11 @@
                     "label": "peak_l_rpm",
                     "comment": "峰值时 L 转速 rpm",
                     "source_name": "g_loader_sync.peak_l_rpm",
-                    "source_address": 604018096,
+                    "source_address": 604018104,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loader_sync.peak_l_rpm",
-                      "variable_address": 604018096,
+                      "variable_address": 604018104,
                       "variable_type": "Float",
                       "variable_size": 4,
                       "enabled": true,
@@ -904,11 +948,11 @@
                     "label": "valid",
                     "comment": "1 两侧在线",
                     "source_name": "g_loader_sync.valid",
-                    "source_address": 604018076,
+                    "source_address": 604018084,
                     "expanded": true,
                     "variable": {
                       "variable_name": "g_loader_sync.valid",
-                      "variable_address": 604018076,
+                      "variable_address": 604018084,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1404,7 +1448,7 @@
                     "label": "stat",
                     "comment": "",
                     "source_name": "s_loader_axis.stat",
-                    "source_address": 604017960,
+                    "source_address": 604017968,
                     "expanded": true,
                     "variable": null,
                     "children": [
@@ -1412,11 +1456,11 @@
                         "label": "move_cnt",
                         "comment": "到位完成次数",
                         "source_name": "s_loader_axis.stat.move_cnt",
-                        "source_address": 604017960,
+                        "source_address": 604017968,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_loader_axis.stat.move_cnt",
-                          "variable_address": 604017960,
+                          "variable_address": 604017968,
                           "variable_type": "U32",
                           "variable_size": 4,
                           "enabled": true,
@@ -1428,11 +1472,11 @@
                         "label": "fail_cnt",
                         "comment": "运动中故障次数，必须为 0",
                         "source_name": "s_loader_axis.stat.fail_cnt",
-                        "source_address": 604017964,
+                        "source_address": 604017972,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_loader_axis.stat.fail_cnt",
-                          "variable_address": 604017964,
+                          "variable_address": 604017972,
                           "variable_type": "U32",
                           "variable_size": 4,
                           "enabled": true,
@@ -1444,11 +1488,11 @@
                         "label": "last_ms",
                         "comment": "受理到到位 ms(含到位持续)",
                         "source_name": "s_loader_axis.stat.last_ms",
-                        "source_address": 604017976,
+                        "source_address": 604017984,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_loader_axis.stat.last_ms",
-                          "variable_address": 604017976,
+                          "variable_address": 604017984,
                           "variable_type": "U32",
                           "variable_size": 4,
                           "enabled": true,
@@ -1460,11 +1504,11 @@
                         "label": "last_in_ms",
                         "comment": "受理到首次进到位带 ms",
                         "source_name": "s_loader_axis.stat.last_in_ms",
-                        "source_address": 604017980,
+                        "source_address": 604017988,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_loader_axis.stat.last_in_ms",
-                          "variable_address": 604017980,
+                          "variable_address": 604017988,
                           "variable_type": "U32",
                           "variable_size": 4,
                           "enabled": true,
@@ -1476,11 +1520,11 @@
                         "label": "last_over",
                         "comment": "冲过目标 count，0=没冲过",
                         "source_name": "s_loader_axis.stat.last_over",
-                        "source_address": 604017984,
+                        "source_address": 604017992,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_loader_axis.stat.last_over",
-                          "variable_address": 604017984,
+                          "variable_address": 604017992,
                           "variable_type": "I32",
                           "variable_size": 4,
                           "enabled": true,
@@ -1492,11 +1536,11 @@
                         "label": "last_end_err",
                         "comment": "到位时 目标-实际 count",
                         "source_name": "s_loader_axis.stat.last_end_err",
-                        "source_address": 604018000,
+                        "source_address": 604018008,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_loader_axis.stat.last_end_err",
-                          "variable_address": 604018000,
+                          "variable_address": 604018008,
                           "variable_type": "I32",
                           "variable_size": 4,
                           "enabled": true,
@@ -1508,11 +1552,11 @@
                         "label": "hold_err_max",
                         "comment": "到位后 |误差| 峰值 count",
                         "source_name": "s_loader_axis.stat.hold_err_max",
-                        "source_address": 604018004,
+                        "source_address": 604018012,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_loader_axis.stat.hold_err_max",
-                          "variable_address": 604018004,
+                          "variable_address": 604018012,
                           "variable_type": "I32",
                           "variable_size": 4,
                           "enabled": true,
@@ -1524,11 +1568,11 @@
                         "label": "last_spd_peak",
                         "comment": "|转速|峰值 rpm，看是否到限速",
                         "source_name": "s_loader_axis.stat.last_spd_peak",
-                        "source_address": 604017988,
+                        "source_address": 604017996,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_loader_axis.stat.last_spd_peak",
-                          "variable_address": 604017988,
+                          "variable_address": 604017996,
                           "variable_type": "Float",
                           "variable_size": 4,
                           "enabled": true,
@@ -1540,11 +1584,11 @@
                         "label": "last_out_peak",
                         "comment": "|电流指令|峰值 raw",
                         "source_name": "s_loader_axis.stat.last_out_peak",
-                        "source_address": 604017992,
+                        "source_address": 604018000,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_loader_axis.stat.last_out_peak",
-                          "variable_address": 604017992,
+                          "variable_address": 604018000,
                           "variable_type": "Float",
                           "variable_size": 4,
                           "enabled": true,
@@ -1556,11 +1600,11 @@
                         "label": "last_sat_ms",
                         "comment": "电流顶限幅 ms，>0 出力到头",
                         "source_name": "s_loader_axis.stat.last_sat_ms",
-                        "source_address": 604017996,
+                        "source_address": 604018004,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_loader_axis.stat.last_sat_ms",
-                          "variable_address": 604017996,
+                          "variable_address": 604018004,
                           "variable_type": "U32",
                           "variable_size": 4,
                           "enabled": true,
@@ -1572,11 +1616,11 @@
                         "label": "zero_cnt",
                         "comment": "找零成功次数",
                         "source_name": "s_loader_axis.stat.zero_cnt",
-                        "source_address": 604018008,
+                        "source_address": 604018016,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_loader_axis.stat.zero_cnt",
-                          "variable_address": 604018008,
+                          "variable_address": 604018016,
                           "variable_type": "U32",
                           "variable_size": 4,
                           "enabled": true,
@@ -1588,11 +1632,11 @@
                         "label": "zero_raw",
                         "comment": "零点原始 count，比重复性",
                         "source_name": "s_loader_axis.stat.zero_raw",
-                        "source_address": 604018012,
+                        "source_address": 604018020,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_loader_axis.stat.zero_raw",
-                          "variable_address": 604018012,
+                          "variable_address": 604018020,
                           "variable_type": "I32",
                           "variable_size": 4,
                           "enabled": true,
@@ -1604,11 +1648,11 @@
                         "label": "spd_rise_ms",
                         "comment": "点动到 90% 目标转速 ms",
                         "source_name": "s_loader_axis.stat.spd_rise_ms",
-                        "source_address": 604018016,
+                        "source_address": 604018024,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_loader_axis.stat.spd_rise_ms",
-                          "variable_address": 604018016,
+                          "variable_address": 604018024,
                           "variable_type": "U32",
                           "variable_size": 4,
                           "enabled": true,
@@ -1620,11 +1664,11 @@
                         "label": "spd_peak",
                         "comment": "点动同向转速峰值 rpm，算超调",
                         "source_name": "s_loader_axis.stat.spd_peak",
-                        "source_address": 604018020,
+                        "source_address": 604018028,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_loader_axis.stat.spd_peak",
-                          "variable_address": 604018020,
+                          "variable_address": 604018028,
                           "variable_type": "Float",
                           "variable_size": 4,
                           "enabled": true,
@@ -1636,11 +1680,11 @@
                         "label": "spd_sat_ms",
                         "comment": "点动电流顶限幅 ms",
                         "source_name": "s_loader_axis.stat.spd_sat_ms",
-                        "source_address": 604018028,
+                        "source_address": 604018036,
                         "expanded": true,
                         "variable": {
                           "variable_name": "s_loader_axis.stat.spd_sat_ms",
-                          "variable_address": 604018028,
+                          "variable_address": 604018036,
                           "variable_type": "U32",
                           "variable_size": 4,
                           "enabled": true,

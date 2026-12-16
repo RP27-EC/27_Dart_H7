@@ -281,6 +281,9 @@
 #define LOADER_ARRIVE_ERR            (400.0f)  /* 到位误差 count */
 #define LOADER_ARRIVE_SPEED          (20.0f)   /* 到位转速 rpm */
 #define LOADER_ARRIVE_HOLD_MS        (20U)     /* 到位持续 */
+/* NOTE: 实测停住后积分反复推动：空载误差 ±58、带簧最多 95 count；
+ *       带内停稳即冻结积分(不松手)，2 倍带宽须 < ARRIVE_ERR */
+#define LOADER_FREEZE_BAND           (100)     /* 停稳冻结误差带 count */
 #define LOADER_ZERO_TIMEOUT_MS       (15000U)  /* 底到顶 1000rpm 约 9 s */
 #define LOADER_MOVE_TIMEOUT_MS       (6000U)   /* 运动超时下限，实际按距离放大 */
 #define LOADER_HOLD_STALL_ERR        (20000)   /* 保持卡死判定误差 count，待确认 */

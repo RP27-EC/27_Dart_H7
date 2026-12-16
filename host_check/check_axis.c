@@ -110,6 +110,53 @@ static void Arrive_With_Err(int32_t target, int32_t err)
     Step_N(40U);
 }
 
+/* 停稳冻结用：带静摩擦的电机模型，out 与负载、摩擦同为 raw */
+static mech_axis_cfg_t s_cfg_frz;
+static float s_load;                 /* 往小位置拉的负载 raw */
+static float s_stiction;             /* 静摩擦 raw，动摩擦取 0.3 倍 */
+static float s_sim_pos;
+
+static void Sim_Start(int32_t pos, int32_t off, float load, float stiction, const mech_axis_cfg_t *cfg)
+{
+    Setup_Cfg(pos, cfg);
+    s_enc = pos + off;
+    s_sim_pos = (float)off;
+    s_load = load;
+    s_stiction = stiction;
+    s_axis.spd_pid.integral = (load > 0.0f) ? (load / cfg->spd_ki) : 0.0f;
+}
+
+/* 运行 n ms，返回 skip 之后从静止变为运动的次数 */
+static uint32_t Sim_Run(uint32_t n, uint32_t skip)
+{
+    uint32_t i;
+    uint32_t jumps = 0U;
+    int32_t  base = s_enc - (int32_t)s_sim_pos;
+
+    for (i = 0U; i < n; i++) {
+        float f = s_out - s_load;
+        float v = s_rpm;
+
+        if ((v == 0.0f) && (Dart_Abs_F(f) > s_stiction)) {
+            v = (f > 0.0f) ? 0.01f : -0.01f;
+            jumps += (i >= skip) ? 1U : 0U;
+        }
+        if (v != 0.0f) {
+            float dir = (v > 0.0f) ? 1.0f : -1.0f;
+
+            v += 0.01f * (f - dir * 0.3f * s_stiction);
+            if (v * dir <= 0.0f) {
+                v = 0.0f;
+            }
+        }
+        s_rpm = v;
+        s_sim_pos += v * 8192.0f / 60000.0f;
+        s_enc = base + (int32_t)s_sim_pos;
+        Step_N(1U);
+    }
+    return jumps;
+}
+
 int main(void)
 {
     uint32_t t;
@@ -228,6 +275,39 @@ int main(void)
     Step_N(3000U);
     CHECK((s_axis.status == MECH_AXIS_HOLD) && !s_axis.hold_relaxed && (s_out > 0.0f),
           "死区 0 的轴保持时持续出力");
+
+    printf("6c. 停稳冻结积分(V0.7，上膛)\n");
+    s_cfg_frz = s_cfg;
+    s_cfg_frz.pos_kp = 0.2f;                 /* 现用上膛参数 */
+    s_cfg_frz.spd_kp = 12.0f;
+    s_cfg_frz.spd_ki = 0.1f;
+    s_cfg_frz.spd_imax = 100000.0f;
+    Sim_Start(104132, 41, 0.0f, 450.0f, &s_cfg_frz);
+    t = Sim_Run(20000U, 5000U);
+    printf("  空载不冻结：15 s 内跳动 %u 次\n", (unsigned)t);
+    CHECK(t >= 5U, "模型应能重现实测的来回跳动");
+    s_cfg_frz.freeze_band = 100;
+    Sim_Start(104132, 41, 0.0f, 450.0f, &s_cfg_frz);
+    t = Sim_Run(20000U, 5000U);
+    CHECK((t == 0U) && s_axis.hold_frozen, "空载冻结后不再跳动");
+    Sim_Start(1235500, 95, 5600.0f, 2200.0f, &s_cfg_frz);
+    t = Sim_Run(20000U, 5000U);
+    CHECK((t == 0U) && (Dart_Abs_F((float)(s_axis.target - s_axis.pos)) <= 200.0f) && (s_out > 3000.0f),
+          "带簧时留住出力、不滑走");
+    s_load = 9000.0f;                        /* 负载突然变大 */
+    (void)Sim_Run(5000U, 0U);
+    CHECK((Dart_Abs_F((float)(s_axis.target - s_axis.pos)) <= 200.0f) && (s_out > 6500.0f),
+          "负载变大被拉偏后能顶回来");
+    Mech_Axis_Jog(&s_axis, -5000);
+    Sim_Run(1U, 0U);
+    CHECK(!s_axis.hold_frozen, "推摇杆马上退出冻结");
+    (void)Sim_Run(4000U, 0U);
+    CHECK(s_axis.hold_frozen && (Dart_Abs_F((float)(s_axis.target - s_axis.pos)) <= 200.0f), "走完重新停稳冻结");
+    CHECK(Mech_Axis_Request_Move(&s_axis, 1100000, 0.0f, s_now), "冻结后可受理新运动");
+    Sim_Run(1U, 0U);
+    CHECK((s_axis.status == MECH_AXIS_MOVING) && !s_axis.hold_frozen, "新运动退出冻结");
+    (void)Sim_Run(6000U, 0U);
+    CHECK((s_axis.status == MECH_AXIS_ARRIVED) && s_axis.hold_frozen, "到位后同样冻结");
 
     printf("7. 故障转保持(带载中途故障后受控回退用)\n");
     {

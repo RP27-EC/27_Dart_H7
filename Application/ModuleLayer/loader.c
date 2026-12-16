@@ -48,6 +48,7 @@ static const mech_axis_cfg_t s_loader_cfg = {
     .spd_kp              = LOADER_SPD_KP,
     .spd_ki              = LOADER_SPD_KI,
     .spd_imax            = LOADER_SPD_IMAX,
+    .freeze_band         = LOADER_FREEZE_BAND,
 };
 
 /* 预设位置 count 与转速上限 rpm，下标为 loader_pos_e */

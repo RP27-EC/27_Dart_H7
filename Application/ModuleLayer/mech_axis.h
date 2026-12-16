@@ -3,7 +3,7 @@
  * @file    mech_axis.h
  * @author  RobotPilots 镖架电控
  * @brief   单电机位置轴：堵转找零、串级位置控制、到位/超时/堵转判定
- * @version V0.6
+ * @version V0.7
  * @date    2026-12-17
  ******************************************************************************
  * @attention
@@ -35,6 +35,11 @@
  *     |误差|>2×hold_band 时恢复位置闭环。用于自锁丝杆，避免静摩擦下
  *     速度环积分饱和造成大保持电流。2×hold_band 须小于 arrive_err，
  *     否则松开后会掉出到位带。hold_band=0 时行为与 V0.2 相同。
+ *     V0.7 停稳冻结：freeze_band>0(且 hold_band=0)时，ARRIVED/HOLD 下
+ *     |误差|≤freeze_band 且 |转速|≤arrive_speed 即不再追位置误差，速度环
+ *     目标取 0，静止时积分不变，保留当时的出力；|误差|>2×freeze_band
+ *     恢复位置闭环。用于不能松手的带载轴，避免静摩擦下积分来回推动
+ *     造成抖动。2×freeze_band 须小于 arrive_err。
  * 15. 故障转保持(V0.4)：Mech_Axis_Recover_Hold 把堵转/超时故障清掉并转
  *     HOLD，目标仍是故障位置、PID 不复位，输出连续；离线故障不可恢复。
  *     供上膛带载中途故障后受控回退，避免 Clear_Fault 失能导致回弹。
@@ -121,6 +126,7 @@ typedef struct {
     float    spd_ki;              /* 速度环 Ki */
     float    spd_imax;            /* 速度环积分限幅 */
     int32_t  hold_band;           /* 到位/保持松开死区，0关 */
+    int32_t  freeze_band;         /* 停稳冻结积分的误差带 count，0关 */
 } mech_axis_cfg_t;
 
 /**
@@ -185,6 +191,8 @@ typedef struct {
     float    tune_out_max;        /* 速度调试限幅 raw */
     int32_t  hold_band;           /* 松开死区 count，可在线改 */
     bool     hold_relaxed;        /* 1 已松开(输出0) */
+    int32_t  freeze_band;         /* 冻结误差带 count，可在线改 */
+    bool     hold_frozen;         /* 1 已停稳，积分冻结 */
     mech_axis_stat_t stat;        /* 运动统计，只读 */
     bool     mv_on;               /* 统计：运动进行中 */
     bool     mv_in;               /* 统计：已进过到位带 */

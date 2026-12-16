@@ -106,13 +106,13 @@
     },
     {
       "name": "s_tension_axis.status",
-      "address": 604018284,
+      "address": 604018292,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "s_tension_axis.zeroed",
-      "address": 604018286,
+      "address": 604018294,
       "ext_type": "U8",
       "size": 1
     },
@@ -649,7 +649,7 @@
                 "label": "s_tension_axis",
                 "comment": "",
                 "source_name": "s_tension_axis",
-                "source_address": 604018100,
+                "source_address": 604018108,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -657,11 +657,11 @@
                     "label": "status",
                     "comment": "同上膛；3=还在去记忆点",
                     "source_name": "s_tension_axis.status",
-                    "source_address": 604018284,
+                    "source_address": 604018292,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_tension_axis.status",
-                      "variable_address": 604018284,
+                      "variable_address": 604018292,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -673,11 +673,11 @@
                     "label": "zeroed",
                     "comment": "1 零点有效",
                     "source_name": "s_tension_axis.zeroed",
-                    "source_address": 604018286,
+                    "source_address": 604018294,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_tension_axis.zeroed",
-                      "variable_address": 604018286,
+                      "variable_address": 604018294,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
