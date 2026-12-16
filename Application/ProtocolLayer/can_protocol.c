@@ -51,7 +51,7 @@ void CAN2_rxDataHandler(uint32_t canId, uint8_t *rxBuf)
 {
     switch (canId) {
         case DART_CAN_ID_YAW:
-            g_dart_motor[DART_MOTOR_YAW].rx(&g_dart_motor[DART_MOTOR_YAW], rxBuf);
+            Dart_Motor_Rx(DART_MOTOR_YAW, rxBuf);
             break;
         default:
             /* 未登记 ID 忽略 */

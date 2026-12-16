@@ -590,16 +590,21 @@ static void Check_Force_Degrade(void)
 
 static void Check_Park(void)
 {
-    printf("13. 收机：S2 下拨轮上，变力回零点附近，未确认释放/未找零时拒绝\n");
+    printf("13. 收机：S2 下拨轮上，变力和 Yaw 回零点附近，未确认释放/未找零时拒绝\n");
     Boot();
     Do_Unload();
     Tension_Axis()->home_pos = TENSION_ZERO_BACKOFF;
     Tension_Axis()->status = MECH_AXIS_HOLD;
     Tension_Axis()->target = 1234567;
+    Yaw_Axis()->home_pos = 368640;
+    Yaw_Axis()->status = MECH_AXIS_HOLD;
+    Yaw_Axis()->target = 3280896;
     Tick(RC_LEVER_UP, RC_LEVER_DOWN, RC_WHEEL_EVT_NONE, 10U);
     Tick(RC_LEVER_UP, RC_LEVER_DOWN, RC_WHEEL_EVT_UP, 10U);
     CHECK((Tension_Axis()->status == MECH_AXIS_MOVING) && (Tension_Axis()->target == TENSION_ZERO_BACKOFF),
           "已释放时收机应让变力去找零回退位");
+    CHECK((Yaw_Axis()->status == MECH_AXIS_MOVING) && (Yaw_Axis()->target == 368640),
+          "收机应让 Yaw 去找零回退位");
     CHECK((g_park_log_n == 1) && (g_park_last == 1), "收机执行应记日志 arg=1");
     CHECK(g_feeder == FEEDER_IDLE, "收机同时供弹舵机回初始位");
 
@@ -607,10 +612,14 @@ static void Check_Park(void)
     Tension_Axis()->home_pos = TENSION_ZERO_BACKOFF;
     Tension_Axis()->status = MECH_AXIS_HOLD;
     Tension_Axis()->target = 1234567;
+    Yaw_Axis()->home_pos = 368640;
+    Yaw_Axis()->status = MECH_AXIS_HOLD;
+    Yaw_Axis()->target = 3280896;
     Tick(RC_LEVER_UP, RC_LEVER_DOWN, RC_WHEEL_EVT_NONE, 10U);
     CHECK(Dart_Fsm_Get()->energy != ENERGY_RELEASED, "前提：上电后未确认释放");
     Tick(RC_LEVER_UP, RC_LEVER_DOWN, RC_WHEEL_EVT_UP, 10U);
     CHECK(Tension_Axis()->target == 1234567, "未确认释放时收机不应动变力");
+    CHECK(Yaw_Axis()->target == 3280896, "收机被拒时 Yaw 也不应动");
     CHECK((g_park_log_n == 1) && (g_park_last == 0), "收机被拒应记日志 arg=0");
 
     Boot();
@@ -618,8 +627,23 @@ static void Check_Park(void)
     Tension_Axis()->status = MECH_AXIS_HOLD;
     Tension_Axis()->zeroed = false;
     Tension_Axis()->target = 1234567;
+    Yaw_Axis()->home_pos = 368640;
+    Yaw_Axis()->status = MECH_AXIS_HOLD;
+    Yaw_Axis()->target = 3280896;
     Tick(RC_LEVER_UP, RC_LEVER_DOWN, RC_WHEEL_EVT_UP, 10U);
     CHECK((Tension_Axis()->target == 1234567) && (g_park_last == 0), "变力未找零时收机应拒绝");
+    CHECK(Yaw_Axis()->target == 3280896, "变力未找零时 Yaw 也不应动");
+
+    Boot();
+    Do_Unload();
+    Tension_Axis()->home_pos = TENSION_ZERO_BACKOFF;
+    Tension_Axis()->status = MECH_AXIS_HOLD;
+    Yaw_Axis()->status = MECH_AXIS_HOLD;
+    Yaw_Axis()->zeroed = false;
+    Yaw_Axis()->target = 3280896;
+    Tick(RC_LEVER_UP, RC_LEVER_DOWN, RC_WHEEL_EVT_UP, 10U);
+    CHECK((Tension_Axis()->target == TENSION_ZERO_BACKOFF) && (Yaw_Axis()->target == 3280896) &&
+          (g_park_last == 0), "Yaw 未找零时变力照常回，日志记 0");
 }
 
 static void Check_Auto_Preset(void)

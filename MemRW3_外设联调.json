@@ -112,7 +112,7 @@
     },
     {
       "name": "g_link24g_ctrl.req",
-      "address": 603985256,
+      "address": 603985264,
       "ext_type": "U8",
       "size": 1
     },
@@ -136,7 +136,7 @@
     },
     {
       "name": "huart7.gState",
-      "address": 603986916,
+      "address": 603986924,
       "ext_type": "U32",
       "size": 4
     },
@@ -190,25 +190,25 @@
     },
     {
       "name": "g_servo_debug.enable",
-      "address": 603985084,
+      "address": 603985092,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_servo_debug.trig_block",
-      "address": 603985112,
+      "address": 603985120,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_servo_debug.angle_deg[2]",
-      "address": 603985096,
+      "address": 603985104,
       "ext_type": "Float",
       "size": 4
     },
     {
       "name": "g_servo_debug.pulse_us[2]",
-      "address": 603985108,
+      "address": 603985116,
       "ext_type": "U16",
       "size": 2
     }
@@ -271,7 +271,7 @@
           },
           {
             "variable_name": "g_servo_debug.pulse_us[2]",
-            "variable_address": 603985108,
+            "variable_address": 603985116,
             "variable_type": "U16",
             "variable_size": 2,
             "curve_name": "PA0 脉宽 us",
@@ -575,11 +575,11 @@
                 "label": "g_link24g_ctrl.req",
                 "comment": "写2找零 5停止 6同步测试；执行后清0",
                 "source_name": "g_link24g_ctrl.req",
-                "source_address": 603985256,
+                "source_address": 603985264,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_link24g_ctrl.req",
-                  "variable_address": 603985256,
+                  "variable_address": 603985264,
                   "variable_type": "U8",
                   "variable_size": 1,
                   "enabled": true,
@@ -649,11 +649,11 @@
                 "label": "huart7.gState",
                 "comment": "32 空闲 33 发送中；长期33=发送卡住",
                 "source_name": "huart7.gState",
-                "source_address": 603986916,
+                "source_address": 603986924,
                 "expanded": true,
                 "variable": {
                   "variable_name": "huart7.gState",
-                  "variable_address": 603986916,
+                  "variable_address": 603986924,
                   "variable_type": "U32",
                   "variable_size": 4,
                   "enabled": true,
@@ -813,11 +813,11 @@
                 "label": "g_servo_debug.enable",
                 "comment": "仅安全档可接管，写0或离开安全档退出",
                 "source_name": "g_servo_debug.enable",
-                "source_address": 603985084,
+                "source_address": 603985092,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_servo_debug.enable",
-                  "variable_address": 603985084,
+                  "variable_address": 603985092,
                   "variable_type": "U8",
                   "variable_size": 1,
                   "enabled": true,
@@ -829,11 +829,11 @@
                 "label": "g_servo_debug.trig_block",
                 "comment": "1=已储能，撒放器不接管",
                 "source_name": "g_servo_debug.trig_block",
-                "source_address": 603985112,
+                "source_address": 603985120,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_servo_debug.trig_block",
-                  "variable_address": 603985112,
+                  "variable_address": 603985120,
                   "variable_type": "U8",
                   "variable_size": 1,
                   "enabled": true,
@@ -845,11 +845,11 @@
                 "label": "g_servo_debug.angle_deg[2]",
                 "comment": "PA0 目标角；上电1500us=135°",
                 "source_name": "g_servo_debug.angle_deg[2]",
-                "source_address": 603985096,
+                "source_address": 603985104,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_servo_debug.angle_deg[2]",
-                  "variable_address": 603985096,
+                  "variable_address": 603985104,
                   "variable_type": "Float",
                   "variable_size": 4,
                   "enabled": true,
@@ -861,11 +861,11 @@
                 "label": "g_servo_debug.pulse_us[2]",
                 "comment": "PA0 实际脉宽 us",
                 "source_name": "g_servo_debug.pulse_us[2]",
-                "source_address": 603985108,
+                "source_address": 603985116,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_servo_debug.pulse_us[2]",
-                  "variable_address": 603985108,
+                  "variable_address": 603985116,
                   "variable_type": "U16",
                   "variable_size": 2,
                   "enabled": true,

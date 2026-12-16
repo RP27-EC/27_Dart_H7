@@ -904,8 +904,9 @@ static void Fsm_Manual_Zero_Toggle(uint32_t now)
 }
 
 /**
- * @brief  收机：变力回找零回退位(零点附近)，下次上电找零只需 1~2 s
- * @note   仅在已释放、无单发流程、变力已找零时执行，否则拒绝并记日志。
+ * @brief  收机：变力、Yaw 回找零回退位(零点附近)，下次上电找零只需 1~2 s
+ * @note   仅在已释放、无单发流程、变力已找零时执行，否则两轴都不动并记日志。
+ *         Yaw 未找零或故障时变力照常回，日志仍记 0。
  *         丝杆自锁，到位后可直接断电；上膛释放时已在 UP，不动。
  *         开机后用 S2 下拨轮下回到当前发序预设(Flash 预设表)。
  */
@@ -918,6 +919,9 @@ static void Fsm_Manual_Park(uint32_t now)
     if (ok) {
         Tension_Force_Cancel();
         ok = Mech_Axis_Request_Home(Tension_Axis(), now);
+        if (!Mech_Axis_Request_Home(Yaw_Axis(), now)) {
+            ok = false;
+        }
     }
     (void)Log_Event(LOG_EVT_PARK, ok ? 1 : 0);
 }

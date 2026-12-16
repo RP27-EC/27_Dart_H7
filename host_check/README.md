@@ -41,6 +41,12 @@ Yaw 丝杠换算、找零方向与旧 Flash 参数迁移（`stubs_param/` 把参
 gcc -std=c99 -Wall -Wno-int-to-pointer-cast -I host_check/stubs_param -I host_check/stubs_log -I host_check/stubs -I Application/ConfigLayer -I Application/ControlLayer -I Application/ModuleLayer -I Application/DeviceLayer -I Application/ProtocolLayer -I Application/AlgorithmLayer host_check/check_yaw.c Application/ModuleLayer/yaw.c Application/ModuleLayer/mech_axis.c Application/ControlLayer/dart_param.c Application/AlgorithmLayer/param_record.c -o host_check/check_yaw.exe
 ```
 
+转速反馈毛刺过滤：
+
+```powershell
+gcc -std=c99 -Wall -I Application/DeviceLayer host_check/check_speed_glitch.c -o host_check/check_speed_glitch.exe
+```
+
 各运行档位也可单独编：训练 `-DDART_RUN_MODE=1`，彩排再加 `-DDART_TRAIN_REHEARSAL=1`，比赛 `-DDART_RUN_MODE=2 -DDART_FEEDER_CALIBRATED=1`（不加后者应编译报错）。
 
 V1.4 新增供弹模块检查（真实 `feeder.c`，舵机为假实现）和视觉帧检查：
@@ -113,11 +119,12 @@ gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application
 
 | 检查 | 项数（2026-11-16） | 覆盖 |
 |---|---|---|
-| check_fsm | 调试 139 / 训练 134 / 彩排 137 / 比赛 137（2026-12-16） | 状态机；按拉力拒绝卸力与长按打开、锁止状态下断力前先送回、连发保持打开；V1.9 找零后变力自动去记忆点（只一次、等找零回 home、无预设不动、调参期间等待）；V1.0 增加力闭环钩子（取消、冻结、F小记录、失败转故障）；V1.2 释放一发累计计数 +1；V1.3 调参命令字的模式门控、退出、上膛储能拒绝、参数截断；V1.4 第 2～4 发送镖勾镖顺序、储弹放行次数、勾镖段/放行中止后的恢复与不重复放行、视觉精瞄等待/失败/目标变化重瞄、力环与视觉降级 |
+| check_fsm | 调试 143 / 训练 138 / 彩排 141 / 比赛 141（2026-12-16） | 状态机；收机同时回变力和 Yaw；按拉力拒绝卸力与长按打开、锁止状态下断力前先送回、连发保持打开；V1.9 找零后变力自动去记忆点（只一次、等找零回 home、无预设不动、调参期间等待）；V1.0 增加力闭环钩子（取消、冻结、F小记录、失败转故障）；V1.2 释放一发累计计数 +1；V1.3 调参命令字的模式门控、退出、上膛储能拒绝、参数截断；V1.4 第 2～4 发送镖勾镖顺序、储弹放行次数、勾镖段/放行中止后的恢复与不重复放行、视觉精瞄等待/失败/目标变化重瞄、力环与视觉降级 |
 | check_feeder | 22（2026-11-28） | 供弹三动作、放行后立即挡回、中止挡回与确认、发序规则 |
 | check_screen_text | 124（2026-12-16） | 屏上文字表非空、GB2312 合法、一行放得下，表长与枚举一致；拒绝原因选字；事件文字越界保护；最近事件环 |
 | check_log_text | 73（2026-12-16） | 日志文字表长与枚举一致、拒绝与故障逐项顺序；整行格式；越界参数与截断 |
 | check_yaw | 16（2026-12-16） | mm 换算、从最右往左找零的方向与时限、软限位、点动不误报堵转、预设表；Flash V4 角度记录迁移到 V5 |
+| check_speed_glitch | 9（2026-12-16） | 转速拼字节单帧过滤：实测片段、真实阶跃与急加速最多晚一帧、边界值 |
 | check_vision | 7（2026-11-28） | 视觉帧往返、垃圾字节重同步、粘包拆包、CRC8/CRC16 错误丢弃、回传帧字段位置 |
 | check_tune | 43（2026-12-10） | 未找零点动与速度统计、单轴找零回 home、GOTO 统计、往返计数与停止、参数截断与找零方向固定、卸力与退出、上膛 MID 保护和储能变化即停；V1.8 未写回计数 `par_dirty`、上膛越过 MID 或未找零拒绝卸力；越过 MID 的 GOTO 按 `move_rpm` 限速、上限 `LOADER_TUNE_SLOW_MAX`；在线最高转速 `par[].speed_max` 截断到 `*_SPEED_HARD_MAX`、默认限速跟随 |
 | check_servo | 8（2026-12-10） | 调试接管角度初值等于上电脉宽、安全档内接管、已储能不接管撒放器、离开安全档清 enable 且回到安全档不自动恢复 |

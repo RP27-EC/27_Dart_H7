@@ -16,61 +16,61 @@
   "variables": [
     {
       "name": "g_servo_debug.enable",
-      "address": 603985084,
+      "address": 603985092,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_servo_debug.trig_block",
-      "address": 603985112,
+      "address": 603985120,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_servo_debug.angle_deg[0]",
-      "address": 603985088,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "g_servo_debug.angle_deg[1]",
-      "address": 603985092,
-      "ext_type": "Float",
-      "size": 4
-    },
-    {
-      "name": "g_servo_debug.angle_deg[2]",
       "address": 603985096,
       "ext_type": "Float",
       "size": 4
     },
     {
-      "name": "g_servo_debug.angle_deg[3]",
+      "name": "g_servo_debug.angle_deg[1]",
       "address": 603985100,
       "ext_type": "Float",
       "size": 4
     },
     {
-      "name": "g_servo_debug.pulse_us[0]",
+      "name": "g_servo_debug.angle_deg[2]",
       "address": 603985104,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_servo_debug.angle_deg[3]",
+      "address": 603985108,
+      "ext_type": "Float",
+      "size": 4
+    },
+    {
+      "name": "g_servo_debug.pulse_us[0]",
+      "address": 603985112,
       "ext_type": "U16",
       "size": 2
     },
     {
       "name": "g_servo_debug.pulse_us[1]",
-      "address": 603985106,
+      "address": 603985114,
       "ext_type": "U16",
       "size": 2
     },
     {
       "name": "g_servo_debug.pulse_us[2]",
-      "address": 603985108,
+      "address": 603985116,
       "ext_type": "U16",
       "size": 2
     },
     {
       "name": "g_servo_debug.pulse_us[3]",
-      "address": 603985110,
+      "address": 603985118,
       "ext_type": "U16",
       "size": 2
     },
@@ -82,7 +82,7 @@
     },
     {
       "name": "s_fsm.mode",
-      "address": 604014816,
+      "address": 604014824,
       "ext_type": "U8",
       "size": 1
     }
@@ -94,7 +94,7 @@
         "legends": [
           {
             "variable_name": "g_servo_debug.pulse_us[0]",
-            "variable_address": 603985104,
+            "variable_address": 603985112,
             "variable_type": "U16",
             "variable_size": 2,
             "curve_name": "撒放器 us",
@@ -111,7 +111,7 @@
           },
           {
             "variable_name": "g_servo_debug.pulse_us[1]",
-            "variable_address": 603985106,
+            "variable_address": 603985114,
             "variable_type": "U16",
             "variable_size": 2,
             "curve_name": "升降A us",
@@ -128,7 +128,7 @@
           },
           {
             "variable_name": "g_servo_debug.pulse_us[2]",
-            "variable_address": 603985108,
+            "variable_address": 603985116,
             "variable_type": "U16",
             "variable_size": 2,
             "curve_name": "升降B us",
@@ -145,7 +145,7 @@
           },
           {
             "variable_name": "g_servo_debug.pulse_us[3]",
-            "variable_address": 603985110,
+            "variable_address": 603985118,
             "variable_type": "U16",
             "variable_size": 2,
             "curve_name": "限位 us",
@@ -183,11 +183,11 @@
                 "label": "g_servo_debug.enable",
                 "comment": "仅安全档可接管，写0或离开安全档退出",
                 "source_name": "g_servo_debug.enable",
-                "source_address": 603985084,
+                "source_address": 603985092,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_servo_debug.enable",
-                  "variable_address": 603985084,
+                  "variable_address": 603985092,
                   "variable_type": "U8",
                   "variable_size": 1,
                   "enabled": true,
@@ -199,11 +199,11 @@
                 "label": "g_servo_debug.trig_block",
                 "comment": "1=已储能，撒放器不接管",
                 "source_name": "g_servo_debug.trig_block",
-                "source_address": 603985112,
+                "source_address": 603985120,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_servo_debug.trig_block",
-                  "variable_address": 603985112,
+                  "variable_address": 603985120,
                   "variable_type": "U8",
                   "variable_size": 1,
                   "enabled": true,
@@ -215,11 +215,11 @@
                 "label": "g_servo_debug.angle_deg[0]",
                 "comment": "撒放器 板①1路；上电500us=0°",
                 "source_name": "g_servo_debug.angle_deg[0]",
-                "source_address": 603985088,
+                "source_address": 603985096,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_servo_debug.angle_deg[0]",
-                  "variable_address": 603985088,
+                  "variable_address": 603985096,
                   "variable_type": "Float",
                   "variable_size": 4,
                   "enabled": true,
@@ -231,11 +231,11 @@
                 "label": "g_servo_debug.angle_deg[1]",
                 "comment": "升降A 板②1路；上电1500us=135°",
                 "source_name": "g_servo_debug.angle_deg[1]",
-                "source_address": 603985092,
+                "source_address": 603985100,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_servo_debug.angle_deg[1]",
-                  "variable_address": 603985092,
+                  "variable_address": 603985100,
                   "variable_type": "Float",
                   "variable_size": 4,
                   "enabled": true,
@@ -247,11 +247,11 @@
                 "label": "g_servo_debug.angle_deg[2]",
                 "comment": "升降B 板②2路；上电1500us=135°",
                 "source_name": "g_servo_debug.angle_deg[2]",
-                "source_address": 603985096,
+                "source_address": 603985104,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_servo_debug.angle_deg[2]",
-                  "variable_address": 603985096,
+                  "variable_address": 603985104,
                   "variable_type": "Float",
                   "variable_size": 4,
                   "enabled": true,
@@ -263,11 +263,11 @@
                 "label": "g_servo_debug.angle_deg[3]",
                 "comment": "限位 板②3路；上电1500us=135°",
                 "source_name": "g_servo_debug.angle_deg[3]",
-                "source_address": 603985100,
+                "source_address": 603985108,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_servo_debug.angle_deg[3]",
-                  "variable_address": 603985100,
+                  "variable_address": 603985108,
                   "variable_type": "Float",
                   "variable_size": 4,
                   "enabled": true,
@@ -289,11 +289,11 @@
                 "label": "g_servo_debug.pulse_us[0]",
                 "comment": "撒放器 实际脉宽 us",
                 "source_name": "g_servo_debug.pulse_us[0]",
-                "source_address": 603985104,
+                "source_address": 603985112,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_servo_debug.pulse_us[0]",
-                  "variable_address": 603985104,
+                  "variable_address": 603985112,
                   "variable_type": "U16",
                   "variable_size": 2,
                   "enabled": true,
@@ -305,11 +305,11 @@
                 "label": "g_servo_debug.pulse_us[1]",
                 "comment": "升降A 实际脉宽 us",
                 "source_name": "g_servo_debug.pulse_us[1]",
-                "source_address": 603985106,
+                "source_address": 603985114,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_servo_debug.pulse_us[1]",
-                  "variable_address": 603985106,
+                  "variable_address": 603985114,
                   "variable_type": "U16",
                   "variable_size": 2,
                   "enabled": true,
@@ -321,11 +321,11 @@
                 "label": "g_servo_debug.pulse_us[2]",
                 "comment": "升降B 实际脉宽 us",
                 "source_name": "g_servo_debug.pulse_us[2]",
-                "source_address": 603985108,
+                "source_address": 603985116,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_servo_debug.pulse_us[2]",
-                  "variable_address": 603985108,
+                  "variable_address": 603985116,
                   "variable_type": "U16",
                   "variable_size": 2,
                   "enabled": true,
@@ -337,11 +337,11 @@
                 "label": "g_servo_debug.pulse_us[3]",
                 "comment": "限位 实际脉宽 us",
                 "source_name": "g_servo_debug.pulse_us[3]",
-                "source_address": 603985110,
+                "source_address": 603985118,
                 "expanded": true,
                 "variable": {
                   "variable_name": "g_servo_debug.pulse_us[3]",
-                  "variable_address": 603985110,
+                  "variable_address": 603985118,
                   "variable_type": "U16",
                   "variable_size": 2,
                   "enabled": true,
@@ -379,11 +379,11 @@
                 "label": "s_fsm.mode",
                 "comment": "0安全 1手动 2半自动 3自动；测试保持0",
                 "source_name": "s_fsm.mode",
-                "source_address": 604014816,
+                "source_address": 604014824,
                 "expanded": true,
                 "variable": {
                   "variable_name": "s_fsm.mode",
-                  "variable_address": 604014816,
+                  "variable_address": 604014824,
                   "variable_type": "U8",
                   "variable_size": 1,
                   "enabled": true,

@@ -256,25 +256,25 @@
     },
     {
       "name": "s_fsm.mode",
-      "address": 604014816,
+      "address": 604014824,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "s_fsm.step",
-      "address": 604014817,
+      "address": 604014825,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "s_fsm.energy",
-      "address": 604014826,
+      "address": 604014834,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "s_fsm.output_enabled",
-      "address": 604014828,
+      "address": 604014836,
       "ext_type": "U8",
       "size": 1
     },
@@ -1208,7 +1208,7 @@
                 "label": "s_fsm",
                 "comment": "",
                 "source_name": "s_fsm",
-                "source_address": 604014816,
+                "source_address": 604014824,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -1216,11 +1216,11 @@
                     "label": "mode",
                     "comment": "0安全 1手动 2半自动；标定保持 0",
                     "source_name": "s_fsm.mode",
-                    "source_address": 604014816,
+                    "source_address": 604014824,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_fsm.mode",
-                      "variable_address": 604014816,
+                      "variable_address": 604014824,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1232,11 +1232,11 @@
                     "label": "step",
                     "comment": "0 空闲；非 0/14 时禁止去皮",
                     "source_name": "s_fsm.step",
-                    "source_address": 604014817,
+                    "source_address": 604014825,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_fsm.step",
-                      "variable_address": 604014817,
+                      "variable_address": 604014825,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1248,11 +1248,11 @@
                     "label": "energy",
                     "comment": "0未确认 1已释放 2已储能(禁止去皮)",
                     "source_name": "s_fsm.energy",
-                    "source_address": 604014826,
+                    "source_address": 604014834,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_fsm.energy",
-                      "variable_address": 604014826,
+                      "variable_address": 604014834,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -1264,11 +1264,11 @@
                     "label": "output_enabled",
                     "comment": "1=电机有输出，此时不能保存",
                     "source_name": "s_fsm.output_enabled",
-                    "source_address": 604014828,
+                    "source_address": 604014836,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_fsm.output_enabled",
-                      "variable_address": 604014828,
+                      "variable_address": 604014836,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,

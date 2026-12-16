@@ -16,13 +16,13 @@
   "variables": [
     {
       "name": "s_trigger_state",
-      "address": 603985184,
+      "address": 603985192,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "g_servo_debug.pulse_us[0]",
-      "address": 603985104,
+      "address": 603985112,
       "ext_type": "U16",
       "size": 2
     },
@@ -40,25 +40,25 @@
     },
     {
       "name": "s_fsm.mode",
-      "address": 604014816,
+      "address": 604014824,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "s_fsm.unload_step",
-      "address": 604014852,
+      "address": 604014860,
       "ext_type": "U8",
       "size": 1
     },
     {
       "name": "s_fsm.last_unload_deny",
-      "address": 604014860,
+      "address": 604014868,
       "ext_type": "U32",
       "size": 4
     },
     {
       "name": "s_fsm.retreat_active",
-      "address": 604014845,
+      "address": 604014853,
       "ext_type": "U8",
       "size": 1
     },
@@ -184,7 +184,7 @@
     },
     {
       "name": "s_fsm.energy",
-      "address": 604014826,
+      "address": 604014834,
       "ext_type": "U8",
       "size": 1
     }
@@ -196,7 +196,7 @@
         "legends": [
           {
             "variable_name": "g_servo_debug.pulse_us[0]",
-            "variable_address": 603985104,
+            "variable_address": 603985112,
             "variable_type": "U16",
             "variable_size": 2,
             "curve_name": "撒放器脉宽 us",
@@ -247,7 +247,7 @@
           },
           {
             "variable_name": "s_fsm.unload_step",
-            "variable_address": 604014852,
+            "variable_address": 604014860,
             "variable_type": "U8",
             "variable_size": 1,
             "curve_name": "卸力步骤",
@@ -264,7 +264,7 @@
           },
           {
             "variable_name": "s_fsm.retreat_active",
-            "variable_address": 604014845,
+            "variable_address": 604014853,
             "variable_type": "U8",
             "variable_size": 1,
             "curve_name": "自动送回",
@@ -319,11 +319,11 @@
                 "label": "s_trigger_state",
                 "comment": "撒放器 0锁止中 1已锁止 2打开中 3已打开；按时间推定，不代表真扣住",
                 "source_name": "s_trigger_state",
-                "source_address": 603985184,
+                "source_address": 603985192,
                 "expanded": true,
                 "variable": {
                   "variable_name": "s_trigger_state",
-                  "variable_address": 603985184,
+                  "variable_address": 603985192,
                   "variable_type": "U8",
                   "variable_size": 1,
                   "enabled": true,
@@ -335,7 +335,7 @@
                 "label": "g_servo_debug",
                 "comment": "",
                 "source_name": "g_servo_debug",
-                "source_address": 603985084,
+                "source_address": 603985092,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -343,7 +343,7 @@
                     "label": "pulse_us",
                     "comment": "",
                     "source_name": "g_servo_debug.pulse_us",
-                    "source_address": 603985104,
+                    "source_address": 603985112,
                     "expanded": true,
                     "variable": null,
                     "children": [
@@ -351,11 +351,11 @@
                         "label": "[0]",
                         "comment": "撒放器实际脉宽 us：500锁止 1041打开",
                         "source_name": "g_servo_debug.pulse_us[0]",
-                        "source_address": 603985104,
+                        "source_address": 603985112,
                         "expanded": true,
                         "variable": {
                           "variable_name": "g_servo_debug.pulse_us[0]",
-                          "variable_address": 603985104,
+                          "variable_address": 603985112,
                           "variable_type": "U16",
                           "variable_size": 2,
                           "enabled": true,
@@ -433,7 +433,7 @@
                 "label": "s_fsm",
                 "comment": "",
                 "source_name": "s_fsm",
-                "source_address": 604014816,
+                "source_address": 604014824,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -441,11 +441,11 @@
                     "label": "mode",
                     "comment": "0安全 1手动 2半自动；测试保持1",
                     "source_name": "s_fsm.mode",
-                    "source_address": 604014816,
+                    "source_address": 604014824,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_fsm.mode",
-                      "variable_address": 604014816,
+                      "variable_address": 604014824,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -457,11 +457,11 @@
                     "label": "unload_step",
                     "comment": "卸力 0无 2快下 3慢顶 4开锁 5送回",
                     "source_name": "s_fsm.unload_step",
-                    "source_address": 604014852,
+                    "source_address": 604014860,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_fsm.unload_step",
-                      "variable_address": 604014852,
+                      "variable_address": 604014860,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -473,11 +473,11 @@
                     "label": "last_unload_deny",
                     "comment": "卸力/长按打开被拒（可相加）：1未找零 2电机离线 4故障 8变力未找零 16拉力低没扣住 32拉力高疑扣住 64测力无效 128上膛不在顶",
                     "source_name": "s_fsm.last_unload_deny",
-                    "source_address": 604014860,
+                    "source_address": 604014868,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_fsm.last_unload_deny",
-                      "variable_address": 604014860,
+                      "variable_address": 604014868,
                       "variable_type": "U32",
                       "variable_size": 4,
                       "enabled": true,
@@ -489,11 +489,11 @@
                     "label": "retreat_active",
                     "comment": "1 断力前正在送回顶部，此时遥控停不了",
                     "source_name": "s_fsm.retreat_active",
-                    "source_address": 604014845,
+                    "source_address": 604014853,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_fsm.retreat_active",
-                      "variable_address": 604014845,
+                      "variable_address": 604014853,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,
@@ -917,7 +917,7 @@
                 "label": "s_fsm",
                 "comment": "",
                 "source_name": "s_fsm",
-                "source_address": 604014816,
+                "source_address": 604014824,
                 "expanded": true,
                 "variable": null,
                 "children": [
@@ -925,11 +925,11 @@
                     "label": "energy",
                     "comment": "0未知 1已释放 2已储能",
                     "source_name": "s_fsm.energy",
-                    "source_address": 604014826,
+                    "source_address": 604014834,
                     "expanded": true,
                     "variable": {
                       "variable_name": "s_fsm.energy",
-                      "variable_address": 604014826,
+                      "variable_address": 604014834,
                       "variable_type": "U8",
                       "variable_size": 1,
                       "enabled": true,

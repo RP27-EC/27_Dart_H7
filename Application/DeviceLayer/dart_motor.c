@@ -16,6 +16,7 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "dart_motor.h"
+#include "speed_glitch.h"
 #include "cmsis_os.h"
 
 /* Private variables ---------------------------------------------------------*/
@@ -61,6 +62,9 @@ static Motor_RM_Ctrl_Info_t s_ctrl[DART_MOTOR_NUM];  /* 未使用模板内置闭
 /* CAN1 0x200 组：L/R/变力；CAN2 0x200 组：Yaw */
 static Motor_RM_Group_t s_group_can1;
 static Motor_RM_Group_t s_group_can2;
+
+/* Yaw 转速反馈拼字节过滤，CAN 中断写；drop_cnt 可在 MemRW3 观察 */
+static speed_glitch_t s_yaw_spd_glitch;
 
 /* 各电机输出限幅 raw */
 static const float s_out_max[DART_MOTOR_NUM] = {
@@ -119,6 +123,24 @@ void Dart_Motor_Init(void)
         s_state[motor_index].offline_cnt     = DART_MOTOR_OFFLINE_CNT + 1U;
         s_state[motor_index].status          = DEV_OFFLINE;
         s_tx[motor_index].torque             = 0.0f;
+    }
+}
+
+/**
+ * @brief  解析一帧电调反馈(CAN 接收中断)
+ * @param  id     电机编号
+ * @param  rx_buf 8 字节数据
+ * @retval 无
+ * @note   Yaw 2006 实测有单帧约 256 rpm 毛刺，在此过滤；其余电机未测，不处理
+ */
+void Dart_Motor_Rx(dart_motor_id_e id, uint8_t *rx_buf)
+{
+    if (id >= DART_MOTOR_NUM) {
+        return;
+    }
+    g_dart_motor[id].rx(&g_dart_motor[id], rx_buf);
+    if (id == DART_MOTOR_YAW) {
+        s_rx[id].encoder_speed = Speed_Glitch_Filter(&s_yaw_spd_glitch, s_rx[id].encoder_speed);
     }
 }
 

@@ -42,6 +42,7 @@ extern Motor_RM_t g_dart_motor[DART_MOTOR_NUM];
 /* Exported functions --------------------------------------------------------*/
 void Dart_Motor_Init(void);
 void Dart_Motor_Heart_Beat(void);
+void Dart_Motor_Rx(dart_motor_id_e id, uint8_t *rx_buf);
 bool Dart_Motor_Is_Online(dart_motor_id_e id);
 bool Dart_Motor_All_Online(void);
 int32_t Dart_Motor_Get_Encoder_Sum(dart_motor_id_e id);

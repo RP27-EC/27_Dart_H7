@@ -322,28 +322,30 @@
 /* 平 Yaw 2006(CAN2 0x204) -------------------------------------------------*/
 #define YAW_DIR_SIGN                 (-1)      /* 零点在最右，往左为正 */
 #define YAW_CNT_PER_MM               (73728.0f)/* 8192*36/4，丝杠导程 4mm */
-#define YAW_ZERO_SPEED               (-2500.0f)/* 逻辑值，往最右撞限位 */
-#define YAW_ZERO_OUT_MAX             (9000.0f) /* 2006 上限内，实际受 PID 限制 */
+/* NOTE: 2026-12-16 实调：同参数连续 3 次零点差 0.055 mm；1500 rpm 比 500
+ *       深约 0.5 mm，找零转速与电流上限定下后不要再改 */
+#define YAW_ZERO_SPEED               (-2000.0f)/* 实调，往最右撞限位 */
+#define YAW_ZERO_OUT_MAX             (2500.0f) /* 实调，须 > 堵转门限 */
 #define YAW_ZERO_SPD_KP              (1.0f)    /* 找零速度环，26 值 */
 #define YAW_ZERO_SPD_KI              (0.1f)
 #define YAW_ZERO_SPD_IMAX            (10000.0f)
 #define YAW_STALL_OUT_MIN            (1000.0f) /* 26：|指令|≥1000 */
 #define YAW_STALL_SPEED_MAX          (50.0f)   /* 26：转速≤50 rpm */
 /* NOTE: 2026-12-16 手转两端：6730172 / 6606101 count = 91.3 / 89.6 mm，
- * 尺量 89 mm；碰停位置差 1.7 mm，限位按短的留量，找零后再复核 */
+ * 图纸 89 mm；碰停位置差 1.7 mm，限位按短的留量；10 mm 已用尺核对 */
 #define YAW_MM_MIN                   (2.0f)    /* 软限位 mm，离右端 2mm */
 #define YAW_MM_MAX                   (87.0f)   /* 软限位 mm，离左端约 2.6mm */
 #define YAW_MM_CENTER                (44.5f)   /* 软限位中点 mm */
 #define YAW_ZERO_BACKOFF_MM          (5.0f)    /* 找零后回退到 mm，软限位内留 3mm */
-#define YAW_SPEED_MAX                (8000.0f) /* 最大转速 rpm */
+#define YAW_SPEED_MAX                (8000.0f) /* 实调，50mm 3.7s，冲过<1um */
 #define YAW_SPEED_HARD_MAX           (YAW_SPEED_MAX) /* 调参最高速上限 rpm */
 #define YAW_ARRIVE_ERR               (737.0f)  /* 到位误差 count≈0.01mm，待调 */
 #define YAW_ARRIVE_SPEED             (50.0f)   /* 到位转速 rpm */
 #define YAW_ARRIVE_HOLD_MS           (100U)    /* 到位持续 */
-#define YAW_ZERO_TIMEOUT_MS          (40000U)  /* 最左到最右约 20s，留 1 倍 */
+#define YAW_ZERO_TIMEOUT_MS          (40000U)  /* 最左到最右约 25s，留 0.6 倍 */
 #define YAW_MOVE_TIMEOUT_MS          (5000U)   /* 运动超时下限，实际按距离放大 */
 #define YAW_HOLD_STALL_ERR           (5000)    /* 保持卡死误差≈0.07mm，<点动超前 */
-#define YAW_JOG_LEAD_MAX             (10000)   /* 点动超前≈0.14mm，≥满杆转速/kp */
+#define YAW_JOG_LEAD_MAX             (20000)   /* 点动超前≈0.27mm，≥满杆转速/kp */
 #define YAW_JOG_GAIN                 (-0.00001f)/* 右推往右；满杆≈6.6mm/s */
 
 /* PID(26 源码初值：外环 位置->转速，内环 转速->电流) ---------------------*/
@@ -355,8 +357,8 @@
 #define TENSION_SPD_KP               (10.0f)
 #define TENSION_SPD_KI               (0.1f)
 #define TENSION_SPD_IMAX             (10000.0f)
-#define YAW_POS_KP                   (0.4f)
-#define YAW_SPD_KP                   (13.0f)
+#define YAW_POS_KP                   (0.2f)    /* 实调，26 值 0.4 */
+#define YAW_SPD_KP                   (13.0f)   /* 实调，pos_kp 0.4 时 5、8 会持续抖 */
 #define YAW_SPD_KI                   (0.2f)
 #define YAW_SPD_IMAX                 (10000.0f)
 
