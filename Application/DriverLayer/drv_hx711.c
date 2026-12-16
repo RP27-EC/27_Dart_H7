@@ -20,30 +20,39 @@
 #define HX711_PULSE_A128       (25u)   /* 24 位数据 + 1 个选通道 */
 
 /* Private variables ---------------------------------------------------------*/
-static uint32_t cycles_per_us;   /* DWT 每微秒周期数 */
+static uint32_t cycles_per_us;   /* 内核时钟每微秒周期数 */
 
 /* Private functions ---------------------------------------------------------*/
+/**
+ * @brief  用 SysTick 当前值作微秒延时，关中断时也走
+ * @note   NOTE: 不能用 DWT->CYCCNT：J-Link 断开时会清 DEMCR.TRCENA，
+ *         计数停住，曾在关中断的等待里把整个主控卡死(2026-12-17)。
+ *         guard 兜底：SysTick 没开时也能退出，每圈不少于 1 个周期。
+ */
 static void hx711_delay_us(uint32_t us)
 {
-	uint32_t start = DWT->CYCCNT;
-	uint32_t wait  = us * cycles_per_us;
+	uint32_t wait   = us * cycles_per_us;
+	uint32_t guard  = wait;
+	uint32_t last   = SysTick->VAL;
+	uint32_t passed = 0u;
+	uint32_t val;
 
-	while ((DWT->CYCCNT - start) < wait)
+	while ((passed < wait) && (guard > 0u))
 	{
+		val = SysTick->VAL;     /* 向下计数，过 0 重装 LOAD */
+		passed += (last >= val) ? (last - val) : (last + SysTick->LOAD + 1u - val);
+		last = val;
+		guard--;
 	}
 }
 
 /* Exported functions --------------------------------------------------------*/
 /**
- * @brief  打开 DWT 周期计数器作微秒延时(调度器启动前调用一次)
- * @note   Cortex-M7 的 DWT 需先写 LAR 解锁才能使能 CYCCNT。
+ * @brief  计算微秒延时的换算(调度器启动前调用一次)
+ * @note   延时用 SysTick，由 FreeRTOS 启动调度器时打开，时钟为内核时钟。
  */
 void HX711_DelayInit(void)
 {
-	CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
-	DWT->LAR = 0xC5ACCE55u;
-	DWT->CYCCNT = 0u;
-	DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
 	cycles_per_us = SystemCoreClock / 1000000u;
 	if (cycles_per_us == 0u)
 	{

@@ -205,7 +205,7 @@ static void Loadcell_Handle_Cmd(void)
 
 /* Exported functions --------------------------------------------------------*/
 /**
- * @brief  测力初始化：配置两路引脚与 DWT 微秒延时(调度器启动前)
+ * @brief  测力初始化：配置两路引脚与微秒延时(调度器启动前)
  */
 void Loadcell_Init(void)
 {
