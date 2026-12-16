@@ -118,7 +118,7 @@
  * 窗口须长于通信周期 10 ms，并远小于超时 */
 #define DART_WDG_WINDOW_MS           (100U) /* 存活检查窗口 ms */
 #define DART_AUTO_ZERO_ENABLE        (1)    /* 方向已实测，自动找零 */
-#define DART_AUTO_PRESET_ENABLE      (1)    /* 找零后变力自动去记忆点 */
+#define DART_AUTO_PRESET_ENABLE      (1)    /* 找零后变力、Yaw 自动去记忆点 */
 #define DART_BUZZER_ENABLE           (0)    /* 1:板载蜂鸣器提示音，暂关 */
 
 /* 模块开关：视觉帧格式与视觉组约定前保持 0 */

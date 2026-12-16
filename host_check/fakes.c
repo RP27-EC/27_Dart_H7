@@ -44,6 +44,8 @@ int            g_step_log_n = 0;                /* 序列长度 */
 int            g_park_log_n = 0;                /* 收机日志条数 */
 int32_t        g_park_last = -1;                /* 最近收机日志 arg */
 bool           g_preset_valid = false;          /* 变力预设表已设置 */
+int            g_yaw_preset_n = 0;              /* Yaw 去记忆点请求次数 */
+uint8_t        g_yaw_preset_shot = 0U;          /* Yaw 最近请求的发序 */
 int            g_preset_req_n = 0;              /* 去记忆点请求次数 */
 uint8_t        g_preset_last_shot = 0U;         /* 最近请求的发序 */
 int            g_preset_log_n = 0;              /* 去记忆点日志条数 */
@@ -104,6 +106,8 @@ void Fakes_Reset(void)
     g_park_log_n = 0;
     g_park_last = -1;
     g_preset_valid = false;
+    g_yaw_preset_n = 0;
+    g_yaw_preset_shot = 0U;
     g_preset_req_n = 0;
     g_preset_last_shot = 0U;
     g_preset_log_n = 0;
@@ -236,6 +240,15 @@ void Tension_Force_Freeze(uint32_t now) { (void)now; g_force_freeze_cnt++; }
 void Tension_Force_Note_Small(void) { g_force_small_cnt++; }
 mech_axis_t *Yaw_Axis(void) { return &g_yaw_axis; }
 bool Yaw_Request_Shot(uint8_t shot_no, uint32_t now) { (void)shot_no; (void)now; g_yaw_req_cnt++; return g_yaw_axis.zeroed; }
+bool Yaw_Request_Preset(uint8_t shot_no, uint32_t now)
+{
+    (void)now;
+    if (!g_yaw_axis.zeroed || !g_preset_valid) return false;
+    g_yaw_preset_n++;
+    g_yaw_preset_shot = shot_no;
+    g_yaw_axis.status = MECH_AXIS_MOVING;
+    return true;
+}
 bool Yaw_Aim_Wanted(void) { return g_aim_wanted; }
 bool Yaw_Aim_Start(uint32_t now) { (void)now; g_aim_state = YAW_AIM_RUN; return true; }
 void Yaw_Aim_Cancel(void) { g_aim_state = YAW_AIM_IDLE; }

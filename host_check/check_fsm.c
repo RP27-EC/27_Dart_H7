@@ -702,6 +702,36 @@ static void Check_Auto_Preset(void)
     Tension_Axis()->status = MECH_AXIS_ARRIVED;
     Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
     CHECK(g_preset_req_n == 1, "退出调参后应去记忆点");
+
+    /* Yaw 同理，且两轴互不等待 */
+    Boot();
+    g_preset_valid = true;
+    Tension_Axis()->zeroed = false;
+    Yaw_Axis()->zeroed = false;
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    CHECK((g_zero_req_cnt[2] == 1) && (g_yaw_preset_n == 0), "Yaw 找零未完成不应去记忆点");
+    Yaw_Axis()->zeroed = true;
+    Yaw_Axis()->status = MECH_AXIS_MOVING;
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    CHECK(g_yaw_preset_n == 0, "Yaw 回 home 途中不应去记忆点");
+    Yaw_Axis()->status = MECH_AXIS_ARRIVED;
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    CHECK((g_yaw_preset_n == 1) && (g_yaw_preset_shot == 1U) && (g_preset_req_n == 0),
+          "Yaw 找零到位后去第 1 发记忆点，不等变力");
+    Yaw_Axis()->status = MECH_AXIS_ARRIVED;
+    Tick(RC_LEVER_DOWN, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    CHECK(g_yaw_preset_n == 1, "Yaw 每次上电只自动去一次");
+
+    Boot();
+    Yaw_Axis()->zeroed = false;
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    Yaw_Axis()->zeroed = true;
+    Yaw_Axis()->status = MECH_AXIS_ARRIVED;
+    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
+    CHECK((g_yaw_preset_n == 0) && (g_preset_log_n == 1) && (g_preset_log_last == 0),
+          "Yaw 无预设表时不动并记日志 arg=0");
 }
 
 /* 手动 S2 上按住拨轮上拨 ms 毫秒：首周期给边沿事件，之后只有电平 */

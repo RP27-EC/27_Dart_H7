@@ -136,10 +136,15 @@ int main(void)
     CHECK((y->status == MECH_AXIS_HOLD) && (Dart_Abs_F(Yaw_Get_Mm() - 57.25f) < 0.2f), "满杆 0.5 s 约走 7.25 mm，不误报堵转");
 
     printf("3. 预设表\n");
+    i = (uint32_t)y->target;
+    CHECK(!Yaw_Request_Preset(1U, s_now) && (y->target == (int32_t)i), "预设表没设置过，找零后不自动去");
     mm[0] = 20.0f; mm[1] = 30.0f; mm[2] = 40.0f; mm[3] = 86.0f;
     CHECK(!Yaw_Set_Shot_Table(mm, 2.0f), "任一发越限整组不改");
     CHECK(Yaw_Set_Shot_Table(mm, 0.5f) && Yaw_Request_Shot(2U, s_now) && (y->target == (int32_t)(30.5f * YAW_CNT_PER_MM)),
           "目标 = 单发 + 整体偏置");
+    CHECK(Yaw_Request_Preset(1U, s_now) && (y->target == (int32_t)(20.5f * YAW_CNT_PER_MM)) && !Yaw_Request_Preset(5U, s_now),
+          "设置过后可去预设，发序非法拒绝");
+    (void)Yaw_Request_Shot(2U, s_now);
 
     printf("3b. 记位\n");
     (void)Wait_Arrived(30000U);

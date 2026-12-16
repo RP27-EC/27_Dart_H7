@@ -161,6 +161,7 @@ typedef struct {
     uint32_t       open_hold_tick;   /* 长按起点 ms */
     bool           auto_zero_done;   /* 本次上电已自动找零 */
     bool           preset_pending;   /* 变力找零后待去记忆点 */
+    bool           yaw_preset_pending; /* Yaw 找零后待去记忆点 */
     uint8_t        drop_shot;        /* 已放行储弹的发序，0=无 */
     uint8_t        manual_feed_act;  /* 手动单测下一动作 */
     uint8_t        degrade_mask;     /* 本发降级位 */

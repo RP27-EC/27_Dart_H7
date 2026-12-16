@@ -1150,7 +1150,7 @@ static void Fsm_Auto_Zero(uint32_t now)
         s_fsm.preset_pending = Mech_Axis_Request_Zero(Tension_Axis(), now);
     }
     if (!Yaw_Axis()->zeroed) {
-        (void)Mech_Axis_Request_Zero(Yaw_Axis(), now);
+        s_fsm.yaw_preset_pending = Mech_Axis_Request_Zero(Yaw_Axis(), now);
     }
 #else
     (void)now;
@@ -1158,27 +1158,34 @@ static void Fsm_Auto_Zero(uint32_t now)
 }
 
 /**
- * @brief  变力本次上电找零完成并回到 home 后，自动去下一发记忆点
- * @note   只按位置走、不启动力闭环；调参接管、单发/卸力进行中等待；
- *         只尝试一次，预设表未设置过(占位值)则不动并记日志 arg=0。
+ * @brief  轴已找零并停在 home(或保持)，可以去记忆点
+ */
+static bool Fsm_Preset_Axis_Idle(const mech_axis_t *axis)
+{
+    return axis->zeroed && ((axis->status == MECH_AXIS_ARRIVED) || (axis->status == MECH_AXIS_HOLD));
+}
+
+/**
+ * @brief  变力、Yaw 本次上电找零完成并回到 home 后，各自自动去下一发记忆点
+ * @note   变力只按位置走、不启动力闭环；调参接管、单发/卸力进行中等待；
+ *         每轴只尝试一次，预设表未设置过(占位值)则不动并记日志 arg=0。
  *         储能状态不作条件：去预设点与单发流程调预紧相同，不会释放。
  */
 static void Fsm_Auto_Preset(uint32_t now)
 {
 #if DART_AUTO_PRESET_ENABLE
-    const mech_axis_t *ten = Tension_Axis();
-    bool ok;
-
-    if (!s_fsm.preset_pending || (g_dart_tune.enable != 0U) ||
-        (s_fsm.step != SHOT_IDLE) || (s_fsm.unload_step != UNLOAD_IDLE) ||
-        !ten->zeroed ||
-        ((ten->status != MECH_AXIS_ARRIVED) && (ten->status != MECH_AXIS_HOLD))) {
+    if ((g_dart_tune.enable != 0U) || (s_fsm.step != SHOT_IDLE) || (s_fsm.unload_step != UNLOAD_IDLE)) {
         return;
     }
-    s_fsm.preset_pending = false;
-    ok = (s_fsm.shot_no >= 1U) && (s_fsm.shot_no <= DART_SHOT_MAX) &&
-         Tension_Request_Preset(s_fsm.shot_no, now);
-    (void)Log_Event(LOG_EVT_PRESET, ok ? 1 : 0);
+    /* 发序非法时由各轴请求函数拒绝 */
+    if (s_fsm.preset_pending && Fsm_Preset_Axis_Idle(Tension_Axis())) {
+        s_fsm.preset_pending = false;
+        (void)Log_Event(LOG_EVT_PRESET, Tension_Request_Preset(s_fsm.shot_no, now) ? 1 : 0);
+    }
+    if (s_fsm.yaw_preset_pending && Fsm_Preset_Axis_Idle(Yaw_Axis())) {
+        s_fsm.yaw_preset_pending = false;
+        (void)Log_Event(LOG_EVT_PRESET, Yaw_Request_Preset(s_fsm.shot_no, now) ? 1 : 0);
+    }
 #else
     (void)now;
 #endif
@@ -1267,6 +1274,7 @@ void Dart_Fsm_Init(void)
     s_fsm.open_hold_tick = 0U;
     s_fsm.auto_zero_done = false;
     s_fsm.preset_pending = false;
+    s_fsm.yaw_preset_pending = false;
     s_fsm.drop_shot = 0U;
     s_fsm.manual_feed_act = (uint8_t)FEEDER_ACT_LOWER;
     s_fsm.degrade_mask = 0U;

@@ -55,6 +55,7 @@ bool Yaw_Request_Shot(uint8_t shot_no, uint32_t now);
 void Yaw_Get_Shot_Table(float mm[DART_SHOT_MAX], float *all_mm);
 bool Yaw_Check_Shot_Table(const float mm[DART_SHOT_MAX], float all_mm);
 bool Yaw_Set_Shot_Table(const float mm[DART_SHOT_MAX], float all_mm);
+bool Yaw_Request_Preset(uint8_t shot_no, uint32_t now);
 yaw_teach_e Yaw_Teach_Shot(uint8_t shot_no);
 void Yaw_Jog_Mm(float delta_mm);
 float Yaw_Get_Mm(void);

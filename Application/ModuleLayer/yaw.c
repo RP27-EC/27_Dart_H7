@@ -71,6 +71,7 @@ static const mech_axis_cfg_t s_yaw_cfg = {
 /* 每发目标位置 mm，下标 0~3 对应第 1~4 发；上电取配置表或 Flash，屏可改 */
 static float s_yaw_shot_mm[DART_SHOT_MAX] = YAW_SHOT_MM_TABLE;
 static float s_yaw_all_mm;     /* 四发整体偏置 mm */
+static bool  s_preset_set;     /* 预设表被设置过(非占位值) */
 
 static mech_axis_t s_yaw_axis;
 static float s_jog_remainder;   /* 点动未满 1count 的余量 */
@@ -286,7 +287,19 @@ bool Yaw_Set_Shot_Table(const float mm[DART_SHOT_MAX], float all_mm)
         s_yaw_shot_mm[i] = mm[i];
     }
     s_yaw_all_mm = all_mm;
+    s_preset_set = true;
     return true;
+}
+
+/**
+ * @brief  去第 shot_no 发预设位置，预设表须设置过
+ * @param  shot_no 发序 1~4
+ * @retval false 发序非法、预设未设置(无 Flash 记录且屏未写)或轴不接受
+ * @note   用于上电找零后自动到位；单发流程仍走 Yaw_Request_Shot
+ */
+bool Yaw_Request_Preset(uint8_t shot_no, uint32_t now)
+{
+    return s_preset_set && Yaw_Request_Shot(shot_no, now);
 }
 
 /**
