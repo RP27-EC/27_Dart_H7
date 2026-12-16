@@ -264,8 +264,8 @@
 #define LOADER_STALL_SPEED_MAX       (10.0f)   /* 26：转速≤10 rpm */
 #define LOADER_POS_UP                (20000)   /* 回升位=找零后回转量 count，待确认 */
 #define LOADER_POS_MID               (260000)  /* 实测约28万碰到滑台，留2万；滑台加长后 */
-#define LOADER_POS_DOWN              (1235500) /* 实测：滑台加长后目视对齐，129N；待实扣 */
-#define LOADER_POS_CATCH             (LOADER_POS_DOWN) /* 卸力接住位 count，同锁止位；新位置待实测 */
+#define LOADER_POS_DOWN              (1235500) /* 实测：滑台加长后目视对齐，锁后约135N，实扣过 */
+#define LOADER_POS_CATCH             (LOADER_POS_DOWN) /* 卸力接住位 count，同锁止位；实测接得住 */
 /* 勾镖：越过剪叉送下的镖再回勾；占位=UP(不动)，实测后填写 */
 #define LOADER_POS_HOOK_PASS         (LOADER_POS_UP)   /* 越过镖位 count，待实测 */
 #define LOADER_POS_HOOK_BACK         (LOADER_POS_UP)   /* 回勾位 count，待实测 */
