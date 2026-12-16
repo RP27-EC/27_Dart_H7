@@ -3,8 +3,8 @@
  * @file    mech_axis.c
  * @author  RobotPilots 镖架电控
  * @brief   单电机位置轴实现
- * @version V0.5
- * @date    2026-12-10
+ * @version V0.6
+ * @date    2026-12-17
  ******************************************************************************
  * @attention
  *  串级：位置误差 -> 位置环 -> 目标转速(限 speed_limit)
@@ -12,6 +12,7 @@
  *  PID 误差由本文件计算后写入 err，再调用 single_pid_ctrl。
  *  V0.2：到位/找零/堵转判定改用 RAM 参数；新增运动统计(只观测)。
  *  V0.3：ARRIVED 加保持死区 hold_band(见 mech_axis.h 第 14 条)。
+ *  V0.6：HOLD(摇杆停住、中止后保持)也用保持死区。
  *
  * Copyright 2026 RobotPilots
  ******************************************************************************
@@ -71,10 +72,10 @@ static float Mech_Axis_Position_Loop(mech_axis_t *axis)
 }
 
 /**
- * @brief  到位保持：死区内松开，超出 2 倍死区恢复位置闭环
+ * @brief  到位/保持：死区内松开，超出 2 倍死区恢复位置闭环
  * @retval 输出 raw
  */
-static float Mech_Axis_Arrived_Loop(mech_axis_t *axis)
+static float Mech_Axis_Hold_Loop(mech_axis_t *axis)
 {
     float err_abs;
 
@@ -353,7 +354,7 @@ void Mech_Axis_Step(mech_axis_t *axis, uint32_t now)
             break;
 
         case MECH_AXIS_HOLD:
-            axis->output = Mech_Axis_Position_Loop(axis);
+            axis->output = Mech_Axis_Hold_Loop(axis);
             /* 目标追不上(如点动顶死)才判卡死；正常承载保持误差小，不判 */
             if (cfg->stall_check_in_move &&
                 (Dart_Abs_F((float)(axis->target - axis->pos)) > (float)cfg->hold_stall_err)) {
@@ -366,7 +367,7 @@ void Mech_Axis_Step(mech_axis_t *axis, uint32_t now)
             break;
 
         case MECH_AXIS_ARRIVED:
-            axis->output = Mech_Axis_Arrived_Loop(axis);
+            axis->output = Mech_Axis_Hold_Loop(axis);
             Mech_Axis_Stat_Hold(axis);
             break;
 
@@ -401,7 +402,7 @@ void Mech_Axis_Step(mech_axis_t *axis, uint32_t now)
             axis->output = 0.0f;
             break;
     }
-    if (axis->status != MECH_AXIS_ARRIVED) {
+    if ((axis->status != MECH_AXIS_ARRIVED) && (axis->status != MECH_AXIS_HOLD)) {
         axis->hold_relaxed = false;
     }
 

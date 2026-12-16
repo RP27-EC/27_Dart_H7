@@ -198,6 +198,37 @@ int main(void)
     CHECK((s_axis.status == MECH_AXIS_ARRIVED) && !s_axis.hold_relaxed && (s_out > 0.0f),
           "死区 0 时到位仍闭环出力(与 V0.2 相同)");
 
+    printf("6b. 摇杆停住后的保持死区(V0.6)\n");
+    Setup_Cfg(100000, &s_cfg_band);
+    Mech_Axis_Jog(&s_axis, 5000);
+    s_rpm = 800.0f;
+    Step_N(1U);
+    CHECK(!s_axis.hold_relaxed && (s_out > 0.0f), "摇杆推动中正常出力");
+    s_enc = 105000 - 403;                    /* 实测最紧处停住差 403 */
+    Step_N(1U);
+    CHECK(!s_axis.hold_relaxed, "还在转时不松开");
+    s_rpm = 0.0f;
+    Step_N(3000U);
+    CHECK((s_axis.status == MECH_AXIS_HOLD) && s_axis.hold_relaxed && (s_out == 0.0f) &&
+          (s_axis.spd_pid.integral == 0.0f), "停稳后松开、输出 0、积分不累积");
+    s_enc = 105000 - 2500;
+    Step_N(1U);
+    CHECK(!s_axis.hold_relaxed && (s_out > 0.0f), "保持中被拉偏超 2 倍死区应往回出力");
+    s_enc = 105000;
+    Step_N(1U);
+    Mech_Axis_Jog(&s_axis, 5000);
+    Step_N(1U);
+    CHECK(!s_axis.hold_relaxed && (s_out > 0.0f), "松开后再推摇杆马上出力");
+    s_rpm = 3000.0f;
+    Mech_Axis_Hold(&s_axis);
+    Step_N(1U);
+    CHECK(!s_axis.hold_relaxed && (s_out < 0.0f), "高速中急停先刹车，不直接松开");
+    Setup(1235500);                          /* 上膛死区 0：带簧保持不能松 */
+    s_enc = 1235500 - 95;
+    Step_N(3000U);
+    CHECK((s_axis.status == MECH_AXIS_HOLD) && !s_axis.hold_relaxed && (s_out > 0.0f),
+          "死区 0 的轴保持时持续出力");
+
     printf("7. 故障转保持(带载中途故障后受控回退用)\n");
     {
         float out_fault;

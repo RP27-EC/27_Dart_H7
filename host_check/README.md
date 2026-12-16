@@ -128,7 +128,7 @@ gcc -std=c99 -Wall -I host_check/stubs -I Application/ConfigLayer -I Application
 | check_vision | 7（2026-11-28） | 视觉帧往返、垃圾字节重同步、粘包拆包、CRC8/CRC16 错误丢弃、回传帧字段位置 |
 | check_tune | 43（2026-12-10） | 未找零点动与速度统计、单轴找零回 home、GOTO 统计、往返计数与停止、参数截断与找零方向固定、卸力与退出、上膛 MID 保护和储能变化即停；V1.8 未写回计数 `par_dirty`、上膛越过 MID 或未找零拒绝卸力；越过 MID 的 GOTO 按 `move_rpm` 限速、上限 `LOADER_TUNE_SLOW_MAX`；在线最高转速 `par[].speed_max` 截断到 `*_SPEED_HARD_MAX`、默认限速跟随 |
 | check_servo | 8（2026-12-10） | 调试接管角度初值等于上电脉宽、安全档内接管、已储能不接管撒放器、离开安全档清 enable 且回到安全档不自动恢复 |
-| check_axis | 31 | 通用轴；V0.3 到位保持死区；V0.4 故障转保持 |
+| check_axis | 38（2026-12-17） | 通用轴；V0.3 到位保持死区；V0.4 故障转保持；V0.6 摇杆停住后的保持死区 |
 | check_link24g | 全部通过 | 2.4G 帧 |
 | check_force_ctrl | 33 | 单向逼近、超调回退、稳定计时、漂移重调、各类失败、参数拒绝、NaN；V1.7 去极值均值、尖峰注入（调节/稳定/就绪三阶段）、出带确认、持续偏离仍修正 |
 | check_loadcell | 36 | 换算与方向、未标定/未去皮、饱和、卡低、超时、双路一致性、平均与标定、峰峰值与采样率统计、已标定通道去皮/标定加锁 |

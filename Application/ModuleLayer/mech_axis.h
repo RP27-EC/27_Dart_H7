@@ -3,8 +3,8 @@
  * @file    mech_axis.h
  * @author  RobotPilots 镖架电控
  * @brief   单电机位置轴：堵转找零、串级位置控制、到位/超时/堵转判定
- * @version V0.5
- * @date    2026-12-10
+ * @version V0.6
+ * @date    2026-12-17
  ******************************************************************************
  * @attention
  *  上膛、变力、Yaw 三个机构共用本对象，差异只在配置表。
@@ -30,7 +30,7 @@
  *     FAULT 结束时把本次结果写入 last_*；中途 Hold/新请求则本次作废。
  * 13. TUNE_SPEED 未找零时不受软限位约束，只靠 tune_out_max 限电流和
  *     调用方限时；已找零时仍在软限位处转为保持。
- * 14. 保持死区(V0.3)：hold_band>0 时，ARRIVED 下 |误差|≤hold_band 且
+ * 14. 保持死区(V0.3，V0.6 起 HOLD 也用)：hold_band>0 时，ARRIVED/HOLD 下 |误差|≤hold_band 且
  *     |转速|≤arrive_speed 即松开(输出 0、清积分)，由机构自锁承载；
  *     |误差|>2×hold_band 时恢复位置闭环。用于自锁丝杆，避免静摩擦下
  *     速度环积分饱和造成大保持电流。2×hold_band 须小于 arrive_err，
@@ -120,7 +120,7 @@ typedef struct {
     float    spd_kp;              /* 速度环 Kp */
     float    spd_ki;              /* 速度环 Ki */
     float    spd_imax;            /* 速度环积分限幅 */
-    int32_t  hold_band;           /* 到位松开死区 count，0关 */
+    int32_t  hold_band;           /* 到位/保持松开死区，0关 */
 } mech_axis_cfg_t;
 
 /**
@@ -184,7 +184,7 @@ typedef struct {
     float    stall_speed_max;     /* 堵转转速门限 rpm */
     float    tune_out_max;        /* 速度调试限幅 raw */
     int32_t  hold_band;           /* 松开死区 count，可在线改 */
-    bool     hold_relaxed;        /* 1 到位已松开(输出0) */
+    bool     hold_relaxed;        /* 1 已松开(输出0) */
     mech_axis_stat_t stat;        /* 运动统计，只读 */
     bool     mv_on;               /* 统计：运动进行中 */
     bool     mv_in;               /* 统计：已进过到位带 */
