@@ -70,7 +70,8 @@ C565 = {k: rgb565(v) for k, v in C.items()}
 # ---- 页面 -------------------------------------------------------------------
 # 页面 ID 顺序即文件顺序；keybdB 沿用 26 工程系统键盘页
 PAGE_ORDER = ['start', 'main', 'shot', 'diag', 'rec', 'chk', 'keybdB', 'sys', 'cover',
-              'help1', 'help2', 'help3', 'help4']
+              'help1', 'help2', 'help3', 'help4', 'help5', 'help6', 'help7', 'help8',
+              'help9', 'help10', 'help11', 'help12']
 PID = {n: i for i, n in enumerate(PAGE_ORDER)}
 
 TITLE = {
@@ -80,10 +81,18 @@ TITLE = {
     'rec':   '最近记录',
     'chk':   '赛前检查',
     'sys':   '系统',
-    'help1': '遥控器 1/4',
-    'help2': '操作流程 2/4',
-    'help3': '串口屏 3/4',
-    'help4': '安全规则 4/4',
+    'help1': '使用说明 · 目录',
+    'help2': '遥控器 2/12',
+    'help3': '打一发 3/12',
+    'help4': '停、卸力 4/12',
+    'help5': '调准和看屏 5/12',
+    'help6': '没收机就断电 6/12',
+    'help7': '扣着断电 7/12',
+    'help8': '遥控断、屏断 8/12',
+    'help9': '拨了没反应 9/12',
+    'help10': '电机故障 10/12',
+    'help11': '镖没出去 11/12',
+    'help12': '安全和规则 12/12',
 }
 
 # 输入框统一高度
@@ -260,12 +269,23 @@ PAGES['sys'] = dict(widgets=[
     wd('tmr', 'tm1', None, tim=1000),
 ])
 
-# help1~help4：使用说明，内容全画在背景里
-HELP = ['help1', 'help2', 'help3', 'help4']
+# help1~help12：使用说明，内容全画在背景里。help1 为目录，点条目直达；
+# 主控只认识 0~12 页，help5 起进页时按 help1 上报(见 build_hmi.build_help)
+HELP = ['help%d' % i for i in range(1, 13)]
+HELP_TOC = [  # (列, 行, 目标页, 文字)；左列平时用，右列应急
+    (0, 0, 'help2', '遥控器怎么拨'), (0, 1, 'help3', '打一发'), (0, 2, 'help4', '停下、卸力、收机'),
+    (0, 3, 'help5', '调准和看屏'), (0, 4, 'help12', '安全和规则'),
+    (1, 0, 'help6', '没收机就断电了'), (1, 1, 'help7', '扣着时断电、死机'), (1, 2, 'help8', '遥控断、屏断'),
+    (1, 3, 'help9', '拨了没反应'), (1, 4, 'help10', '电机掉线、卡住'), (1, 5, 'help11', '镖没出去'),
+]
 for i, p in enumerate(HELP):
     _w = [BACK]
-    if i > 0:
-        _w.append(wd('btn', 'b_prev', (300, 2, 84, 30), label='上一页', to=HELP[i - 1]))
-    if i < len(HELP) - 1:
-        _w.append(wd('btn', 'b_next', (390, 2, 84, 30), label='下一页', to=HELP[i + 1]))
+    if i == 0:
+        for k, (col, row, to, lab) in enumerate(HELP_TOC):
+            _w.append(wd('btn', 'b_t%d' % k, (8 + col * 236, 62 + row * 34, 228, 30), label=lab, to=to))
+    else:
+        _w.append(wd('btn', 'b_toc', (262, 2, 62, 30), label='目录', to='help1'))
+        _w.append(wd('btn', 'b_prev', (330, 2, 70, 30), label='上一页', to=HELP[i - 1]))
+    if 0 < i < len(HELP) - 1:
+        _w.append(wd('btn', 'b_next', (406, 2, 70, 30), label='下一页', to=HELP[i + 1]))
     PAGES[p] = dict(widgets=_w)

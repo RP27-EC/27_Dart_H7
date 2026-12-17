@@ -673,7 +673,8 @@ def build_view(tpl, page):
 
 def build_help(tpl, page):
     pb = PageBuilder(tpl, page)
-    setcode(pb.objs[0], 'codesload', page_frame(page))
+    # 主控 SCREEN_PAGE_NUM=13，说明页都不推数据，help5 起按 help1 上报
+    setcode(pb.objs[0], 'codesload', page_frame(page if PID[page] <= PID['help4'] else 'help1'))
     for w in L.PAGES[page]['widgets']:
         pb.button(w, ['page %s' % ('main' if w.get('back') else w['to'])])
     return pb.build()
