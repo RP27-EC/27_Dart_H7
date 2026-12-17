@@ -23,6 +23,8 @@ gcc -std=c99 -Wall -I host_check/overlay -I host_check/stubs -I Application/Conf
 
 比赛降级分支（`DART_DEGRADE_ENABLE=1`）要单独编一次，在上面的命令里加 `-DDART_DEGRADE_ENABLE=1`，输出改名为 `check_fsm_degrade.exe` 再运行。
 
+供弹未标定（人工装镖反复单发）也单独编一次：加 `-DHOST_FEEDER_UNCAL`，输出改名为 `check_fsm_uncal.exe`，2026-12-17 通过 62 项。
+
 串口屏文字表与最近事件环（`screen_text.h`、`tf_log.c`）：
 
 ```powershell

@@ -11,8 +11,11 @@
 
 #include "../../Application/ConfigLayer/dart_config.h"
 
+/* 定义 HOST_FEEDER_UNCAL 时保留固件的"未标定"，检查人工装镖单发 */
+#ifndef HOST_FEEDER_UNCAL
 #undef DART_FEEDER_CALIBRATED
 #define DART_FEEDER_CALIBRATED (1)
+#endif
 
 #undef FEEDER_LIFT_A_PULSE_HOME
 #undef FEEDER_LIFT_A_PULSE_DOWN

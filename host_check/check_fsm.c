@@ -894,8 +894,58 @@ static void Check_Batch_Open(void)
           !Dart_Fsm_Get()->batch_active, "下一发被拒时应关上撒放器");
 }
 
+#ifdef HOST_FEEDER_UNCAL
+static void Check_Manual_Load(void)
+{
+    int i;
+    int s2;
+
+    printf("供弹未标定：人工装镖，反复单发\n");
+    for (s2 = 0; s2 < 2; s2++) {
+        rc_lever_e lever = (s2 == 0) ? RC_LEVER_UP : RC_LEVER_MID;
+
+        Boot();
+        Do_Unload();
+        for (i = 1; i <= 6; i++) {
+            int guard;
+            int released = g_trigger_release_cnt;
+
+            g_auto_arrive = true;
+            Tick(RC_LEVER_MID, lever, RC_WHEEL_EVT_UP, 10U);
+            for (guard = 0; (guard < 50) && (Dart_Fsm_Get()->step != SHOT_ARMED); guard++) {
+                Tick(RC_LEVER_MID, lever, RC_WHEEL_EVT_NONE, 10U);
+            }
+            CHECK((Dart_Fsm_Get()->step == SHOT_ARMED) && (g_trigger == TRIGGER_LOCKED), "每发都应能走到待发");
+            released = g_trigger_release_cnt;
+            for (guard = 0; guard < 20; guard++) {
+                Tick(RC_LEVER_MID, lever, RC_WHEEL_EVT_NONE, 1000U);
+            }
+            CHECK(g_trigger_release_cnt == released, "待发时没有操作不应释放");
+            Tick(RC_LEVER_MID, lever, RC_WHEEL_EVT_UP, 10U);
+            CHECK(g_trigger_release_cnt == released + 1, "操作手再拨一次才释放");
+            for (guard = 0; guard < 20; guard++) {
+                Tick(RC_LEVER_MID, lever, RC_WHEEL_EVT_NONE, 1000U);
+            }
+            CHECK((Dart_Fsm_Get()->step == SHOT_IDLE) && !Dart_Fsm_Get()->batch_active,
+                  "打完应停在空闲，不自动准备下一发");
+            CHECK((Dart_Fsm_Get()->shot_no == 1U) && (Dart_Fsm_Get()->shots_released == (uint32_t)i),
+                  "发序保持第 1 发，已发数累加");
+            /* 拨到安全档装镖再回来 */
+            Tick(RC_LEVER_DOWN, lever, RC_WHEEL_EVT_NONE, 1000U);
+        }
+        CHECK((g_feeder_act_cnt[FEEDER_ACT_LOWER] == 0) && (g_feeder_act_cnt[FEEDER_ACT_DROP] == 0),
+              "不应有任何供弹动作");
+    }
+}
+#endif
+
 int main(void)
 {
+#ifdef HOST_FEEDER_UNCAL
+    Check_Manual_Load();
+    printf("\n结果：通过 %d，失败 %d\n", s_pass, s_fail);
+    return (s_fail == 0) ? 0 : 1;
+#endif
     Check_Mode_Mapping();
     Check_Unload();
     Check_Retreat();

@@ -76,6 +76,7 @@
 
 /* 供弹：开局第 1 发在滑块上；第 2~4 发由剪叉送镖、上膛勾镖 */
 #define DART_FEED_SLOT_PRELOAD       (1)    /* 1:开局剪叉槽预装第2发 */
+/* 0 时按人工装镖：打完发序不加，一直用第 1 发预设单发，连发关闭 */
 #ifndef DART_FEEDER_CALIBRATED
 #define DART_FEEDER_CALIBRATED       (0)    /* 1:供弹脉宽与勾镖位已标定 */
 #endif

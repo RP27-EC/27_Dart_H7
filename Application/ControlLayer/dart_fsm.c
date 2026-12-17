@@ -142,10 +142,15 @@ static void Fsm_Abort(void)
 
 /**
  * @brief  连发且后面还有镖：本发打完不关撒放器，直接准备下一发
+ * @note   供弹未标定时每发都要人工装镖，不连发
  */
 static bool Fsm_Batch_Keep_Open(void)
 {
+#if DART_FEEDER_CALIBRATED
     return s_fsm.batch_active && (s_fsm.shot_no < DART_SHOT_MAX);
+#else
+    return false;
+#endif
 }
 
 /**
@@ -532,7 +537,12 @@ static void Fsm_Shot_Run(uint32_t now)
             break;
         case SHOT_RESET:
             if ((Trigger_Get_State() == TRIGGER_LOCKED) || Fsm_Batch_Keep_Open()) {
+#if DART_FEEDER_CALIBRATED
                 s_fsm.shot_no++;
+#else
+                /* 人工装镖：发序不变，停在空闲，等操作手重新启动 */
+                s_fsm.batch_active = false;
+#endif
                 Fsm_Goto(SHOT_IDLE, now);
                 /* 连续上膛：自动准备下一发，释放仍需操作手 */
                 if (s_fsm.batch_active && (s_fsm.shot_no <= DART_SHOT_MAX)) {
