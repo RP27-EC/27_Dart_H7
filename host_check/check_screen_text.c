@@ -70,12 +70,16 @@ int main(void)
 
     printf("1. 文字表完整、为 GB2312、一行放得下\n");
     Check_Tab(s_fault_name, FAULT_NUM, 320, "fault_name");
-    Check_Tab(s_fault_hint, FAULT_NUM, 444, "fault_hint");
+    Check_Tab(s_fault_hint, FAULT_NUM, 408, "fault_hint");
     Check_Tab(s_note_name, SCREEN_NOTE_NUM, 320, "note_name");
-    Check_Tab(s_note_hint, SCREEN_NOTE_NUM, 444, "note_hint");
+    Check_Tab(s_note_hint, SCREEN_NOTE_NUM, 408, "note_hint");
     Check_Tab(s_fire_deny, SCREEN_FIRE_DENY_NUM, 200, "fire");
     Check_Tab(s_start_deny, SCREEN_START_DENY_NUM, 200, "start");
     Check_Tab(s_unload_deny, SCREEN_UNLOAD_DENY_NUM, 200, "unload");
+    Check_Tab(s_fire_hint, SCREEN_FIRE_DENY_NUM, 408, "fire_hint");
+    Check_Tab(s_start_hint, SCREEN_START_DENY_NUM, 408, "start_hint");
+    Check_Tab(s_unload_hint, SCREEN_UNLOAD_DENY_NUM, 408, "unload_hint");
+    Check_Tab(&s_abort_hint, 1, 408, "abort_hint");
     Check_Tab(s_force_err, SCREEN_FORCE_ERR_NUM, 200, "force");
     Check_Tab(&s_axis_err[1], SCREEN_AXIS_ERR_NUM - 1, 100, "axis");
     Check_Tab(s_step_name, SHOT_STEP_NUM, 200, "step");
@@ -94,6 +98,20 @@ int main(void)
     CHECK(strcmp(text, s_fire_deny[1]) == 0, "遥控离线引起的故障只报遥控离线");
     Screen_Deny_Text(text, sizeof(text), FIRE_DENY_YAW | FIRE_DENY_TENSION, 0U, s_fire_deny, SCREEN_FIRE_DENY_NUM);
     CHECK((strncmp(text, s_fire_deny[7], strlen(s_fire_deny[7])) == 0) && (strchr(text, '2') != NULL), "两条原因应注明 2 项");
+
+    rec.ms = 0U;
+    rec.code = LOG_EVT_FIRE_DENIED;
+    rec.arg = (int32_t)(FIRE_DENY_FAULT | FIRE_DENY_TENSION);
+    CHECK(Screen_Event_Hint(&rec) == s_fire_hint[8], "怎么办应与显示的原因是同一条");
+    rec.arg = (int32_t)FIRE_DENY_FAULT;
+    CHECK(Screen_Event_Hint(&rec) == s_fire_hint[2], "只有故障时提示看故障页");
+    rec.code = LOG_EVT_START_DENIED;
+    rec.arg = (int32_t)(START_DENY_ENERGY_STORED | START_DENY_FAULT);
+    CHECK(Screen_Event_Hint(&rec) == s_start_hint[2], "已储能时提示卸力");
+    rec.arg = 0;
+    CHECK(Screen_Event_Hint(&rec)[0] == '\0', "没有原因位时不给提示");
+    rec.code = LOG_EVT_SHOT_RELEASED;
+    CHECK(Screen_Event_Hint(&rec)[0] == '\0', "正常事件不给提示");
 
     printf("4. 每种事件都有文字，加时间后一行放得下\n");
     for (i = 0U; i < (uint32_t)LOG_EVT_NUM; i++) {

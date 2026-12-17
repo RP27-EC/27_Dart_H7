@@ -62,6 +62,7 @@ volatile screen_stat_t g_screen_stat;
 #define SCREEN_STATUS_PERIOD_MS   (200U)   /* 状态推送周期 ms */
 #define SCREEN_LIST_PERIOD_MS     (1000U)  /* 列表无变化时重发 ms */
 #define SCREEN_DENY_SHOW_MS       (30000U) /* 被拒提示显示时长 ms */
+#define SCREEN_HINT_ALT_MS        (2000U)  /* 总览页 原因/怎么办 轮流显示 ms */
 #define SCREEN_DIAG_ROWS          (3U)     /* 故障页每页条数 */
 #define SCREEN_REC_ROWS           (7U)     /* 记录页每页条数 */
 #define SCREEN_LINK_VAL           (3)      /* 每次推送写入的 lk */
@@ -511,26 +512,42 @@ static void Screen_Build_Chk(void)
 }
 
 /**
- * @brief  总览页故障条：故障 > 提醒 > 正常
+ * @brief  总览页：本时段显示怎么办(true)还是原因(false)
  */
-static void Screen_Build_Banner(void)
+static bool Screen_Show_Hint(uint32_t now)
+{
+    return ((now / SCREEN_HINT_ALT_MS) & 1U) != 0U;
+}
+
+/**
+ * @brief  总览页故障条：故障 > 提醒 > 正常，名称与怎么办轮流显示
+ */
+static void Screen_Build_Banner(uint32_t now)
 {
     uint32_t fault = Fault_Get_Mask() & ((1UL << FAULT_NUM) - 1UL);
     uint32_t note = Screen_Note_Mask();
     uint8_t  total = (uint8_t)(Screen_Count_Bits(fault) + Screen_Count_Bits(note));
     const char *name = "\xD5\xFD\xB3\xA3";   /* 正常 */
+    const char *hint = "";
     uint32_t color = COL_GOOD;
+    uint8_t  bit;
 
     if (fault != 0U) {
-        name = s_fault_name[Screen_Nth_Bit(fault, 0U)];
+        bit = Screen_Nth_Bit(fault, 0U);
+        name = s_fault_name[bit];
+        hint = s_fault_hint[bit];
         color = COL_BAD;
     } else if (note != 0U) {
-        name = s_note_name[Screen_Nth_Bit(note, 0U)];
+        bit = Screen_Nth_Bit(note, 0U);
+        name = s_note_name[bit];
+        hint = s_note_hint[bit];
         color = COL_WARN;
     } else {
         /* 正常 */
     }
-    if (total > 1U) {
+    if ((hint[0] != '\0') && Screen_Show_Hint(now)) {
+        (void)Screen_Cmd("main.t_fault.txt=\"%s\"", hint);
+    } else if (total > 1U) {
         (void)Screen_Cmd("main.t_fault.txt=\"%s \xB5\xC8%u\xCF\xEE\"", name, (unsigned)total);
     } else {
         (void)Screen_Cmd("main.t_fault.txt=\"%s\"", name);
@@ -539,7 +556,7 @@ static void Screen_Build_Banner(void)
 }
 
 /**
- * @brief  总览页“被拒”行：30 s 内最近一次被拒或中止
+ * @brief  总览页“被拒”行：30 s 内最近一次被拒或中止，原因与怎么办轮流显示
  */
 static void Screen_Build_Deny(uint32_t now)
 {
@@ -547,6 +564,7 @@ static void Screen_Build_Deny(uint32_t now)
     uint32_t  i;
     uint32_t  color = COL_MUTED;
     char      text[64] = "--";
+    const char *hint = "";
 
     for (i = 0U; Log_Rec_Get(i, &rec); i++) {
         if ((now > rec.ms) && ((now - rec.ms) >= SCREEN_DENY_SHOW_MS)) {
@@ -555,11 +573,13 @@ static void Screen_Build_Deny(uint32_t now)
         if ((rec.code == (uint8_t)LOG_EVT_FIRE_DENIED) || (rec.code == (uint8_t)LOG_EVT_START_DENIED) ||
             (rec.code == (uint8_t)LOG_EVT_UNLOAD_DENIED) || (rec.code == (uint8_t)LOG_EVT_SHOT_ABORTED)) {
             Screen_Event_Text(text, sizeof(text), &rec);
+            hint = Screen_Event_Hint(&rec);
             color = COL_WARN;
             break;
         }
     }
-    (void)Screen_Cmd("main.t_deny.txt=\"%s\"", text);
+    (void)Screen_Cmd("main.t_deny.txt=\"%s\"",
+                     ((hint[0] != '\0') && Screen_Show_Hint(now)) ? hint : text);
     (void)Screen_Cmd("main.t_deny.pco=%lu", (unsigned long)color);
 }
 
@@ -600,7 +620,7 @@ static void Screen_Build_Main(uint32_t now)
     } else {
         (void)Screen_Cmd("main.t_shot.txt=\"\xB4\xF2\xCD\xEA / %u\xB7\xA2\"", (unsigned)fsm->shots_released);
     }
-    Screen_Build_Banner();
+    Screen_Build_Banner(now);
     Screen_Build_Deny(now);
     (void)Screen_Cmd("main.x_f1.val=%ld", (long)f1);
     (void)Screen_Cmd("main.x_f2.val=%ld", (long)f2);
