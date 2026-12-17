@@ -51,6 +51,7 @@ uint8_t        g_preset_last_shot = 0U;         /* 最近请求的发序 */
 int            g_preset_log_n = 0;              /* 去记忆点日志条数 */
 int32_t        g_preset_log_last = -1;          /* 最近日志 arg */
 float          g_force_diff_n = 0.0f;           /* 两路差 N，非 0 时按差超限判无效 */
+bool           g_force_ch2_dead = false;        /* 只断第 2 路 */
 bool           g_force_valid = true;            /* 测力反馈有效 */
 float          g_force_n = 50.0f;               /* 反馈力 N，默认滑台在顶未扣住 */
 uint32_t       g_force_stamp = 0U;              /* 样本时刻 ms */
@@ -114,6 +115,7 @@ void Fakes_Reset(void)
     g_preset_log_n = 0;
     g_preset_log_last = -1;
     g_force_valid = true;
+    g_force_ch2_dead = false;
     g_force_diff_n = 0.0f;
     g_force_n = 50.0f;
     g_force_stamp = 0U;
@@ -128,12 +130,26 @@ void Loadcell_Get_Feedback(lc_fb_t *fb)
     fb->force_n = g_force_n;
     fb->f1_n = g_force_n + 0.5f * g_force_diff_n;
     fb->f2_n = g_force_n - 0.5f * g_force_diff_n;
-    if (g_force_valid && (g_force_diff_n != 0.0f)) {
+    if (g_force_valid && g_force_ch2_dead) {
+        fb->valid = 0U;
+        fb->reason = (uint8_t)LC_FB_CH2_BAD;
+        fb->force_n = 0.0f;
+    } else if (g_force_valid && (g_force_diff_n != 0.0f)) {
         fb->valid = 0U;
         fb->reason = (uint8_t)LC_FB_MISMATCH;
         fb->force_n = 0.0f;
     }
     fb->stamp_ms = g_force_stamp;
+}
+
+/* g_force_valid=false 表示两路都断 */
+bool Loadcell_Get(uint8_t ch, loadcell_sample_t *sample)
+{
+    memset(sample, 0, sizeof(*sample));
+    sample->force_n = g_force_n + ((ch == 0U) ? 0.5f : -0.5f) * g_force_diff_n;
+    sample->stamp_ms = g_force_stamp;
+    sample->valid = g_force_valid && !((ch == 1U) && g_force_ch2_dead);
+    return sample->valid;
 }
 
 /* ---------- 遥控 ---------- */

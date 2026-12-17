@@ -20,7 +20,9 @@
  *     撒放器不动作；恢复须重新上拨，不会自动重放击发。
  *  3. 储能状态 energy：上电默认 RELEASED(不再要求开机长按 3 秒确认)。
  *     兜底：撒放器未打开且测力有效、拉力 >= HOOK_FORCE_MIN_N(疑似扣在底部重启)时，
- *     禁止直接启动/直接开锁/收机/调上膛，改走 3 秒内双拨卸力；两路差大按均值判断，测力断线时直接放行。
+ *     禁止直接启动/直接开锁/收机/调上膛，改走 3 秒内双拨卸力；两路差大或断一路时按较大的一路判断。
+ *     上电后拉力低持续 1 s 即证实没扣着(hook_ok)，之后测力断了也不拦；
+ *     两路都断且未证实时：半自动须隔 1~10 s 再拨一次才启动，手动单拨不开锁，只能双拨卸力。
  *     半自动锁止置 STORED；锁止步骤中止或带锁点动上膛置 UNKNOWN。
  *     可能储能时不允许直接打开撒放器，走卸力流程(接住 -> 开锁 -> 限速送回)。
  *  4. 送镖勾镖段或储弹放行被中止后不自动重做：S2 上位上拨被拒(FEED_BROKEN)；
@@ -99,6 +101,7 @@ typedef enum {
     START_DENY_BUSY         = (1UL << 6),  /* 供弹执行中 */
     START_DENY_FEED_BROKEN  = (1UL << 7),  /* 供弹中途中止，需人工处理 */
     START_DENY_FEED_UNCAL   = (1UL << 8),  /* 本发需供弹但未标定 */
+    START_DENY_HOOK_ASK     = (1UL << 9),  /* 测力断且未证实没扣着，看过再拨 */
 } start_deny_e;
 
 /**
@@ -157,6 +160,10 @@ typedef struct {
     unload_step_e  unload_step;      /* 人工卸力步骤 */
     uint32_t       unload_tick;      /* 进入当前卸力步骤 ms */
     uint32_t       last_unload_deny; /* 最近卸力拒绝原因 */
+    bool           hook_ok;          /* 本次上电已证实滑台没扣着 */
+    uint32_t       hook_clear_tick;  /* 拉力低起始 ms */
+    bool           hook_ask;         /* 测力断，等看过再拨 */
+    uint32_t       hook_ask_tick;    /* 首拨 ms */
     bool           auto_zero_done;   /* 本次上电已自动找零 */
     bool           preset_pending;   /* 变力找零后待去记忆点 */
     bool           yaw_preset_pending; /* Yaw 找零后待去记忆点 */

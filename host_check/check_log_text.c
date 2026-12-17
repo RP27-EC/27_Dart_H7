@@ -86,7 +86,7 @@ int main(void)
     Check(LOG_TAB_NUM(s_log_step) == SHOT_STEP_NUM, "步骤表长");
     Check(LOG_TAB_NUM(s_log_fault) == FAULT_NUM, "故障表长");
     Check((1UL << (LOG_TAB_NUM(s_log_fire_deny) - 1U)) == FIRE_DENY_CONFIRM, "释放拒绝表长");
-    Check((1UL << (LOG_TAB_NUM(s_log_start_deny) - 1U)) == START_DENY_FEED_UNCAL, "启动拒绝表长");
+    Check((1UL << (LOG_TAB_NUM(s_log_start_deny) - 1U)) == START_DENY_HOOK_ASK, "启动拒绝表长");
     Check((1UL << (LOG_TAB_NUM(s_log_unload_deny) - 1U)) == OPEN_DENY_NOT_UP, "卸力拒绝表长");
     Check((1UL << (LOG_TAB_NUM(s_log_degrade) - 1U)) == DART_DEGRADE_VISION, "降级表长");
     Check(LOG_TAB_NUM(s_log_force_err) == FORCE_ERR_CANCEL + 1U, "力环失败表长");
@@ -114,6 +114,7 @@ int main(void)
     Expect_Word(LOG_EVT_START_DENIED, START_DENY_BUSY, "供弹未结束");
     Expect_Word(LOG_EVT_START_DENIED, START_DENY_FEED_BROKEN, "供弹中断过");
     Expect_Word(LOG_EVT_START_DENIED, START_DENY_FEED_UNCAL, "供弹未标定");
+    Expect_Word(LOG_EVT_START_DENIED, START_DENY_HOOK_ASK, "测力断，未确认没扣着");
     Expect_Word(LOG_EVT_UNLOAD_DENIED, UNLOAD_DENY_NOT_ZEROED, "上膛未找零");
     Expect_Word(LOG_EVT_UNLOAD_DENIED, UNLOAD_DENY_MOTOR, "上膛电机离线");
     Expect_Word(LOG_EVT_UNLOAD_DENIED, UNLOAD_DENY_FAULT, "上膛或变力故障");

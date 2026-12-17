@@ -57,34 +57,95 @@ static bool Fsm_Hook_Force(float *force_n, uint32_t now)
 }
 
 /**
- * @brief  测力兜底：撒放器未打开且实测拉力达到扣住门限(疑似扣在底部重启)
- * @retval true 疑似扣住，应走卸力；测力断线、过期或未启用返回 false(放行)
- * @note   两路差超限时反馈判无效，但两路都有数据，仍取均值判断，
- *         否则扣住时绳与滑轮摩擦造成的差会让兜底失效。
+ * @brief  按拉力判断滑台是否扣住
+ */
+typedef enum {
+    HOOK_NO_DATA = 0,    /* 两路都不可用或读数不可信 */
+    HOOK_CLEAR,          /* 拉力低，没扣住 */
+    HOOK_ON,             /* 拉力高，疑似扣住 */
+} hook_e;
+
+/**
+ * @note   两路一致用反馈值；两路差大或断了一路时，取可用路中较大的一个，
+ *         宁可多拦，不因一路读数偏低而放行。
+ */
+static hook_e Fsm_Hook_State(uint32_t now)
+{
+#if DART_LOADCELL_ENABLE
+    float   force_n;
+    uint8_t i;
+
+    if (!Fsm_Hook_Force(&force_n, now)) {
+        force_n = -1.0f;
+        for (i = 0U; i < LC_CH_NUM; i++) {
+            loadcell_sample_t sample;
+
+            if (Loadcell_Get(i, &sample) && (sample.force_n > force_n) &&
+                ((int32_t)(now - sample.stamp_ms) <= (int32_t)LOADCELL_TIMEOUT_MS)) {
+                force_n = sample.force_n;
+            }
+        }
+    }
+    if (force_n >= HOOK_FORCE_MIN_N) {
+        return HOOK_ON;
+    }
+    return (force_n >= HOOK_FORCE_TRUST_N) ? HOOK_CLEAR : HOOK_NO_DATA;
+#else
+    (void)now;
+    return HOOK_NO_DATA;
+#endif
+}
+
+/**
+ * @brief  测力兜底：撒放器未打开且拉力达到扣住门限(疑似扣在底部重启)
+ * @retval true 疑似扣住，应走卸力
  */
 static bool Fsm_Force_Hooked(uint32_t now)
 {
-#if DART_LOADCELL_ENABLE
-    lc_fb_t fb;
-    float   force_n;
+    return (Trigger_Get_State() != TRIGGER_RELEASED) && (Fsm_Hook_State(now) == HOOK_ON);
+}
 
-    if (Trigger_Get_State() == TRIGGER_RELEASED) {
-        return false;
+/**
+ * @brief  更新 hook_ok：本次上电是否已证实滑台没扣着
+ * @note   撒放器打开且上膛在 UP，或拉力低持续 HOOK_CLEAR_HOLD_MS 即证实，
+ *         证实后测力再断也不拦。
+ */
+static void Fsm_Hook_Update(uint32_t now)
+{
+    if (s_fsm.hook_ok) {
+        return;
     }
-    Loadcell_Get_Feedback(&fb);
-    if (fb.valid != 0U) {
-        force_n = fb.force_n;
-    } else if (fb.reason == (uint8_t)LC_FB_MISMATCH) {
-        force_n = 0.5f * (fb.f1_n + fb.f2_n);
+    if ((Trigger_Get_State() == TRIGGER_RELEASED) && Loader_Is_At(LOADER_AT_UP)) {
+        s_fsm.hook_ok = true;
+    } else if (Fsm_Hook_State(now) != HOOK_CLEAR) {
+        s_fsm.hook_clear_tick = now;
+    } else if (Dart_Time_Elapsed(now, s_fsm.hook_clear_tick, HOOK_CLEAR_HOLD_MS)) {
+        s_fsm.hook_ok = true;
     } else {
+        /* 计时中 */
+    }
+}
+
+/**
+ * @brief  测力断且本次上电未证实没扣着：启动须看过滑台后再拨一次
+ * @retval true 可以启动
+ */
+static bool Fsm_Hook_Start_Ok(uint32_t now)
+{
+    if (s_fsm.hook_ok) {
+        return true;
+    }
+    if (!s_fsm.hook_ask || Dart_Time_Elapsed(now, s_fsm.hook_ask_tick, HOOK_CONFIRM_MAX_MS)) {
+        s_fsm.hook_ask = true;
+        s_fsm.hook_ask_tick = now;
         return false;
     }
-    return (force_n >= HOOK_FORCE_MIN_N) &&
-           ((int32_t)(now - fb.stamp_ms) <= (int32_t)LOADCELL_TIMEOUT_MS);
-#else
-    (void)now;
-    return false;
-#endif
+    if (!Dart_Time_Elapsed(now, s_fsm.hook_ask_tick, HOOK_CONFIRM_MIN_MS)) {
+        return false;   /* 连拨不算确认 */
+    }
+    s_fsm.hook_ask = false;
+    s_fsm.hook_ok = true;
+    return true;
 }
 
 /**
@@ -343,6 +404,9 @@ static uint32_t Fsm_Start_Check(uint32_t now)
 static void Fsm_Try_Start(uint32_t now)
 {
     s_fsm.last_start_deny = Fsm_Start_Check(now);
+    if ((s_fsm.last_start_deny == 0U) && !Fsm_Hook_Start_Ok(now)) {
+        s_fsm.last_start_deny = START_DENY_HOOK_ASK;
+    }
     if (s_fsm.last_start_deny != 0U) {
         (void)Log_Event(LOG_EVT_START_DENIED, (int32_t)s_fsm.last_start_deny);
         s_fsm.batch_active = false;
@@ -842,7 +906,7 @@ static void Fsm_Unload_Run(uint32_t now)
 /**
  * @brief  人工切换撒放器
  *         撒放器已打开 -> 锁止(上膛在顶保持 RELEASED，不在顶置 UNKNOWN)；
- *         撒放器锁止：未储能且未触发高拉力兜底 -> 直接打开；
+ *         撒放器锁止：未储能、已证实没扣着且拉力不高 -> 直接打开；
  *                     UNKNOWN 且上膛在顶、测力确认拉力低 -> 直接打开；
  *                     其余(已储能 / 高拉力兜底 / 无法确认) -> 窗口内二次上拨走卸力
  */
@@ -860,7 +924,7 @@ static void Fsm_Manual_Trigger_Toggle(uint32_t now)
         }
         return;
     }
-    can_open = ((s_fsm.energy == ENERGY_RELEASED) && !Fsm_Force_Hooked(now)) ||
+    can_open = ((s_fsm.energy == ENERGY_RELEASED) && s_fsm.hook_ok && !Fsm_Force_Hooked(now)) ||
                ((s_fsm.energy == ENERGY_UNKNOWN) && Loader_Is_At(LOADER_AT_UP) &&
                 Fsm_Hook_Force(&force_n, now) && (force_n < HOOK_FORCE_MIN_N));
     if (can_open) {
@@ -1264,6 +1328,10 @@ void Dart_Fsm_Init(void)
     s_fsm.unload_step = UNLOAD_IDLE;
     s_fsm.unload_tick = 0U;
     s_fsm.last_unload_deny = 0U;
+    s_fsm.hook_ok = false;
+    s_fsm.hook_clear_tick = 0U;
+    s_fsm.hook_ask = false;
+    s_fsm.hook_ask_tick = 0U;
     s_fsm.auto_zero_done = false;
     s_fsm.preset_pending = false;
     s_fsm.yaw_preset_pending = false;
@@ -1286,6 +1354,7 @@ void Dart_Fsm_Step(uint32_t now)
     Fsm_Check_Axis_Fault(now);
     Fsm_Single_Side_Check(now);
     Fsm_Energy_Infer();
+    Fsm_Hook_Update(now);
 
     /* 受控回退期间(SAFE 或单侧自动回退)忽略一切遥控与调参操作 */
     if (s_fsm.retreat_active) {

@@ -43,7 +43,7 @@ typedef enum {
 } screen_note_e;
 
 #define SCREEN_FIRE_DENY_NUM    (12U)   /* 发射拒绝原因数 */
-#define SCREEN_START_DENY_NUM   (9U)    /* 启动拒绝原因数 */
+#define SCREEN_START_DENY_NUM   (10U)   /* 启动拒绝原因数 */
 #define SCREEN_UNLOAD_DENY_NUM  (8U)    /* 卸力/打开拒绝原因数 */
 #define SCREEN_FORCE_ERR_NUM    (9U)    /* 力环失败原因数 */
 #define SCREEN_AXIS_ERR_NUM     (5U)    /* 轴故障原因数 */
@@ -128,6 +128,7 @@ static const char *const s_start_deny[SCREEN_START_DENY_NUM] = {
     "\xB9\xA9\xB5\xAF\xCE\xB4\xBD\xE1\xCA\xF8",   /* 供弹未结束 */
     "\xB9\xA9\xB5\xAF\xD6\xD0\xB6\xCF\xB9\xFD",   /* 供弹中断过 */
     "\xB9\xA9\xB5\xAF\xCE\xB4\xB1\xEA\xB6\xA8",   /* 供弹未标定 */
+    "\xB2\xE2\xC1\xA6\xB6\xCF,\xC7\xEB\xBF\xB4\xBB\xAC\xCC\xA8",   /* 测力断,请看滑台 */
 };
 
 /* 卸力拒绝原因，下标 = 位号 */
@@ -169,6 +170,7 @@ static const char *const s_start_hint[SCREEN_START_DENY_NUM] = {
     "\xB5\xC8\xB9\xA9\xB5\xAF\xCD\xA3\xCF\xC2\xD4\xD9\xB2\xA6",   /* 等供弹停下再拨 */
     "\xC8\xCB\xB9\xA4\xB9\xD2\xBA\xC3\xEF\xDA,S2\xCF\xC2\xC9\xCF\xB2\xA6",   /* 人工挂好镖,S2下上拨 */
     "\xBB\xBB\xB5\xBD\xB5\xDA""1\xB7\xA2,\xC8\xCB\xB9\xA4\xD7\xB0\xEF\xDA",   /* 换到第1发,人工装镖 */
+    "\xC3\xBB\xBF\xDB\xD7\xC5\xD4\xD9\xB2\xA6""1\xCF\xC2,\xBF\xDB\xD7\xC5\xD0\xB6\xC1\xA6",   /* 没扣着再拨1下,扣着卸力 */
 };
 
 /* 卸力被拒怎么办，下标与 s_unload_deny 相同 */

@@ -502,7 +502,7 @@ static void Screen_Build_Chk(void)
     Screen_Chk_Cell('b', 3U, ok ? s_lk1 : s_lk0, COL_TEXT);
     if (energy == ENERGY_STORED) {
         Screen_Chk_Cell('b', 4U, s_e2, COL_BAD);
-    } else if (energy == ENERGY_RELEASED) {
+    } else if ((energy == ENERGY_RELEASED) && Dart_Fsm_Get()->hook_ok) {
         Screen_Chk_Cell('b', 4U, s_e1, COL_GOOD);
     } else {
         Screen_Chk_Cell('b', 4U, s_e0, COL_WARN);

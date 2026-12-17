@@ -86,7 +86,7 @@ int main(void)
 
     printf("2. 表长与枚举一致\n");
     CHECK(FIRE_DENY_CONFIRM == (1UL << (SCREEN_FIRE_DENY_NUM - 1U)), "发射拒绝原因数");
-    CHECK(START_DENY_FEED_UNCAL == (1UL << (SCREEN_START_DENY_NUM - 1U)), "启动拒绝原因数");
+    CHECK(START_DENY_HOOK_ASK == (1UL << (SCREEN_START_DENY_NUM - 1U)), "启动拒绝原因数");
     CHECK(OPEN_DENY_NOT_UP == (1UL << (SCREEN_UNLOAD_DENY_NUM - 1U)), "卸力拒绝原因数");
     CHECK(FORCE_ERR_CANCEL == (int)(SCREEN_FORCE_ERR_NUM - 1U), "力环失败原因数");
     CHECK(MECH_AXIS_ERR_OFFLINE == (int)(SCREEN_AXIS_ERR_NUM - 1U), "轴故障原因数");

@@ -41,6 +41,19 @@ static void Boot(void)
     Dart_Fsm_Init();
     s_now = 1000U;
     Tick(RC_LEVER_DOWN, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 1U);
+    Tick(RC_LEVER_DOWN, RC_LEVER_MID, RC_WHEEL_EVT_NONE, HOOK_CLEAR_HOLD_MS);   /* 拉力低，证实没扣着 */
+}
+
+/* 上电时就是给定测力状态(扣着重启、测力断) */
+static void Boot_Force(float force_n, bool valid)
+{
+    Fakes_Reset();
+    g_force_n = force_n;
+    g_force_valid = valid;
+    Dart_Fsm_Init();
+    s_now = 1000U;
+    Tick(RC_LEVER_DOWN, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 1U);
+    Tick(RC_LEVER_DOWN, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 5000U);
 }
 
 /* 手动模式 S2 上：拨轮 3 秒内上拨两次，走卸力流程直到完成 */
@@ -820,6 +833,48 @@ static void Check_Hook_Force(void)
     g_force_diff_n = 20.0f;
     Run_Shot_Until(SHOT_FIRING);
     CHECK(Dart_Fsm_Get()->step == SHOT_FIRING, "待发时两路差大不应影响发射");
+
+    /* 15g 上电时测力就全断：分不清扣没扣，单拨不开锁，双拨走卸力 */
+    Boot_Force(150.0f, false);
+    CHECK(!Dart_Fsm_Get()->hook_ok, "测力全断时不应证实没扣着");
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    CHECK(g_trigger_release_cnt == 0, "扣着重启且测力全断时单拨不得打开");
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 500U);
+    CHECK((Dart_Fsm_Get()->unload_step == UNLOAD_CATCH) && (g_trigger_release_cnt == 0),
+          "测力全断时双拨应先顶住再开锁");
+    /* 半自动：首拨只提示，连拨不算，隔 1~10 s 再拨才启动，之后不再问 */
+    Boot_Force(50.0f, false);
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    CHECK((g_trigger_release_cnt == 0) && (Dart_Fsm_Get()->last_start_deny == START_DENY_HOOK_ASK),
+          "测力全断时首拨应被拦并给原因");
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_UP, 300U);
+    CHECK(g_trigger_release_cnt == 0, "快速连拨不算确认");
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_UP, HOOK_CONFIRM_MAX_MS + 100U);
+    CHECK(g_trigger_release_cnt == 0, "超过有效期应重新问");
+    g_auto_arrive = true;
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 1500U);
+    Run_Shot_Until(SHOT_ARMED);
+    CHECK((Dart_Fsm_Get()->step == SHOT_ARMED) && Dart_Fsm_Get()->hook_ok, "看过再拨应能启动");
+    /* 只断一路：用剩下一路照常判断 */
+    Boot_Force(150.0f, true);
+    g_force_ch2_dead = true;
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    CHECK((g_trigger_release_cnt == 0) &&
+          ((Dart_Fsm_Get()->last_start_deny & START_DENY_ENERGY_STORED) != 0U), "断一路且扣住时应被拒");
+    g_force_n = 50.0f;
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_NONE, HOOK_CLEAR_HOLD_MS);
+    Run_Shot_Until(SHOT_ARMED);
+    CHECK(Dart_Fsm_Get()->step == SHOT_ARMED, "断一路但没扣住时应正常启动");
+    /* 一路脱落读 0、另一路 150：均值 75 低于门限，仍应拦 */
+    Boot_Force(75.0f, true);
+    g_force_diff_n = 150.0f;
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    CHECK(g_trigger_release_cnt == 0, "一路读 0 时应按另一路拦住");
+    /* 读数接近 0：不能当成没扣着 */
+    Boot_Force(3.0f, true);
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    CHECK((g_trigger_release_cnt == 0) && !Dart_Fsm_Get()->hook_ok, "读数接近 0 时单拨不得打开");
 
     /* 15d LOCK 中止置 UNKNOWN 后若拉力低且在顶：单拨直接打开，下周期推定 RELEASED */
     Boot();
