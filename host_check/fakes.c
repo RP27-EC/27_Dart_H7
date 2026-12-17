@@ -50,8 +50,9 @@ int            g_preset_req_n = 0;              /* 去记忆点请求次数 */
 uint8_t        g_preset_last_shot = 0U;         /* 最近请求的发序 */
 int            g_preset_log_n = 0;              /* 去记忆点日志条数 */
 int32_t        g_preset_log_last = -1;          /* 最近日志 arg */
+float          g_force_diff_n = 0.0f;           /* 两路差 N，非 0 时按差超限判无效 */
 bool           g_force_valid = true;            /* 测力反馈有效 */
-float          g_force_n = 120.0f;              /* 反馈力 N，默认扣住时的量级 */
+float          g_force_n = 50.0f;               /* 反馈力 N，默认滑台在顶未扣住 */
 uint32_t       g_force_stamp = 0U;              /* 样本时刻 ms */
 
 /* 调参接口截断参数时要读配置限幅与找零方向 */
@@ -113,7 +114,8 @@ void Fakes_Reset(void)
     g_preset_log_n = 0;
     g_preset_log_last = -1;
     g_force_valid = true;
-    g_force_n = 120.0f;
+    g_force_diff_n = 0.0f;
+    g_force_n = 50.0f;
     g_force_stamp = 0U;
 }
 
@@ -122,7 +124,15 @@ void Loadcell_Get_Feedback(lc_fb_t *fb)
 {
     memset(fb, 0, sizeof(*fb));
     fb->valid = g_force_valid ? 1U : 0U;
+    fb->reason = g_force_valid ? (uint8_t)LC_FB_OK : (uint8_t)LC_FB_CH1_BAD;
     fb->force_n = g_force_n;
+    fb->f1_n = g_force_n + 0.5f * g_force_diff_n;
+    fb->f2_n = g_force_n - 0.5f * g_force_diff_n;
+    if (g_force_valid && (g_force_diff_n != 0.0f)) {
+        fb->valid = 0U;
+        fb->reason = (uint8_t)LC_FB_MISMATCH;
+        fb->force_n = 0.0f;
+    }
     fb->stamp_ms = g_force_stamp;
 }
 
@@ -272,6 +282,9 @@ void Trigger_Request_Release(uint32_t now)
     if ((g_trigger == TRIGGER_RELEASED) || (g_trigger == TRIGGER_RELEASING)) return;
     g_trigger = TRIGGER_RELEASED;
     g_trigger_release_cnt++;
+    if (g_force_n >= HOOK_FORCE_MIN_N) {
+        g_force_n = 50.0f;  /* 模拟释放后拉力回落 */
+    }
 }
 
 /* ---------- 供弹 ---------- */

@@ -63,6 +63,7 @@ extern int             g_preset_log_n;         /* 去记忆点日志条数 */
 extern int32_t         g_preset_log_last;      /* 最近日志 arg */
 
 extern bool            g_force_valid;          /* 测力反馈有效 */
+extern float           g_force_diff_n;         /* 两路差 N，非 0 时按差超限判无效 */
 extern float           g_force_n;              /* 反馈力 N */
 extern uint32_t        g_force_stamp;          /* 样本时刻 ms */
 

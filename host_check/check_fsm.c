@@ -83,8 +83,10 @@ static void Check_Unload(void)
 {
     printf("2. 人工卸力\n");
     Boot();
-    CHECK(Dart_Fsm_Get()->energy == ENERGY_UNKNOWN, "上电储能应为 UNKNOWN");
+    CHECK(Dart_Fsm_Get()->energy == ENERGY_RELEASED, "上电储能应默认 RELEASED");
 
+    /* 模拟带储能意外重启(拉力 >= 90N)：禁止直接开锁，必须走双拨卸力 */
+    g_force_n = 120.0f;
     g_loader_axis.zeroed = false;
     Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
     Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 500U);
@@ -92,6 +94,7 @@ static void Check_Unload(void)
     CHECK(g_trigger_release_cnt == 0, "被拒时不得打开撒放器");
 
     Boot();
+    g_force_n = 120.0f;
     Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
     CHECK(Dart_Fsm_Get()->unload_step == UNLOAD_IDLE, "单次上拨不应启动卸力");
     CHECK(g_trigger_release_cnt == 0, "单次上拨不得打开撒放器");
@@ -116,6 +119,7 @@ static void Check_Unload(void)
           (Dart_Fsm_Get()->energy == ENERGY_RELEASED), "送回 UP 后储能应为 RELEASED");
 
     Boot();
+    g_force_n = 120.0f;
     Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
     Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 500U);
     Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_DOWN, 10U);
@@ -245,17 +249,22 @@ static void Check_Auto_Zero_And_Deny(void)
     Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 10U);
     CHECK((g_zero_req_cnt[0] == 1) && (g_zero_req_cnt[2] == 1), "第二次离开安全位不应再找零");
 
-    /* 上电储能 UNKNOWN 时启动单发 -> 被拒并留原因 */
+    /* 上电拉力高(疑似扣住重启)时启动单发 -> 被拒并留原因 */
     Boot();
+    g_force_n = 120.0f;
     Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
-    CHECK((Dart_Fsm_Get()->last_start_deny != 0U) && (Dart_Fsm_Get()->step == SHOT_IDLE),
-          "储能未确认时启动应被拒");
+    CHECK(((Dart_Fsm_Get()->last_start_deny & START_DENY_ENERGY_STORED) != 0U) &&
+          (Dart_Fsm_Get()->step == SHOT_IDLE), "疑似扣住重启时启动应被拒");
 
     /* 卸力确认后可正常推进到 ARMED */
-    Boot();
     Do_Unload();
     Run_Shot_Until(SHOT_ARMED);
     CHECK(Dart_Fsm_Get()->step == SHOT_ARMED, "卸力确认后应能进入待发");
+
+    /* 平时滑台在顶(拉力低)：上电直接就能推进到 ARMED，不需先长按 3 秒 */
+    Boot();
+    Run_Shot_Until(SHOT_ARMED);
+    CHECK(Dart_Fsm_Get()->step == SHOT_ARMED, "上电未扣住时应直接能进入待发");
 }
 
 #if DART_TUNE_ENABLE
@@ -287,13 +296,14 @@ static void Check_Tune(void)
     Tick(RC_LEVER_DOWN, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
     CHECK((g_dart_tune.active == 0U) && (g_dart_tune.job == 0U), "拨回安全位应退出调参");
 
-    /* 上膛：储能未确认时拒绝 */
+    /* 上膛：拉力高(疑似扣住重启)时拒绝调上膛 */
     Boot();
+    g_force_n = 120.0f;
     g_dart_tune.axis = TUNE_AXIS_LOADER;
     g_dart_tune.cmd = TUNE_CMD_JOG;
     Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
     CHECK(((g_dart_tune.deny & TUNE_DENY_ENERGY) != 0U) && (g_dart_tune.active == 0U),
-          "储能未确认时不允许调上膛");
+          "疑似扣住重启时不允许调上膛");
     g_dart_tune.axis = TUNE_AXIS_YAW;
     g_dart_tune.par[TUNE_AXIS_YAW].spd_kp = 500.0f;
     Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 2U);
@@ -608,7 +618,8 @@ static void Check_Park(void)
     CHECK((g_park_log_n == 1) && (g_park_last == 1), "收机执行应记日志 arg=1");
     CHECK(g_feeder == FEEDER_IDLE, "收机同时供弹舵机回初始位");
 
-    Boot();     /* 上电储能状态未知，未走卸力 */
+    Boot();     /* 疑似扣住重启(拉力高)时收机应被拒 */
+    g_force_n = 120.0f;
     Tension_Axis()->home_pos = TENSION_ZERO_BACKOFF;
     Tension_Axis()->status = MECH_AXIS_HOLD;
     Tension_Axis()->target = 1234567;
@@ -616,9 +627,8 @@ static void Check_Park(void)
     Yaw_Axis()->status = MECH_AXIS_HOLD;
     Yaw_Axis()->target = 3280896;
     Tick(RC_LEVER_UP, RC_LEVER_DOWN, RC_WHEEL_EVT_NONE, 10U);
-    CHECK(Dart_Fsm_Get()->energy != ENERGY_RELEASED, "前提：上电后未确认释放");
     Tick(RC_LEVER_UP, RC_LEVER_DOWN, RC_WHEEL_EVT_UP, 10U);
-    CHECK(Tension_Axis()->target == 1234567, "未确认释放时收机不应动变力");
+    CHECK(Tension_Axis()->target == 1234567, "疑似扣住时收机不应动变力");
     CHECK(Yaw_Axis()->target == 3280896, "收机被拒时 Yaw 也不应动");
     CHECK((g_park_log_n == 1) && (g_park_last == 0), "收机被拒应记日志 arg=0");
 
@@ -734,90 +744,107 @@ static void Check_Auto_Preset(void)
           "Yaw 无预设表时不动并记日志 arg=0");
 }
 
-/* 手动 S2 上按住拨轮上拨 ms 毫秒：首周期给边沿事件，之后只有电平 */
-static void Hold_Wheel_Up(uint32_t ms)
-{
-    uint32_t t;
-
-    g_rc.wheel_up = true;
-    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
-    for (t = 0U; t < ms; t += 100U) {
-        Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 100U);
-    }
-    g_rc.wheel_up = false;
-    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
-}
-
 static void Check_Hook_Force(void)
 {
-    printf("15. 开机打开撒放器：按拉力判断是否扣住\n");
-    /* 未扣住：二次上拨被拒，避免把滑台推向关着的撒放器 */
+    printf("15. 开机免 3 秒 + 高拉力兜底防误开(测力失效直接放行)\n");
+    /* 15a 滑台在顶(拉力低)：上电手动单拨直接打开，反复开关不卡顿 */
     Boot();
     g_force_n = 50.0f;
     Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
-    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 500U);
-    CHECK((Dart_Fsm_Get()->unload_step == UNLOAD_IDLE) && (g_trigger_release_cnt == 0) &&
-          (Dart_Fsm_Get()->last_unload_deny == UNLOAD_DENY_NOT_HOOKED), "拉力低时应拒绝卸力且不开锁");
-    CHECK(g_loader_target == LOADER_AT_UP, "拒绝卸力时上膛不应下行");
+    CHECK((g_trigger == TRIGGER_RELEASED) && (g_trigger_release_cnt == 1),
+          "拉力低时单拨应直接打开撒放器");
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    CHECK((g_trigger == TRIGGER_LOCKED) && (Dart_Fsm_Get()->energy == ENERGY_RELEASED),
+          "上膛在顶手动锁止应保持 RELEASED");
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    CHECK((g_trigger == TRIGGER_RELEASED) && (g_trigger_release_cnt == 2),
+          "锁止后再次单拨应直接再次打开");
 
-    /* 长按不足不开，满时长打开并推定已释放 */
-    Boot();
-    g_force_n = 50.0f;
-    Hold_Wheel_Up(TRIGGER_OPEN_HOLD_MS - 500U);
-    CHECK(g_trigger_release_cnt == 0, "长按不足 3 s 不应打开");
-    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, TRIGGER_OPEN_HOLD_MS);
-    CHECK(g_trigger_release_cnt == 0, "松手后不应继续计时");
-    Hold_Wheel_Up(TRIGGER_OPEN_HOLD_MS + 200U);
-    CHECK(g_trigger_release_cnt == 1, "长按满 3 s 应打开一次");
-    CHECK(Dart_Fsm_Get()->energy == ENERGY_RELEASED, "打开且上膛在顶应推定已释放");
-
-    /* 撒放器开着时上拨=锁止，继续按住不应再打开 */
-    Hold_Wheel_Up(TRIGGER_OPEN_HOLD_MS + 500U);
-    CHECK((g_trigger == TRIGGER_LOCKED) && (g_trigger_release_cnt == 1), "锁止后按住不应再打开");
-
-    /* 疑似扣住 / 测力无效 / 样本过期 / 上膛不在顶：都拒绝 */
+    /* 15b 带储能意外重启(拉力 >= 90N)：单拨不开，需双拨走卸力；半自动被拒 */
     Boot();
     g_force_n = HOOK_FORCE_MIN_N;
-    Hold_Wheel_Up(TRIGGER_OPEN_HOLD_MS + 500U);
-    CHECK((g_trigger_release_cnt == 0) && (Dart_Fsm_Get()->last_unload_deny == OPEN_DENY_HOOKED),
-          "拉力高时长按应拒绝");
     Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
-    CHECK(Dart_Fsm_Get()->unload_step == UNLOAD_IDLE, "长按被拒后单拨不应算二次上拨");
+    CHECK((g_trigger_release_cnt == 0) && (Dart_Fsm_Get()->unload_step == UNLOAD_IDLE),
+          "拉力 >= 90N 时单拨不得直接打开");
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 500U);
+    CHECK((Dart_Fsm_Get()->unload_step == UNLOAD_CATCH) && (g_trigger_release_cnt == 0),
+          "拉力 >= 90N 时双拨应走卸力流程");
+
+    /* 15c 测力无效或样本过期：自动退化放行，不卡启动与开锁 */
     Boot();
-    g_force_n = 50.0f;
+    g_force_n = 150.0f;
     g_force_valid = false;
-    Hold_Wheel_Up(TRIGGER_OPEN_HOLD_MS + 500U);
-    CHECK((g_trigger_release_cnt == 0) && (Dart_Fsm_Get()->last_unload_deny == OPEN_DENY_FORCE_BAD),
-          "测力无效时长按应拒绝");
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    CHECK((g_trigger == TRIGGER_RELEASED) && (g_trigger_release_cnt == 1),
+          "测力无效时单拨应直接放行打开");
     Boot();
-    g_force_n = 50.0f;
+    g_force_n = 150.0f;
+    g_force_valid = false;
+    Run_Shot_Until(SHOT_ARMED);
+    CHECK(Dart_Fsm_Get()->step == SHOT_ARMED, "测力无效时半自动应直接放行启动");
+    Boot();
+    g_force_n = 150.0f;
     s_now += 100000U;
     g_force_stamp = 1000U;
     g_force_fixed = true;
-    Hold_Wheel_Up(TRIGGER_OPEN_HOLD_MS + 500U);
-    CHECK((g_trigger_release_cnt == 0) && (Dart_Fsm_Get()->last_unload_deny == OPEN_DENY_FORCE_BAD),
-          "测力样本过期时长按应拒绝");
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    CHECK((g_trigger == TRIGGER_RELEASED) && (g_trigger_release_cnt == 1),
+          "测力样本过期时单拨应直接放行打开");
     g_force_fixed = false;
+
+    /* 15f 两路差超限(160/140 N)：仍按均值拦截，双拨走卸力 */
     Boot();
+    g_force_n = 150.0f;
+    g_force_diff_n = 20.0f;
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    CHECK((g_trigger_release_cnt == 0) && (Dart_Fsm_Get()->step == SHOT_IDLE) &&
+          ((Dart_Fsm_Get()->last_start_deny & START_DENY_ENERGY_STORED) != 0U),
+          "两路差大且扣住时半自动启动应被拒、不开锁");
+    Boot();
+    g_force_n = 150.0f;
+    g_force_diff_n = 20.0f;
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    CHECK((g_trigger_release_cnt == 0) && (Dart_Fsm_Get()->unload_step == UNLOAD_IDLE),
+          "两路差大且扣住时单拨不得打开");
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 500U);
+    CHECK((Dart_Fsm_Get()->unload_step == UNLOAD_CATCH) && (g_trigger_release_cnt == 0),
+          "两路差大且扣住时双拨应走卸力");
+    /* 差大但没扣住：不多拦 */
+    Boot();
+    g_force_n = 70.0f;
+    g_force_diff_n = 20.0f;
+    Run_Shot_Until(SHOT_ARMED);
+    CHECK(Dart_Fsm_Get()->step == SHOT_ARMED, "两路差大但没扣住时应能正常启动");
+    /* 待发后两路差大：不影响发射 */
+    g_force_n = 150.0f;
+    g_force_diff_n = 20.0f;
+    Run_Shot_Until(SHOT_FIRING);
+    CHECK(Dart_Fsm_Get()->step == SHOT_FIRING, "待发时两路差大不应影响发射");
+
+    /* 15d LOCK 中止置 UNKNOWN 后若拉力低且在顶：单拨直接打开，下周期推定 RELEASED */
+    Boot();
+    g_trigger_lock_instant = false;
+    Run_Shot_Until(SHOT_LOCK);
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_DOWN, 10U);
+    CHECK(Dart_Fsm_Get()->energy == ENERGY_UNKNOWN, "LOCK 中止后应为 UNKNOWN");
+    g_auto_arrive = true;
+    g_loader_pos = LOADER_AT_UP;
     g_force_n = 50.0f;
-    g_loader_pos = LOADER_AT_MID;
-    Hold_Wheel_Up(TRIGGER_OPEN_HOLD_MS + 500U);
-    CHECK((g_trigger_release_cnt == 0) && ((Dart_Fsm_Get()->last_unload_deny & OPEN_DENY_NOT_UP) != 0U),
-          "上膛不在顶时长按应拒绝");
-    /* 测力无效时卸力保持原行为 */
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
+    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, 10U);
+    CHECK((g_trigger == TRIGGER_RELEASED) && (Dart_Fsm_Get()->energy == ENERGY_RELEASED),
+          "UNKNOWN 且在顶拉力低时单拨应直接打开并恢复 RELEASED");
+
+    /* 15e UNKNOWN 且测力无效：走双拨卸力，不死锁 */
     Boot();
+    g_trigger_lock_instant = false;
+    Run_Shot_Until(SHOT_LOCK);
+    Tick(RC_LEVER_MID, RC_LEVER_UP, RC_WHEEL_EVT_DOWN, 10U);
+    g_auto_arrive = true;
+    g_loader_pos = LOADER_AT_UP;
     g_force_valid = false;
     Do_Unload();
-    CHECK(Dart_Fsm_Get()->energy == ENERGY_RELEASED, "测力无效时卸力仍可执行");
-    /* 中途换档取消计时 */
-    Boot();
-    g_force_n = 50.0f;
-    g_rc.wheel_up = true;
-    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_UP, 10U);
-    Tick(RC_LEVER_UP, RC_LEVER_MID, RC_WHEEL_EVT_NONE, 1000U);
-    Tick(RC_LEVER_UP, RC_LEVER_UP, RC_WHEEL_EVT_NONE, TRIGGER_OPEN_HOLD_MS);
-    g_rc.wheel_up = false;
-    CHECK(g_trigger_release_cnt == 0, "换档后不应继续计时");
+    CHECK(Dart_Fsm_Get()->energy == ENERGY_RELEASED, "UNKNOWN 且测力无效时仍可双拨卸力恢复");
 }
 
 static void Check_Retreat_Locked(void)

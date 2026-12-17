@@ -18,11 +18,11 @@
  *     流程中的上拨被忽略，不缓存。双控件模式下释放还需右竖摇杆推满。
  *  2. 拨轮下拨 / 离开 SEMI_AUTO / 关控：流程中止为 ABORTED，机构保持，
  *     撒放器不动作；恢复须重新上拨，不会自动重放击发。
- *  3. 储能状态 energy：上电 UNKNOWN，须在 MANUAL 中走一次人工卸力流程确认。
- *     无法证明已卸能的操作(人工锁止、锁止后点动上膛、锁止步骤中止)一律置 UNKNOWN。
- *     可能储能时不允许直接打开撒放器，只能走卸力流程(接住 -> 开锁 -> 限速送回)。
-     例外：拉力有效且低于 HOOK_FORCE_MIN_N(滑台未扣住)时卸力被拒，改用
-     长按上拨 TRIGGER_OPEN_HOLD_MS 直接打开(上膛须在 UP)。拉力只是辅助判断。
+ *  3. 储能状态 energy：上电默认 RELEASED(不再要求开机长按 3 秒确认)。
+ *     兜底：撒放器未打开且测力有效、拉力 >= HOOK_FORCE_MIN_N(疑似扣在底部重启)时，
+ *     禁止直接启动/直接开锁/收机/调上膛，改走 3 秒内双拨卸力；两路差大按均值判断，测力断线时直接放行。
+ *     半自动锁止置 STORED；锁止步骤中止或带锁点动上膛置 UNKNOWN。
+ *     可能储能时不允许直接打开撒放器，走卸力流程(接住 -> 开锁 -> 限速送回)。
  *  4. 送镖勾镖段或储弹放行被中止后不自动重做：S2 上位上拨被拒(FEED_BROKEN)；
  *     S2 下位上拨表示人工已把镖挂上滑块，从剪叉升起继续。
  *  8. 比赛降级(DART_DEGRADE_ENABLE)：力环失败改用该发位置表，视觉精瞄失败
@@ -81,8 +81,8 @@ typedef enum {
  * @brief  储能状态(软件推定)
  */
 typedef enum {
-    ENERGY_UNKNOWN = 0,  /* 上电未确认 */
-    ENERGY_RELEASED,     /* 撒放器已释放过 */
+    ENERGY_UNKNOWN = 0,  /* 未确认(锁止中止/带锁点动等) */
+    ENERGY_RELEASED,     /* 未储能/已释放(上电默认) */
     ENERGY_STORED,       /* 已锁止储能 */
 } energy_state_e;
 
@@ -156,9 +156,7 @@ typedef struct {
     uint32_t       retreat_tick;     /* 回退开始 ms */
     unload_step_e  unload_step;      /* 人工卸力步骤 */
     uint32_t       unload_tick;      /* 进入当前卸力步骤 ms */
-    uint32_t       last_unload_deny; /* 最近卸力/长按打开拒绝原因 */
-    bool           open_hold;        /* 长按打开计时中 */
-    uint32_t       open_hold_tick;   /* 长按起点 ms */
+    uint32_t       last_unload_deny; /* 最近卸力拒绝原因 */
     bool           auto_zero_done;   /* 本次上电已自动找零 */
     bool           preset_pending;   /* 变力找零后待去记忆点 */
     bool           yaw_preset_pending; /* Yaw 找零后待去记忆点 */

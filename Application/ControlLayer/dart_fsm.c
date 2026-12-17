@@ -36,6 +36,58 @@ static dart_fsm_t s_fsm;
 
 /* Private functions ---------------------------------------------------------*/
 /**
+ * @brief  读取用于判断滑台是否扣住的拉力
+ * @param  force_n 输出反馈力 N
+ * @retval false 测力未启用、无效、NaN 或样本过期
+ */
+static bool Fsm_Hook_Force(float *force_n, uint32_t now)
+{
+#if DART_LOADCELL_ENABLE
+    lc_fb_t fb;
+
+    Loadcell_Get_Feedback(&fb);
+    *force_n = fb.force_n;
+    return (fb.valid != 0U) && (fb.force_n == fb.force_n) &&
+           ((int32_t)(now - fb.stamp_ms) <= (int32_t)LOADCELL_TIMEOUT_MS);
+#else
+    (void)now;
+    *force_n = 0.0f;
+    return false;
+#endif
+}
+
+/**
+ * @brief  测力兜底：撒放器未打开且实测拉力达到扣住门限(疑似扣在底部重启)
+ * @retval true 疑似扣住，应走卸力；测力断线、过期或未启用返回 false(放行)
+ * @note   两路差超限时反馈判无效，但两路都有数据，仍取均值判断，
+ *         否则扣住时绳与滑轮摩擦造成的差会让兜底失效。
+ */
+static bool Fsm_Force_Hooked(uint32_t now)
+{
+#if DART_LOADCELL_ENABLE
+    lc_fb_t fb;
+    float   force_n;
+
+    if (Trigger_Get_State() == TRIGGER_RELEASED) {
+        return false;
+    }
+    Loadcell_Get_Feedback(&fb);
+    if (fb.valid != 0U) {
+        force_n = fb.force_n;
+    } else if (fb.reason == (uint8_t)LC_FB_MISMATCH) {
+        force_n = 0.5f * (fb.f1_n + fb.f2_n);
+    } else {
+        return false;
+    }
+    return (force_n >= HOOK_FORCE_MIN_N) &&
+           ((int32_t)(now - fb.stamp_ms) <= (int32_t)LOADCELL_TIMEOUT_MS);
+#else
+    (void)now;
+    return false;
+#endif
+}
+
+/**
  * @brief  三根轴批量操作
  */
 static void Fsm_Axes_Enable(void)
@@ -246,7 +298,7 @@ static void Fsm_Goto(shot_step_e next, uint32_t now)
  * @brief  启动新一发的前置检查
  * @retval 拒绝原因位，0 为允许
  */
-static uint32_t Fsm_Start_Check(void)
+static uint32_t Fsm_Start_Check(uint32_t now)
 {
     uint32_t deny = 0U;
 
@@ -256,7 +308,7 @@ static uint32_t Fsm_Start_Check(void)
     if (s_fsm.energy == ENERGY_UNKNOWN) {
         deny |= START_DENY_ENERGY_UNKNOWN;
     }
-    if (s_fsm.energy == ENERGY_STORED) {
+    if ((s_fsm.energy == ENERGY_STORED) || Fsm_Force_Hooked(now)) {
         deny |= START_DENY_ENERGY_STORED;
     }
     if (s_fsm.shot_no > DART_SHOT_MAX) {
@@ -290,7 +342,7 @@ static uint32_t Fsm_Start_Check(void)
  */
 static void Fsm_Try_Start(uint32_t now)
 {
-    s_fsm.last_start_deny = Fsm_Start_Check();
+    s_fsm.last_start_deny = Fsm_Start_Check(now);
     if (s_fsm.last_start_deny != 0U) {
         (void)Log_Event(LOG_EVT_START_DENIED, (int32_t)s_fsm.last_start_deny);
         s_fsm.batch_active = false;
@@ -309,7 +361,7 @@ static void Fsm_Try_Start(uint32_t now)
  */
 static void Fsm_Try_Resume(bool feed_confirmed, uint32_t now)
 {
-    uint32_t deny = Fsm_Start_Check();
+    uint32_t deny = Fsm_Start_Check(now);
     shot_step_e target = s_fsm.abort_step;
     bool feed_step = Fsm_Is_Feed_Step(target);
     bool feed_broken = feed_step || (Feeder_Get_Status() == FEEDER_ABORTED);
@@ -640,81 +692,12 @@ static void Fsm_Manual_Discard_Abort(void)
 }
 
 /**
- * @brief  读取用于判断滑台是否扣住的拉力
- * @param  force_n 输出反馈力 N
- * @retval false 测力未启用、无效或样本过期
- */
-static bool Fsm_Hook_Force(float *force_n, uint32_t now)
-{
-#if DART_LOADCELL_ENABLE
-    lc_fb_t fb;
-
-    Loadcell_Get_Feedback(&fb);
-    *force_n = fb.force_n;
-    return (fb.valid != 0U) && ((int32_t)(now - fb.stamp_ms) <= (int32_t)LOADCELL_TIMEOUT_MS);
-#else
-    (void)now;
-    *force_n = 0.0f;
-    return false;
-#endif
-}
-
-/**
- * @brief  长按打开撒放器：确认滑台未扣住才打开，否则记原因
- * @note   扣住时打开等于发射，所以测力无效也拒绝
- */
-static void Fsm_Open_Unhooked(uint32_t now)
-{
-    float    force_n;
-    uint32_t deny = 0U;
-
-    if (!Loader_Is_At(LOADER_AT_UP)) {
-        deny |= OPEN_DENY_NOT_UP;
-    }
-    if (!Fsm_Hook_Force(&force_n, now)) {
-        deny |= OPEN_DENY_FORCE_BAD;
-    } else if (!(force_n < HOOK_FORCE_MIN_N)) {
-        deny |= OPEN_DENY_HOOKED;
-    } else {
-        /* 拉力低，未扣住 */
-    }
-    s_fsm.last_unload_deny = deny;
-    if (deny != 0U) {
-        (void)Log_Event(LOG_EVT_UNLOAD_DENIED, (int32_t)deny);
-        return;
-    }
-    Trigger_Request_Release(now);
-    (void)Log_Event(LOG_EVT_MANUAL_RELEASE, (int32_t)s_fsm.shot_no);
-}
-
-/**
- * @brief  长按上拨计时：松手、换档、离开手动、调参或回退中即取消
- */
-static void Fsm_Open_Hold_Run(const rc_cmd_t *rc, uint32_t now)
-{
-    if (!s_fsm.open_hold) {
-        return;
-    }
-    if ((s_fsm.mode != DART_MODE_MANUAL) || (rc->s2 != RC_LEVER_UP) || !rc->wheel_up ||
-        s_fsm.retreat_active || (s_fsm.unload_step != UNLOAD_IDLE) || (g_dart_tune.active != 0U)) {
-        s_fsm.open_hold = false;
-        return;
-    }
-    if (Dart_Time_Elapsed(now, s_fsm.open_hold_tick, TRIGGER_OPEN_HOLD_MS)) {
-        s_fsm.open_hold = false;
-        s_fsm.manual_release_pending = false;
-        Fsm_Open_Unhooked(now);
-    }
-}
-
-/**
  * @brief  人工卸力前置条件检查
  * @retval 拒绝原因位(unload_deny_e)，0 为允许
  */
-static uint32_t Fsm_Unload_Check(uint32_t now)
+static uint32_t Fsm_Unload_Check(void)
 {
     uint32_t deny = 0U;
-    float    force_n;
 
     if (!Loader_Axis()->zeroed) {
         deny |= UNLOAD_DENY_NOT_ZEROED;
@@ -724,10 +707,6 @@ static uint32_t Fsm_Unload_Check(uint32_t now)
     }
     if (Loader_Axis()->status == MECH_AXIS_FAULT) {
         deny |= UNLOAD_DENY_FAULT;
-    }
-    /* 滑台没扣住时下行会把它推向关着的撒放器而卡死 */
-    if (Fsm_Hook_Force(&force_n, now) && (force_n < HOOK_FORCE_MIN_N)) {
-        deny |= UNLOAD_DENY_NOT_HOOKED;
     }
 #if UNLOAD_REDUCE_TENSION
     if (Tension_Axis()->status == MECH_AXIS_FAULT) {
@@ -797,7 +776,7 @@ static void Fsm_Unload_Goto(unload_step_e step, uint32_t now)
  */
 static void Fsm_Unload_Start(uint32_t now)
 {
-    s_fsm.last_unload_deny = Fsm_Unload_Check(now);
+    s_fsm.last_unload_deny = Fsm_Unload_Check();
     if (s_fsm.last_unload_deny != 0U) {
         (void)Log_Event(LOG_EVT_UNLOAD_DENIED, (int32_t)s_fsm.last_unload_deny);
         return;
@@ -862,30 +841,34 @@ static void Fsm_Unload_Run(uint32_t now)
 
 /**
  * @brief  人工切换撒放器
- *         撒放器已打开 -> 锁止；确认无储能 -> 直接打开(调试)；
- *         可能储能 -> 窗口内二次上拨后走人工卸力流程，不直接打开；
- *         长按上拨且拉力低(未扣住) -> 直接打开
+ *         撒放器已打开 -> 锁止(上膛在顶保持 RELEASED，不在顶置 UNKNOWN)；
+ *         撒放器锁止：未储能且未触发高拉力兜底 -> 直接打开；
+ *                     UNKNOWN 且上膛在顶、测力确认拉力低 -> 直接打开；
+ *                     其余(已储能 / 高拉力兜底 / 无法确认) -> 窗口内二次上拨走卸力
  */
 static void Fsm_Manual_Trigger_Toggle(uint32_t now)
 {
     trigger_state_e state = Trigger_Get_State();
+    float           force_n;
+    bool            can_open;
 
     if ((state == TRIGGER_RELEASED) || (state == TRIGGER_RELEASING)) {
-        /* 人工锁止可能锁住已下拉的滑台，无法证明未储能 */
         Trigger_Request_Lock(now);
-        if (s_fsm.energy != ENERGY_STORED) {
+        /* 上膛不在顶时人工锁止可能扣住滑台，置 UNKNOWN；在顶时保持原状态 */
+        if (!Loader_Is_At(LOADER_AT_UP) && (s_fsm.energy != ENERGY_STORED)) {
             s_fsm.energy = ENERGY_UNKNOWN;
         }
         return;
     }
-    if (s_fsm.energy == ENERGY_RELEASED) {
+    can_open = ((s_fsm.energy == ENERGY_RELEASED) && !Fsm_Force_Hooked(now)) ||
+               ((s_fsm.energy == ENERGY_UNKNOWN) && Loader_Is_At(LOADER_AT_UP) &&
+                Fsm_Hook_Force(&force_n, now) && (force_n < HOOK_FORCE_MIN_N));
+    if (can_open) {
         s_fsm.manual_release_pending = false;
         Trigger_Request_Release(now);
         (void)Log_Event(LOG_EVT_MANUAL_RELEASE, (int32_t)s_fsm.shot_no);
         return;
     }
-    s_fsm.open_hold = true;
-    s_fsm.open_hold_tick = now;
     if (!s_fsm.manual_release_pending ||
         Dart_Time_Elapsed(now, s_fsm.manual_release_tick, MANUAL_RELEASE_CONFIRM_MS)) {
         s_fsm.manual_release_pending = true;
@@ -923,6 +906,7 @@ static void Fsm_Manual_Zero_Toggle(uint32_t now)
 static void Fsm_Manual_Park(uint32_t now)
 {
     bool ok = (s_fsm.energy == ENERGY_RELEASED) &&
+              !Fsm_Force_Hooked(now) &&
               ((s_fsm.step == SHOT_IDLE) || (s_fsm.step == SHOT_ABORTED)) &&
               Tension_Axis()->zeroed;
 
@@ -1258,7 +1242,7 @@ static void Fsm_Mode_Change(dart_mode_e new_mode, uint32_t now)
 
 /* Exported functions --------------------------------------------------------*/
 /**
- * @brief  状态机初始化：SAFE、储能未知、下一发为第 1 发
+ * @brief  状态机初始化：SAFE、默认未储能(高拉力兜底防带储能重启误开)、下一发为第 1 发
  */
 void Dart_Fsm_Init(void)
 {
@@ -1268,7 +1252,7 @@ void Dart_Fsm_Init(void)
     s_fsm.step_tick = 0U;
     s_fsm.shot_no = 1U;
     s_fsm.shots_released = 0U;
-    s_fsm.energy = ENERGY_UNKNOWN;
+    s_fsm.energy = ENERGY_RELEASED;
     s_fsm.batch_active = false;
     s_fsm.output_enabled = false;
     s_fsm.last_fire_deny = 0U;
@@ -1280,8 +1264,6 @@ void Dart_Fsm_Init(void)
     s_fsm.unload_step = UNLOAD_IDLE;
     s_fsm.unload_tick = 0U;
     s_fsm.last_unload_deny = 0U;
-    s_fsm.open_hold = false;
-    s_fsm.open_hold_tick = 0U;
     s_fsm.auto_zero_done = false;
     s_fsm.preset_pending = false;
     s_fsm.yaw_preset_pending = false;
@@ -1303,7 +1285,6 @@ void Dart_Fsm_Step(uint32_t now)
     Fsm_Mode_Change(Fsm_Resolve_Mode(rc), now);
     Fsm_Check_Axis_Fault(now);
     Fsm_Single_Side_Check(now);
-    Fsm_Open_Hold_Run(rc, now);
     Fsm_Energy_Infer();
 
     /* 受控回退期间(SAFE 或单侧自动回退)忽略一切遥控与调参操作 */
@@ -1322,7 +1303,8 @@ void Dart_Fsm_Step(uint32_t now)
         case DART_MODE_MANUAL:
             /* 调参接管时忽略遥控手动操作，拨轮下拨退出调参 */
             if ((s_fsm.unload_step == UNLOAD_IDLE) &&
-                Dart_Tune_Run(true, (s_fsm.energy == ENERGY_RELEASED) && !Loader_Is_Single_Side(), now)) {
+                Dart_Tune_Run(true, (s_fsm.energy == ENERGY_RELEASED) &&
+                                    !Fsm_Force_Hooked(now) && !Loader_Is_Single_Side(), now)) {
                 if (rc->wheel_evt == RC_WHEEL_EVT_DOWN) {
                     g_dart_tune.enable = 0U;
                     Dart_Tune_Stop();
