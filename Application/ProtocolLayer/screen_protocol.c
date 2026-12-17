@@ -271,6 +271,10 @@ static uint32_t Screen_Note_Mask(void)
 
         if (!Loadcell_Get(0U, &s1) || !s1.valid || !Loadcell_Get(1U, &s2) || !s2.valid) {
             mask |= 1UL << SCREEN_NOTE_LOADCELL;
+        } else if (Dart_Abs_F(s1.force_n - s2.force_n) > LOADCELL_NOTE_DIFF_N) {
+            mask |= 1UL << SCREEN_NOTE_LC_DIFF;
+        } else {
+            /* 两路正常 */
         }
     }
 #endif

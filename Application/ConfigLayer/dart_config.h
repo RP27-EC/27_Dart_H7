@@ -145,6 +145,8 @@
 #define LOADCELL_FB_SEL_DEFAULT      (0U)      /* 0双路均值 1仅CH1 2仅CH2 */
 #define LOADCELL_CONS_ABS_N          (5.0f)    /* 双路差绝对允许 N，待标定 */
 #define LOADCELL_CONS_REL            (0.05f)   /* 双路差相对允许，待标定 */
+/* NOTE: 绳与滑轮摩擦使两路不等，实测静止最大约 20 N 属正常；超过只在屏上提醒 */
+#define LOADCELL_NOTE_DIFF_N         (25.0f)   /* 屏提醒两路差 N，占位 */
 #define LOADCELL_UNLOCK_KEY          (0xA5U)   /* 已标定通道去皮/标定解锁码 */
 #define LOADCELL_TARE_MAX_N          (5.0f)    /* 去皮时允许最大力 N，占位 */
 
